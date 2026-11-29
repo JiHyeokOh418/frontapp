@@ -1,5 +1,143 @@
-@import "tailwindcss";
+/*
+ * 마음브릿지 글로벌 스타일 토큰
+ * - 기준: 디자인 '마인드브릿지 의사 페이지' (.dc.html 9개, 2026-11-29 반영)
+ * - 이전 출처: Figma "UI/UX guide" / "complete" 페이지 (값이 바뀐 줄에 이전 값을 주석으로 남김)
+ * - 이 파일은 app/globals.css 에서 import 됩니다.
+ */
 
 @theme {
+  /* ───────── 색상: 기존 토큰 ───────── */
+  --color-brand: #3d5fd9;          /* 이전 값: #3e70ea · 주 버튼, 그래프 선, '진료 중' */
+  --color-brand-soft: #eef2fd;     /* 이전 값: #f0f4ff · 선택된 메뉴, 현재 예약 줄, '관찰' 뱃지 배경 */
 
+  --color-risk-high-bg: #fcebea;   /* 이전 값: #fcecec · 위험 '높음' 뱃지 배경 */
+  --color-risk-medium-bg: #fdf2e3; /* 이전 값: #fcf4e8 · 위험 '주의' 뱃지 배경 */
+  --color-risk-medium: #9a5b12;    /* 이전 값: #ee9747 · 위험 '주의' 점 */
+  --color-safe-bg: #e6f3ea;        /* 이전 값: #e8f8f6 · '완료', '안정' 칩 배경 */
+  --color-safe: #3e7f55;           /* 이전 값: #68c5b3 · '완료', '안정' 글자·점, ▼ 호전 */
+
+  --color-tag-bg: #eef0f4;         /* 이전 값: #f4f4f8 · #수면, AI 상담 같은 태그 / '대기' 칩 배경 */
+  --color-line: #e6e9ef;           /* 이전 값: #f0f0f0 · 카드 테두리, 목록 구분선 */
+
+  --color-text-strong: #1a1d24;    /* 이전 값: #111318 · 제목, 본문 강조 */
+  --color-text-sub: #5f6673;       /* 이전 값: #555b65 · 보조 정보 */
+  --color-text-weak: #7a808c;      /* 이전 값: #898e91 · 흐린 설명, 시각 */
+
+  --color-dim: rgb(0 0 0 / 0.45);  /* 팝업 뒤 어둡게 (출처 A) */
+
+  /* ───────── 색상: 새 토큰 (디자인에만 있는 색) ───────── */
+  --color-risk-high: #c8332f;        /* 위험 '높음' 글자·점, ▲ 악화, 알림 숫자 */
+  --color-risk-medium-text: #8f5410; /* 위험 '주의' 뱃지 글자 */
+
+  --color-brand-strong: #2f4fc9;     /* 선택된 메뉴 글자, 링크, '관찰' 뱃지 글자 */
+  --color-brand-tint: #c9d5f6;       /* 연령대 막대(선택 안 된 칸) */
+  --color-brand-line: #8fa6ee;       /* 선택된 상담 카드 테두리 */
+
+  --color-page: #f3f5f9;             /* 페이지 바탕 */
+  --color-surface-sub: #f7f8fb;      /* 표 머리줄 */
+  --color-surface-info: #f4f6fa;     /* 위험 감지 정보 칸 */
+  --color-bubble: #f1f3f7;           /* AI 말풍선, AI 요약 상자 */
+
+  --color-border-input: #d5d9e1;     /* 입력창·보조 버튼 테두리 */
+  --color-line-strong: #dde1e8;      /* 예약 표 테두리 */
+  --color-bar-empty: #e3e6ec;        /* 막대의 빈 칸 */
+  --color-text-body: #3a3f4a;        /* 메뉴 글자, 본문 */
+
+  --color-pin-bg: #fffbea;           /* 고정 메모 배경 */
+  --color-pin-line: #f1e3ae;         /* 고정 메모 테두리 */
+  --color-pin-chip: #f6e39a;         /* '고정' 칩 배경 */
+  --color-pin-text: #7a5a00;         /* '고정' 칩 글자 */
+
+  --color-logo-accent: #4cc38a;      /* 로고 점·밑줄 */
+
+  --color-chart-orange: #e08a2e;     /* PHQ-9 변화, 주의 분포, 중등도 */
+  --color-chart-green: #62c96e;      /* 안정 분포, 정상 */
+  --color-chart-blue: #8aa4ec;       /* 관찰 분포 */
+  --color-chart-gray: #5a606b;       /* 연령대 '남' 범례 */
+
+  /* ───────── 글자 단계 (이름 유지, 값은 디자인 기준. 행간 140%) ───────── */
+  --text-heading-1: 21px;          /* 이전 값: 19px / 800 · 페이지 제목 */
+  --text-heading-1--line-height: 1.4;
+  --text-heading-1--font-weight: 700;
+
+  --text-heading-2: 19px;          /* 이전 값: 17px / 800 · 환자 이름, 로고 */
+  --text-heading-2--line-height: 1.4;
+  --text-heading-2--font-weight: 700;
+
+  --text-heading-3: 15px;          /* 이전 값: 16px / 800 · 헤더 점수 */
+  --text-heading-3--line-height: 1.4;
+  --text-heading-3--font-weight: 700;
+
+  --text-title: 14px;              /* 이전 값: 15px · 카드 제목 */
+  --text-title--line-height: 1.4;
+  --text-title--font-weight: 700;
+
+  --text-body-l: 13px;             /* 이전 값: 15px · 메뉴, 버튼, 이름 */
+  --text-body-l--line-height: 1.4;
+  --text-body-l--font-weight: 400;
+
+  --text-body-m-bold: 13px;        /* 이전 값: 14px */
+  --text-body-m-bold--line-height: 1.4;
+  --text-body-m-bold--font-weight: 700;
+
+  --text-label: 12px;              /* 이전 값: 13px / 700 */
+  --text-label--line-height: 1.4;
+  --text-label--font-weight: 600;
+
+  --text-body-s: 12.5px;           /* 이전 값: 13px · 목록 본문 */
+  --text-body-s--line-height: 1.4;
+  --text-body-s--font-weight: 400;
+
+  --text-caption-bold: 11.5px;     /* 이전 값: 12px */
+  --text-caption-bold--line-height: 1.4;
+  --text-caption-bold--font-weight: 700;
+
+  --text-caption: 12px;
+  --text-caption--line-height: 1.4;
+  --text-caption--font-weight: 400;
+
+  /* 새 글자 단계 */
+  --text-display: 26px;            /* 메인 요약 숫자 */
+  --text-display--line-height: 1.2;
+  --text-display--font-weight: 700;
+
+  --text-display-s: 22px;          /* 탭 안 요약 숫자 */
+  --text-display-s--line-height: 1.2;
+  --text-display-s--font-weight: 700;
+
+  --text-caption-s: 11px;
+  --text-caption-s--line-height: 1.4;
+
+  --text-micro: 10.5px;            /* 뱃지, 보조 설명 */
+  --text-micro--line-height: 1.4;
+
+  --text-micro-s: 10px;
+  --text-micro-s--line-height: 1.4;
+
+  --text-tiny: 9.5px;              /* 태그 칩 */
+  --text-tiny--line-height: 1.4;
+
+  /* ───────── 모서리 반경 (사용 예: rounded-r12) ───────── */
+  --radius-r3: 3px;    /* 인디케이터 점 */
+  --radius-r6: 6px;    /* 상태 칩 (새 토큰) */
+  --radius-r8: 8px;    /* 버튼, 메뉴, 입력창 (새 토큰) */
+  --radius-r10: 10px;  /* 상담 카드, 말풍선 (새 토큰) */
+  --radius-r12: 12px;  /* 칩 (레벨·포인트), 안쪽 카드 */
+  --radius-r14: 14px;  /* 카드 */
+  --radius-r16: 16px;  /* 사이드바, 큰 카드 */
+  --radius-r18: 18px;  /* 원형 스탬프 */
+  --radius-r20: 20px;  /* 배너, 목록 */
+  --radius-r22: 22px;  /* 주요 버튼(pill) */
+  --radius-r24: 24px;  /* 메뉴 팝업 */
+
+  /* ───────── 그림자 (출처 A: px Y16 · Blur48 → pt Y8 · Blur24, 검정 18%) ───────── */
+  --shadow-popup: 0 8px 24px rgb(0 0 0 / 0.18);
+
+  /* ───────── 레이아웃 ───────── */
+  /* 이전 값: --container-modal: 708px (상세 팝업 폭) → 팝업 구조를 없애면서 삭제 */
+  --container-page: 1600px;        /* 본문 최대 폭. 사용 예: max-w-page */
+
+  /*
+   * 간격: 디자인의 2px 단위 값은 Tailwind 기본 간격(0.5=2px, 1=4px, … 3.5=14px, 4=16px, 5=20px, 45=180px)으로 표현
+   */
 }
