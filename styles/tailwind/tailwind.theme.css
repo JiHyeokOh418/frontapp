@@ -50,6 +50,14 @@
 
   --color-logo-accent: #4cc38a;      /* 로고 점·밑줄 */
 
+  /* 소셜 로그인 버튼 (D-01·D-02 디자인 + 각 사 로그인 버튼 가이드 색) */
+  --color-naver: #03c75a;            /* 네이버 버튼 배경 */
+  --color-kakao: #fee500;            /* 카카오 버튼 배경, 연결된 계정 아이콘 */
+  --color-google-blue: #4285f4;      /* 구글 G 로고 4색 */
+  --color-google-red: #ea4335;
+  --color-google-yellow: #fbbc05;
+  --color-google-green: #34a853;
+
   --color-chart-orange: #e08a2e;     /* PHQ-9 변화, 주의 분포, 중등도 */
   --color-chart-green: #62c96e;      /* 안정 분포, 정상 */
   --color-chart-blue: #8aa4ec;       /* 관찰 분포 */
