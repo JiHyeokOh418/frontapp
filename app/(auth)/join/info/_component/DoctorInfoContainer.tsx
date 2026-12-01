@@ -1,0 +1,249 @@
+"use client"
+
+import { ReactNode, useEffect } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useForm, useWatch } from "react-hook-form"
+import { ChevronDown } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { useMe } from "@/hooks/auth/useMe"
+import { useConsentPolicies } from "@/hooks/auth/useConsent"
+import { useSubmitDoctorJoin } from "@/hooks/doctor/useVerification"
+import { UserResponseDTO } from "@/types/auth/auth.type"
+import { ConsentPolicyDTO } from "@/types/consent/consent.type"
+import { DoctorJoinFormDTO } from "@/types/doctor/verification.type"
+import JoinStepper from "../../../_component/JoinStepper"
+import { SOCIAL, SocialIcon } from "../../../_component/SocialButtons"
+import HospitalSearch from "./HospitalSearch"
+import LicenseFileField from "./LicenseFileField"
+import ConsentChecklist, { ConsentFieldName } from "./ConsentChecklist"
+
+// [가정] 진료 분야 목록 (백엔드는 50자 이하 문자열만 받는다)
+const SPECIALTIES = ["정신건강의학과", "신경과", "가정의학과", "내과", "소아청소년과", "기타"]
+
+const INPUT = "h-10 w-full rounded-r8 border border-border-input bg-white px-3 text-body-l text-text-strong outline-none placeholder:text-text-weak focus:border-brand"
+const HINT = "text-micro text-text-weak"
+const ERROR = "text-micro text-risk-high"
+
+// hong***@kakao.com (앞 4글자만 노출)
+const maskEmail = (email: string) => {
+    const [local, domain] = email.split("@")
+    return `${local.slice(0, 4)}***@${domain ?? ""}`
+}
+
+// 오늘 (YYYY-MM-DD, 브라우저 기준). 발급일이 미래인지 검사
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+    return (
+        <div className="flex flex-col gap-1.5">
+            <p className="text-label text-text-strong">
+                {label} <span className="text-risk-high">*</span>
+            </p>
+            {children}
+        </div>
+    )
+}
+
+// D-03 회원가입 2: 내 정보·동의 항목을 받아온 뒤 폼을 그린다 (폼 기본값에 이름이 필요)
+export default function DoctorInfoContainer() {
+    const { data: me, isError: meError } = useMe()
+    const { data: policies, isError: policyError } = useConsentPolicies()
+
+    return (
+        <>
+            <JoinStepper step={2} />
+            <section className="w-[480px] rounded-r14 border border-line bg-white px-8 py-8">
+                <h1 className="text-heading-2 text-text-strong">의사 정보와 면허를 입력해 주세요</h1>
+                <p className="mt-1 text-caption text-text-sub">입력한 정보와 면허증은 의사 확인에만 사용돼요.</p>
+
+                {(meError || policyError) && <p className={cn(ERROR, "mt-6")}>정보를 불러오지 못했어요. 다시 로그인해 주세요.</p>}
+                {!meError && !policyError && (!me || !policies) && <p className={cn(HINT, "mt-6")}>불러오는 중...</p>}
+                {me && policies && <DoctorInfoForm me={me} policies={policies} />}
+            </section>
+        </>
+    )
+}
+
+function DoctorInfoForm({ me, policies }: { me: UserResponseDTO; policies: ConsentPolicyDTO[] }) {
+    const router = useRouter()
+    const submit = useSubmitDoctorJoin()
+
+    // 동의 목록: 백엔드 필수 항목 + 면허 정보 동의(승인 신청 body 의 licenseConsent)
+    const requiredPolicies = policies.filter((policy) => policy.isRequired)
+    const consentItems: { name: ConsentFieldName; title: string }[] = [
+        ...requiredPolicies.map((policy) => ({ name: `consents.${policy.consentType}` as const, title: policy.title })),
+        { name: "licenseConsent", title: "의사 확인을 위한 면허 정보 수집·이용" },
+    ]
+
+    const {
+        register, handleSubmit, setValue, control,
+        formState: {
+            errors, isValid
+        }
+    } = useForm<DoctorJoinFormDTO>({
+        mode: "onChange",
+        defaultValues: {
+            name: me.name ?? "",
+            hospitalId: null,
+            specialty: SPECIALTIES[0],
+            licenseNumber: "",
+            licenseIssuedAt: "",
+            licenseFile: null,
+            consents: {},
+            licenseConsent: false
+        }
+    })
+
+    // 입력창이 따로 없는 값(병원·파일)은 register 만 하고 setValue 로 채운다
+    useEffect(() => {
+        register("hospitalId", { required: true })
+        register("licenseFile", { required: true })
+    }, [register])
+
+    const licenseFile = useWatch({ control, name: "licenseFile" })
+
+    const onSubmit = (form: DoctorJoinFormDTO) => {
+        submit.mutate(
+            {
+                name: form.name.trim(),
+                consentTypes: requiredPolicies.map((policy) => policy.consentType),
+                verification: {
+                    hospitalId: form.hospitalId as number,
+                    licenseNumber: form.licenseNumber,
+                    specialty: form.specialty,
+                    // [API 없음] 업로드 API가 없어 파일 이름을 그대로 보낸다 (licenseFileUrl 500자 이하)
+                    licenseFileUrl: (form.licenseFile?.name ?? "").slice(0, 500),
+                    licenseConsent: form.licenseConsent
+                }
+                // [API 없음] 면허 발급일(licenseIssuedAt)은 백엔드 DTO에 없어 보내지 않는다
+            },
+            { onSuccess: () => router.push("/join/pending") }
+        )
+    }
+
+    return (
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-5 flex flex-col gap-4">
+            {/* 연결된 소셜 계정 */}
+            <div className="flex items-center gap-2 rounded-r8 border border-line px-3 py-2.5 text-caption">
+                <span className={cn("flex size-5 items-center justify-center rounded-r6", SOCIAL[me.socialProvider].button)}>
+                    <SocialIcon provider={me.socialProvider} className="size-3" />
+                </span>
+                <span className="font-semibold text-text-strong">{SOCIAL[me.socialProvider].name} 계정으로 연결됨</span>
+                <span className="text-text-sub">{maskEmail(me.email)}</span>
+            </div>
+
+            <Field label="이름">
+                <input
+                    type="text"
+                    className={INPUT}
+                    placeholder="이름을 입력하세요."
+                    {...register("name", {
+                        required: true,
+                        maxLength: 50,
+                        validate: (value) => value.trim().length > 0
+                    })}
+                />
+                {(errors?.name?.type === "required" || errors?.name?.type === "validate") && (
+                    <p className={ERROR}>이름을 입력해 주세요.</p>
+                )}
+                {errors?.name?.type === "maxLength" && (
+                    <p className={ERROR}>이름은 50자 이하로 입력해 주세요.</p>
+                )}
+                <p className={HINT}>면허증에 적힌 이름과 같아야 해요.</p>
+            </Field>
+
+            <Field label="소속 병원">
+                <HospitalSearch
+                    inputClassName={cn(INPUT, "pr-9")}
+                    onSelect={(hospital) => setValue("hospitalId", hospital?.hospitalId ?? null, { shouldValidate: true })}
+                />
+                <p className={HINT}>검색 결과에서 근무하는 병원을 선택해 주세요.</p>
+            </Field>
+
+            <Field label="진료 분야">
+                <div className="relative">
+                    <select className={cn(INPUT, "appearance-none pr-9")} {...register("specialty", { required: true })}>
+                        {SPECIALTIES.map((specialty) => (
+                            <option key={specialty} value={specialty}>{specialty}</option>
+                        ))}
+                    </select>
+                    <ChevronDown size={16} className="pointer-events-none absolute top-3 right-3 text-text-weak" aria-hidden="true" />
+                </div>
+            </Field>
+
+            <div className="grid grid-cols-2 gap-3">
+                <Field label="면허번호">
+                    <input
+                        type="text"
+                        inputMode="numeric"
+                        className={INPUT}
+                        placeholder="숫자만 입력"
+                        {...register("licenseNumber", {
+                            required: true,
+                            maxLength: 50,
+                            pattern: /^\d+$/
+                        })}
+                    />
+                    {errors?.licenseNumber?.type === "required" && (
+                        <p className={ERROR}>면허번호를 입력해 주세요.</p>
+                    )}
+                    {errors?.licenseNumber?.type === "pattern" && (
+                        <p className={ERROR}>숫자만 입력해 주세요.</p>
+                    )}
+                    {errors?.licenseNumber?.type === "maxLength" && (
+                        <p className={ERROR}>50자 이하로 입력해 주세요.</p>
+                    )}
+                </Field>
+                <Field label="면허 발급일">
+                    <input
+                        type="date"
+                        max={today()}
+                        className={INPUT}
+                        {...register("licenseIssuedAt", {
+                            required: true,
+                            validate: (value) => value <= today()
+                        })}
+                    />
+                    {errors?.licenseIssuedAt?.type === "required" && (
+                        <p className={ERROR}>발급일을 입력해 주세요.</p>
+                    )}
+                    {errors?.licenseIssuedAt?.type === "validate" && (
+                        <p className={ERROR}>오늘 이후 날짜는 고를 수 없어요.</p>
+                    )}
+                </Field>
+            </div>
+
+            <Field label="면허증 파일">
+                <LicenseFileField
+                    file={licenseFile}
+                    onChange={(file) => setValue("licenseFile", file, { shouldValidate: true })}
+                />
+            </Field>
+
+            <p className="rounded-r8 bg-brand-soft px-3.5 py-3 text-caption text-text-body">
+                면허증의 이름 · 면허번호 · 발급일이 입력한 내용과 같아야 확인이 빨라요. 글자가 잘 보이게 찍어 주세요.
+            </p>
+
+            <ConsentChecklist items={consentItems} register={register} control={control} setValue={setValue} />
+
+            {submit.isError && <p className={ERROR}>{submit.error.message}</p>}
+
+            <div className="flex gap-2">
+                <Link
+                    href="/join"
+                    className="flex h-11 w-28 items-center justify-center rounded-r8 border border-border-input bg-white text-body-m-bold text-text-strong"
+                >
+                    이전
+                </Link>
+                <button
+                    type="submit"
+                    disabled={!isValid || submit.isPending}
+                    className="h-11 flex-1 rounded-r8 bg-brand text-body-m-bold text-white disabled:cursor-not-allowed disabled:bg-bar-empty disabled:text-text-weak"
+                >
+                    {submit.isPending ? "신청 중..." : "가입 신청"}
+                </button>
+            </div>
+        </form>
+    )
+}
