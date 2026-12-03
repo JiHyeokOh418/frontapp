@@ -2,25 +2,13 @@
 
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { refreshApi } from "@/api/auth/auth.api"
 import { getMeApi } from "@/api/user/me.api"
 import { getMyVerificationApi } from "@/api/doctor/verification.api"
 import useAuthStore from "@/stores/useAuthStore"
 import { UserResponseDTO } from "@/types/auth/auth.type"
 
-// 내 정보 조회. 실패(401)하면 토큰 재발급 후 한 번 더, 그래도 실패하면 null
-const loadMe = async (): Promise<UserResponseDTO | null> => {
-    try {
-        return await getMeApi()
-    } catch {
-        try {
-            await refreshApi()
-            return await getMeApi()
-        } catch {
-            return null
-        }
-    }
-}
+// 내 정보 조회. 401 재발급·재요청은 backendFetch 가 맡고, 그래도 실패하면 null
+const loadMe = (): Promise<UserResponseDTO | null> => getMeApi().catch(() => null)
 
 // 로그인 후 분기: 백엔드가 로그인·가입 모두 FRONTEND_URL('/')로 돌려보내므로 첫 화면에서 갈 곳을 정한다
 // [가정] FRONTEND_URL 이 '/' 가 아니면 팀원에게 값을 확인한다

@@ -1,5 +1,5 @@
 // 회원 정보제공 동의 (D-03 동의 목록). 의사 승인 신청 전에 필수 동의를 먼저 저장해야 한다 (없으면 403 CONSENT_REQUIRED)
-import { mockResponse, USE_MOCK } from "@/api/doctor/request"
+import { backendFetch, mockResponse, USE_MOCK } from "@/api/doctor/request"
 import { consentPolicies, myConsents } from "@/mocks/consent/consent.mock"
 import { ApiResponseDTO } from "@/types/common/common.type"
 import { ConsentPolicyDTO, ConsentUpdateDTO, MyConsentsDTO } from "@/types/consent/consent.type"
@@ -7,10 +7,7 @@ import { ConsentPolicyDTO, ConsentUpdateDTO, MyConsentsDTO } from "@/types/conse
 // 동의 항목 목록: GET /consents/policies (로그인했으면 내 role 기준 isRequired)
 export const getConsentPoliciesApi = async (): Promise<ConsentPolicyDTO[]> => {
     if (USE_MOCK) return mockResponse(consentPolicies)
-    const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/consents/policies`, {
-        method: "GET",
-        credentials: "include"
-    })
+    const response = await backendFetch("/consents/policies", { method: "GET" })
 
     if (!response.ok) {
         throw new Error(`getConsentPoliciesApi ${response.status}`)
@@ -22,10 +19,7 @@ export const getConsentPoliciesApi = async (): Promise<ConsentPolicyDTO[]> => {
 // 내 동의 상태: GET /consents/me
 export const getMyConsentsApi = async (): Promise<MyConsentsDTO> => {
     if (USE_MOCK) return mockResponse(myConsents)
-    const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/consents/me`, {
-        method: "GET",
-        credentials: "include"
-    })
+    const response = await backendFetch("/consents/me", { method: "GET" })
 
     if (!response.ok) {
         throw new Error(`getMyConsentsApi ${response.status}`)
@@ -44,12 +38,11 @@ export const updateMyConsentsApi = async (body: ConsentUpdateDTO): Promise<MyCon
         myConsents.requiredCompleted = myConsents.items.every((item) => !item.isRequired || item.agreed)
         return mockResponse(myConsents)
     }
-    const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/consents/me`, {
+    const response = await backendFetch("/consents/me", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        credentials: "include",
         body: JSON.stringify(body)
     })
 
