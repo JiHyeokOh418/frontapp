@@ -1,5 +1,6 @@
 // AI 상담 (D-13 ~ D-14)
-import { doctorRequest, mockResponse, USE_MOCK } from "./request"
+import { mockResponse, USE_MOCK } from "@/api/client"
+import { doctorRequest } from "./request"
 import { chatSessionDetail, chatSessions, chatSessionTotal, chatWeeklySummary } from "@/mocks/doctor/chat.mock"
 import { PageResponseDTO } from "@/types/common/common.type"
 import { ChatSessionDetailDTO, ChatSessionDTO, ChatWeeklySummaryDTO } from "@/types/doctor/chat.type"

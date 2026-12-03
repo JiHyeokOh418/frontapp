@@ -1,4 +1,4 @@
-import { mockResponse, USE_MOCK } from "@/api/doctor/request"
+import { mockResponse, requestRefresh, USE_MOCK } from "@/api/client"
 import { SocialProvider } from "@/types/auth/auth.type"
 import { ApiResponseDTO } from "@/types/common/common.type"
 
@@ -12,23 +12,14 @@ export const socialLoginUrl = (provider: SocialProvider): string => {
 }
 
 
-// 토큰 재발급: POST /auth/refresh (refresh_token 쿠키로 access_token 을 새로 받는다)
+// 토큰 재발급: POST /auth/refresh (실제 요청은 api/client.ts 의 requestRefresh)
 export const refreshApi = async (): Promise<ApiResponseDTO> => {
     if (USE_MOCK) return mockResponse({ success: true, message: "Access Token 재발급 성공", data: null })
-    const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/auth/refresh`, {
-        method: "POST",
-        credentials: "include"
-    })
-
-    if(!response.ok) {
-        throw new Error(`refreshApi ${response.status}`)
-    }
-    const datas: ApiResponseDTO = await response.json();
-    return datas
+    return requestRefresh()
 }
 
 
-// 로그아웃 함수
+// 로그아웃 함수 (재발급 대상이 아니므로 backendFetch 를 쓰지 않는다)
 export const logoutApi = async (): Promise<ApiResponseDTO> => {
     if (USE_MOCK) return mockResponse({ success: true, message: "로그아웃 성공", data: null })
     const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/auth/logout`, {
