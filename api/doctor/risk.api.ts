@@ -1,5 +1,6 @@
 // 위험 감지 (D-9 ~ D-12). 상태 전이는 임의결정 D-07·D-08 (11-24 ERD: on_hold, hold)
-import { doctorRequest, mockResponse, USE_MOCK } from "./request"
+import { mockResponse, USE_MOCK } from "@/api/client"
+import { doctorRequest } from "./request"
 import { addDays, MOCK_TODAY } from "@/lib/doctor"
 import { riskEvents } from "@/mocks/doctor/risk.mock"
 import { RiskActionCreateDTO, RiskEventDetailDTO, RiskEventDTO, RiskStatus } from "@/types/doctor/risk.type"

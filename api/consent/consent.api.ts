@@ -1,5 +1,5 @@
 // 회원 정보제공 동의 (D-03 동의 목록). 의사 승인 신청 전에 필수 동의를 먼저 저장해야 한다 (없으면 403 CONSENT_REQUIRED)
-import { backendFetch, mockResponse, USE_MOCK } from "@/api/doctor/request"
+import { backendFetch, mockResponse, USE_MOCK } from "@/api/client"
 import { consentPolicies, myConsents } from "@/mocks/consent/consent.mock"
 import { ApiResponseDTO } from "@/types/common/common.type"
 import { ConsentPolicyDTO, ConsentUpdateDTO, MyConsentsDTO } from "@/types/consent/consent.type"

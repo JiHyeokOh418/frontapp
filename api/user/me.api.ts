@@ -1,6 +1,6 @@
 // 내 정보 (D-03 연결된 계정·이름, 로그인 후 분기)
 // 기존 api/user/user.api.ts 는 jsonplaceholder 예제라 따로 둔다
-import { backendFetch, mockResponse, USE_MOCK } from "@/api/doctor/request"
+import { backendFetch, mockResponse, USE_MOCK } from "@/api/client"
 import { me } from "@/mocks/auth/me.mock"
 import { UserResponseDTO, UserUpdateDTO } from "@/types/auth/auth.type"
 import { ApiResponseDTO } from "@/types/common/common.type"

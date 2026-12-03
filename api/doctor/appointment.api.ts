@@ -1,5 +1,6 @@
 // 진료 예약 (D-15 ~ D-19)
-import { doctorRequest, mockResponse, USE_MOCK } from "./request"
+import { mockResponse, USE_MOCK } from "@/api/client"
+import { doctorRequest } from "./request"
 import { MOCK_TODAY } from "@/lib/doctor"
 import { todayCounts } from "@/mocks/doctor/dashboard.mock"
 import { patientAppointments, todayAppointments } from "@/mocks/doctor/appointment.mock"

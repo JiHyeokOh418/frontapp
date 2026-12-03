@@ -1,6 +1,7 @@
 // 의사 회원가입(승인 신청) D-03·D-04
 // 승인 전에는 role 이 patient 라서 /doctor/hospitals, /doctor/verifications 는 로그인만 있으면 된다
-import { doctorRequest, mockResponse, USE_MOCK } from "./request"
+import { mockResponse, USE_MOCK } from "@/api/client"
+import { doctorRequest } from "./request"
 import { hospitals, myVerification } from "@/mocks/doctor/verification.mock"
 import { me } from "@/mocks/auth/me.mock"
 import { HospitalDTO, MyVerificationDTO, VerificationCreateDTO, VerificationDTO } from "@/types/doctor/verification.type"

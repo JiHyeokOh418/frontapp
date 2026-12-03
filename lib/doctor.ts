@@ -4,7 +4,7 @@
 import { use } from "react"
 import { io } from "next/cache"
 import { useParams } from "next/navigation"
-import { USE_MOCK } from "@/api/doctor/request"
+import { USE_MOCK } from "@/api/client"
 import { AppointmentStatus } from "@/types/doctor/appointment.type"
 import { Gender, RiskGrade, RiskLevel } from "@/types/doctor/patient.type"
 import { RiskOrigin, RiskStatus } from "@/types/doctor/risk.type"

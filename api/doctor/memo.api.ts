@@ -1,5 +1,6 @@
 // 관리 메모 (D-20 ~ D-23)
-import { doctorRequest, mockResponse, USE_MOCK } from "./request"
+import { mockResponse, USE_MOCK } from "@/api/client"
+import { doctorRequest } from "./request"
 import { MOCK_TODAY } from "@/lib/doctor"
 import { memos } from "@/mocks/doctor/memo.mock"
 import { patients } from "@/mocks/doctor/patient.mock"

@@ -1,5 +1,6 @@
 // 환자 목록·헤더·척도·사전 문진(D-7)·감정 그래프(D-8)
-import { doctorRequest, mockResponse, USE_MOCK } from "./request"
+import { mockResponse, USE_MOCK } from "@/api/client"
+import { doctorRequest } from "./request"
 import { assessments, emotionReport, intake, patients, profileExtra } from "@/mocks/doctor/patient.mock"
 import {
     AssessmentTrendDTO, DoctorPatientDTO, EmotionPeriod, EmotionReportDTO, Instrument,

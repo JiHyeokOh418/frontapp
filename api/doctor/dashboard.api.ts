@@ -1,5 +1,6 @@
 // 의사 메인 (D-1 ~ D-6)
-import { doctorRequest, mockResponse, USE_MOCK } from "./request"
+import { mockResponse, USE_MOCK } from "@/api/client"
+import { doctorRequest } from "./request"
 import { dashboardStats, doctorProfile, todayCounts } from "@/mocks/doctor/dashboard.mock"
 import { riskEvents } from "@/mocks/doctor/risk.mock"
 import { DashboardStatsDTO, DashboardSummaryDTO, DoctorProfileDTO } from "@/types/doctor/dashboard.type"
