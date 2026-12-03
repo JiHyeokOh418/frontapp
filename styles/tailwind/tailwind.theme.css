@@ -125,6 +125,19 @@
   --text-tiny: 9.5px;              /* 태그 칩 */
   --text-tiny--line-height: 1.4;
 
+  /* 관리자 웹 글자 단계 (디자인 '마인드브릿지 관리자 웹') */
+  --text-display-l: 30px;          /* 관리자 홈 요약 숫자 */
+  --text-display-l--line-height: 1;
+  --text-display-l--font-weight: 700;
+
+  --text-notice-title: 18px;       /* 관리자 '권한 없음' 제목 */
+  --text-notice-title--line-height: 1.4;
+  --text-notice-title--font-weight: 700;
+
+  --text-dialog-title: 16px;       /* 관리자 팝업 제목 */
+  --text-dialog-title--line-height: 1.4;
+  --text-dialog-title--font-weight: 700;
+
   /* ───────── 모서리 반경 (사용 예: rounded-r12) ───────── */
   --radius-r3: 3px;    /* 인디케이터 점 */
   --radius-r6: 6px;    /* 상태 칩 (새 토큰) */
@@ -140,6 +153,7 @@
 
   /* ───────── 그림자 (출처 A: px Y16 · Blur48 → pt Y8 · Blur24, 검정 18%) ───────── */
   --shadow-popup: 0 8px 24px rgb(0 0 0 / 0.18);
+  --shadow-dialog: 0 16px 40px rgb(0 0 0 / 0.18);  /* 관리자 팝업 (디자인 '마인드브릿지 관리자 웹') */
 
   /* ───────── 레이아웃 ───────── */
   /* 이전 값: --container-modal: 708px (상세 팝업 폭) → 팝업 구조를 없애면서 삭제 */
