@@ -4,7 +4,7 @@ import {
     approveVerificationApi, getVerificationDetailApi, getVerificationsApi, rejectVerificationApi
 } from "@/api/admin/verification.api"
 import { VerificationListQuery } from "@/types/admin/verification.type"
-import { adminKeys, useInvalidateAdmin } from "./useAdmin"
+import { adminKeys, adminRetry, useInvalidateAdmin } from "./useAdmin"
 
 const verificationKeys = {
     list: (query: VerificationListQuery) =>
@@ -13,12 +13,13 @@ const verificationKeys = {
 }
 
 export const useVerifications = (query: VerificationListQuery) =>
-    useQuery({ queryKey: verificationKeys.list(query), queryFn: () => getVerificationsApi(query) })
+    useQuery({ queryKey: verificationKeys.list(query), queryFn: () => getVerificationsApi(query), retry: adminRetry })
 
 export const useVerificationDetail = (id: number) =>
     useQuery({
         queryKey: verificationKeys.detail(id),
         queryFn: () => getVerificationDetailApi(id),
+        retry: adminRetry,
         enabled: Number.isFinite(id),
     })
 

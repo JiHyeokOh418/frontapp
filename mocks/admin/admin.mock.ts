@@ -66,7 +66,7 @@ const reviewed = (status: "approved" | "rejected", date: string, rejectReason: s
 // 승인 신청 13건 (A4 대기 6 · 승인 4 · 반려 3). 김의사는 10-14 반려 후 다시 신청 (A5 이전 신청 이력)
 export const adminVerifications: AdminVerificationDTO[] = [
     verification(1, 101, "김의사", "kim", 1, "doctor", "12345", "2026-12-01"),
-    verification(2, 102, "이의사", "lee", 2, "owner", "23456", "2026-11-30"),
+    verification(2, 102, "이의사", "lee", 2, "owner", "23456", "2026-11-30", { createdAt: "2026-11-30T11:00:00+09:00" }),
     verification(3, 103, "박의사", "park", 3, "owner", "34567", "2026-11-30"),
     verification(4, 104, "최의사", "choi", 1, "doctor", "45678", "2026-11-29"),
     verification(5, 105, "정의사", "jung", 5, "doctor", "56789", "2026-11-28"),

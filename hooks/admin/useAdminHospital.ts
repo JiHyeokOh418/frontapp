@@ -5,7 +5,7 @@ import {
     resumeDoctorApi, resumeHospitalApi, suspendDoctorApi, suspendHospitalApi
 } from "@/api/admin/hospital.api"
 import { HospitalListQuery } from "@/types/admin/hospital.type"
-import { adminKeys, useInvalidateAdmin } from "./useAdmin"
+import { adminKeys, adminRetry, useInvalidateAdmin } from "./useAdmin"
 
 const hospitalKeys = {
     list: (query: HospitalListQuery) => [...adminKeys.all, "hospitals", "list", query] as const,
@@ -14,13 +14,14 @@ const hospitalKeys = {
 }
 
 export const useHospitals = (query: HospitalListQuery) =>
-    useQuery({ queryKey: hospitalKeys.list(query), queryFn: () => getHospitalsApi(query) })
+    useQuery({ queryKey: hospitalKeys.list(query), queryFn: () => getHospitalsApi(query), retry: adminRetry })
 
 // [백엔드 병합 대기] C12. id 가 없으면(A5 병원 정보 없음) 요청하지 않는다
 export const useAdminHospital = (id: number | undefined) =>
     useQuery({
         queryKey: hospitalKeys.detail(id ?? 0),
         queryFn: () => getHospitalApi(id as number),
+        retry: adminRetry,
         enabled: id !== undefined && Number.isFinite(id),
     })
 
@@ -30,6 +31,7 @@ export const useHospitalDoctors = (id: number) =>
     useQuery({
         queryKey: hospitalKeys.doctors(id),
         queryFn: () => getHospitalDoctorsApi(id, 0, 100),
+        retry: adminRetry,
         enabled: Number.isFinite(id),
     })
 
