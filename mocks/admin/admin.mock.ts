@@ -11,7 +11,7 @@ export const adminMe: AdminMeDTO = { adminId: 1, userId: 1, name: "관리자", e
 
 const PSY = "정신건강의학과"
 
-// 병원 8곳 (A6 디자인 표). 오너·소속 의사 수는 아래 hospitalDoctors 로 맞춘다
+// 병원 24곳 (A6 디자인 표 8곳 + 페이지 확인용 16곳). 오너·소속 의사 수는 아래 hospitalDoctors 로 맞춘다
 export const adminHospitals: AdminHospitalDTO[] = [
     { hospitalId: 1, name: "가나다정신건강의학과의원", address: "서울시 OO구 OO로 12", ownerId: 109, ownerName: "조의사", doctorCount: 4, isSuspended: false },
     { hospitalId: 2, name: "마바사정신건강의학과의원", address: "서울시 OO구 OO대로 34", ownerId: 108, ownerName: "강의사", doctorCount: 3, isSuspended: false },
@@ -21,6 +21,12 @@ export const adminHospitals: AdminHospitalDTO[] = [
     { hospitalId: 6, name: "다다정신건강의학과의원", address: "인천시 OO구 OO로 10", ownerId: null, ownerName: null, doctorCount: 0, isSuspended: false },
     { hospitalId: 7, name: "라라정신건강의학과의원", address: "서울시 OO구 OO로 23", ownerId: 116, ownerName: "임의사", doctorCount: 2, isSuspended: false },
     { hospitalId: 8, name: "가가정신건강의학과의원", address: "부산시 OO구 OO로 45", ownerId: 117, ownerName: "하의사", doctorCount: 3, isSuspended: false },
+    // 페이지 넘김 확인용 (디자인 '등록된 병원 24곳'). 소속 의사·오너 없음
+    ...["고운", "늘봄", "다온", "라온", "마루", "바름", "사랑", "아름", "온새미", "자람", "차오름", "키움", "토닥", "포근", "한결", "해밀"]
+        .map((prefix, i): AdminHospitalDTO => ({
+            hospitalId: 9 + i, name: `${prefix}정신건강의학과의원`, address: `서울시 OO구 OO로 ${100 + i}`,
+            ownerId: null, ownerName: null, doctorCount: 0, isSuspended: false,
+        })),
 ]
 
 const doctor = (doctorId: number, name: string, email: string, extra: Partial<HospitalDoctorDTO> = {}): HospitalDoctorDTO => ({
@@ -32,7 +38,7 @@ const doctor = (doctorId: number, name: string, email: string, extra: Partial<Ho
 export const hospitalDoctors: Record<number, HospitalDoctorDTO[]> = {
     1: [
         doctor(109, "조의사", "jo", { isOwner: true, joinedAt: "2026-11-06T10:00:00+09:00" }),
-        doctor(107, "오의사", "oh", { specialty: null, joinedAt: "2026-11-21T10:00:00+09:00" }),
+        doctor(107, "오의사", "oh", { joinedAt: "2026-11-21T10:00:00+09:00" }),
         doctor(113, "서의사", "seo", { isSuspended: true }),
         doctor(110, "문의사", "moon", { joinedAt: "2026-10-31T10:00:00+09:00" }),
     ],
@@ -46,6 +52,7 @@ export const hospitalDoctors: Record<number, HospitalDoctorDTO[]> = {
     6: [],
     7: [doctor(116, "임의사", "lim", { isOwner: true }), doctor(129, "전의사", "jeon")],
     8: [doctor(117, "하의사", "ha", { isOwner: true }), doctor(130, "천의사", "cheon"), doctor(131, "추의사", "choo")],
+    ...Object.fromEntries(Array.from({ length: 16 }, (_, i) => [9 + i, []])),
 }
 
 const hospitalName = (id: number) => adminHospitals.find((h) => h.hospitalId === id)?.name ?? null

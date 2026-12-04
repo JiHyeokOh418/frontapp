@@ -52,8 +52,10 @@ export function AdminCard({ title, action, className, children, ...props }: Omit
 }
 
 /** 정보 목록 (dt 회색 12px / dd 13px). columns = 한 줄 칸 수 */
-export function InfoList({ columns = 1, children }: { columns?: 1 | 2; children: ReactNode }) {
-    return <dl className={cn("grid gap-x-5 gap-y-4", columns === 2 ? "grid-cols-2" : "grid-cols-1")}>{children}</dl>
+const INFO_COLUMNS = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" }
+
+export function InfoList({ columns = 1, children }: { columns?: 1 | 2 | 3; children: ReactNode }) {
+    return <dl className={cn("grid gap-x-5 gap-y-4", INFO_COLUMNS[columns])}>{children}</dl>
 }
 
 export function InfoItem({ label, children }: { label: string; children: ReactNode }) {

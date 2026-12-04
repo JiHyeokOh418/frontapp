@@ -1,5 +1,5 @@
 // 관리자 병원 관리 훅 (A3·A5·A6·A7)
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query"
 import {
     assignOwnerApi, getHospitalApi, getHospitalDoctorsApi, getHospitalsApi,
     resumeDoctorApi, resumeHospitalApi, suspendDoctorApi, suspendHospitalApi
@@ -14,7 +14,12 @@ const hospitalKeys = {
 }
 
 export const useHospitals = (query: HospitalListQuery) =>
-    useQuery({ queryKey: hospitalKeys.list(query), queryFn: () => getHospitalsApi(query), retry: adminRetry })
+    useQuery({
+        queryKey: hospitalKeys.list(query),
+        queryFn: () => getHospitalsApi(query),
+        retry: adminRetry,
+        placeholderData: keepPreviousData,   // 페이지·검색을 바꾸는 동안 이전 표를 유지 (깜빡임 방지)
+    })
 
 // [백엔드 병합 대기] C12. id 가 없으면(A5 병원 정보 없음) 요청하지 않는다
 export const useAdminHospital = (id: number | undefined) =>
