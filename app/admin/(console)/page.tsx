@@ -1,4 +1,15 @@
-// A3 홈 (5묶음에서 구현. 지금은 레이아웃 확인용 제목만)
+import { Suspense } from "react";
+import ClientOnly from "@/app/(protected)/_component/ClientOnly";
+import AdminHomeContainer from "./_component/AdminHomeContainer";
+
+// A3 관리자 홈 (디자인: Main)
+// GET /admin/verifications?status=pending, GET /admin/hospitals?suspended=true
 export default function page() {
-    return <h1 className="pt-1 text-heading-1 text-text-strong">홈</h1>;
+    return (
+        <Suspense fallback={null}>
+            <ClientOnly>
+                <AdminHomeContainer />
+            </ClientOnly>
+        </Suspense>
+    );
 }
