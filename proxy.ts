@@ -21,6 +21,16 @@ export function proxy(request: NextRequest) {
         return NextResponse.redirect(new URL("/login", request.url))
     }
 
+    // [관리자 웹] 로그인 전에는 /admin/login 만, 로그인 후에는 /admin/login 대신 /admin
+    // (관리자인지는 /admin 레이아웃의 GET /admin/me 가 판단한다. 아니면 A2)
+    const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/")
+    if (isAdmin && !refreshToken && pathname !== "/admin/login") {
+        return NextResponse.redirect(new URL("/admin/login", request.url))
+    }
+    if (refreshToken && pathname === "/admin/login") {
+        return NextResponse.redirect(new URL("/admin", request.url))
+    }
+
     // [비로그인 전용 경로 차단] /join 은 D-02 주소만 (가입 2·3단계는 로그인 상태에서 본다)
     if(refreshToken && (
         pathname === "/login" ||
@@ -34,5 +44,5 @@ export function proxy(request: NextRequest) {
 
 // proxy 라우트 추가
 export const config = {
-    matcher: ["/login", "/join/:path*", "/dashboard/:path*"]
+    matcher: ["/login", "/join/:path*", "/dashboard/:path*", "/admin/:path*"]
 }

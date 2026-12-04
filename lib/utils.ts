@@ -9,6 +9,7 @@ export const cn = createCn({
                 text: [
                     "heading-1", "heading-2", "heading-3", "title", "body-l", "body-m-bold", "label", "body-s",
                     "caption-bold", "caption", "display", "display-s", "caption-s", "micro", "micro-s", "tiny",
+                    "display-l", "notice-title", "dialog-title",
                 ],
             }],
             rounded: [{ rounded: ["r3", "r6", "r8", "r10", "r12", "r14", "r16", "r18", "r20", "r22", "r24"] }],
