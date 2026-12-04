@@ -12,8 +12,9 @@ const verificationKeys = {
     detail: (id: number) => [...adminKeys.all, "verifications", "detail", id] as const,
 }
 
-export const useVerifications = (query: VerificationListQuery) =>
-    useQuery({ queryKey: verificationKeys.list(query), queryFn: () => getVerificationsApi(query), retry: adminRetry })
+// refetchInterval: 알림 종 버튼처럼 새 신청을 주기적으로 확인할 때만 넘긴다
+export const useVerifications = (query: VerificationListQuery, { refetchInterval }: { refetchInterval?: number } = {}) =>
+    useQuery({ queryKey: verificationKeys.list(query), queryFn: () => getVerificationsApi(query), retry: adminRetry, refetchInterval })
 
 export const useVerificationDetail = (id: number) =>
     useQuery({
