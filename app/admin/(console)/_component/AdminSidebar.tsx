@@ -33,7 +33,7 @@ export default function AdminSidebar() {
     return (
         <aside className="sticky top-0 h-screen w-45 shrink-0 py-4">
             <nav aria-label="관리자 메뉴" className="flex h-full flex-col gap-1.5 overflow-y-auto rounded-r16 bg-white px-3 pt-5 pb-4">
-                <Link href="/admin" className="px-3 pt-1">
+                <Link href="/admin" className="px-0.5 pt-1">
                     <AdminLogo badge />
                 </Link>
                 <div className="h-[18px]" />
