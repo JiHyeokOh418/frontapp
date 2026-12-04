@@ -1,6 +1,7 @@
 "use client"
 
 import { socialLoginUrl } from "@/api/auth/auth.api"
+import { ADMIN_LOGIN_FLAG } from "@/lib/admin"
 import { cn } from "@/lib/utils"
 import { SocialProvider } from "@/types/auth/auth.type"
 
@@ -48,7 +49,11 @@ export default function SocialButtons({ mode }: { mode: "login" | "join" }) {
                 <button
                     key={provider}
                     type="button"
-                    onClick={() => { window.location.href = socialLoginUrl(provider) }}
+                    onClick={() => {
+                        // 관리자 로그인(A1)을 눌렀다가 돌아와 의사로 로그인하는 경우 관리자 표시를 지운다
+                        sessionStorage.removeItem(ADMIN_LOGIN_FLAG)
+                        window.location.href = socialLoginUrl(provider)
+                    }}
                     className={cn(
                         "flex h-10 items-center justify-center gap-2 rounded-r8 text-body-m-bold transition-opacity hover:opacity-90",
                         SOCIAL[provider].button
