@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
     agentFeedback: false,
     agentUpgrade: false,
   },
-  reactStrictMode: false, // 테스트 모드
+  reactStrictMode: true,
   cacheComponents: true,
   partialPrefetching: true,
   devIndicators: false,
@@ -18,14 +18,6 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  images: {
-     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
-    ],
-  }
 };
 
 export default nextConfig;

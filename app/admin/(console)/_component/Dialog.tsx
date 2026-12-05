@@ -19,8 +19,9 @@ export function AdminDialog({ title, description, pending, onClose, children, fo
     const ref = useRef<HTMLDialogElement>(null)
     const titleId = useId()
 
+    // Strict Mode 개발 모드에서는 effect 가 두 번 돌므로 이미 열려 있으면 다시 열지 않는다
     useEffect(() => {
-        ref.current?.showModal()
+        if (!ref.current?.open) ref.current?.showModal()
     }, [])
 
     return (
