@@ -23,6 +23,9 @@ export const useToday = (): string => {
 /** 환자 상세 주소의 [patientId] (ID는 숫자) */
 export const usePatientId = () => Number(useParams<{ patientId: string }>().patientId)
 
+/** AI 상담 전체 대화 기록 주소 (AI 상담 탭, 위험 감지 '대화 맥락'에서 연결) */
+export const chatHistoryHref = (patientId: number, sessionId: number) => `/dashboard/patients/${patientId}/counsel/${sessionId}`
+
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"]
 const pad = (n: number) => String(n).padStart(2, "0")
 
