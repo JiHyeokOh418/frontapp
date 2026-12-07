@@ -95,8 +95,8 @@ export const APPOINTMENT_STATUS_LABEL: Record<AppointmentStatus, string> = {
     booked: "예정", completed: "완료", cancelled: "취소", no_show: "노쇼", waiting: "대기", in_progress: "진료 중"
 }
 
-/** 디자인 표기 [가정]: clinic = 처방 */
-export const MEMO_CATEGORY_LABEL: Record<MemoCategory, string> = { counsel: "상담", clinic: "처방" }
+/** clinic = 진료 (ERD 주석·12-07 디자인 기준. 이전 표기 '처방'에서 바꿈) */
+export const MEMO_CATEGORY_LABEL: Record<MemoCategory, string> = { counsel: "상담", clinic: "진료" }
 
 /** assessment_results.severity 값 → 화면 표기 (AI 권장 값, 임의결정 D-10) */
 export const SEVERITY_LABEL: Record<string, string> = {
@@ -105,3 +105,23 @@ export const SEVERITY_LABEL: Record<string, string> = {
 
 export const INSTRUMENT_LABEL = { phq9: "PHQ-9", gad7: "GAD-7", isi: "ISI", bdi2: "BDI-II" } as const
 export const INSTRUMENT_MAX = { phq9: 27, gad7: 21, isi: 28, bdi2: 63 } as const
+
+/** 오류 문구: doctorRequest 오류 메시지 끝의 상태 코드로 고른다 (백엔드 오류는 {detail} 이라 문구를 그대로 쓰지 않는다) */
+const ERROR_BY_STATUS: Record<string, string> = {
+    "403": "권한이 없습니다.",
+    "404": "대상을 찾을 수 없습니다.",
+    "409": "이미 처리됐거나 지금 상태에서는 할 수 없습니다. 목록을 새로 불러옵니다.",
+}
+export const errorStatus = (error: unknown) => error instanceof Error ? (error.message.split(" ").pop() ?? "") : ""
+export const apiErrorMessage = (error: unknown) =>
+    ERROR_BY_STATUS[errorStatus(error)] ?? (error instanceof Error && !/\d{3}$/.test(error.message) && !error.message.startsWith("backendFetch")
+        ? error.message      // mock 오류 문구
+        : "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+
+/** 'YYYY-MM-DD' + 'HH:MM' → 서버로 보낼 KST 시각 */
+export const toKstIso = (date: string, time: string) => `${date}T${time}:00+09:00`
+
+/** 12월 7일 (월) */
+export const formatKoreanDate = (date: string) => `${+date.slice(5, 7)}월 ${+date.slice(8, 10)}일 (${weekday(date)})`
+/** 2026-12-03 10:20 */
+export const formatDateTime = (iso: string) => `${iso.slice(0, 10)} ${formatTime(iso)}`

@@ -71,3 +71,16 @@ export interface AppointmentRescheduleDTO {
 
 /** PUT /doctor/appointments/{id}/status */
 export type AppointmentStatusUpdate = "waiting" | "in_progress" | "completed" | "no_show";
+
+/** GET /doctor/rooms 1건 (RoomResponseDTO): 내 병원의 사용 중인 방 */
+export interface RoomDTO {
+    id: number;
+    name: string;
+    roomType: "consult" | "exam";
+}
+
+/** GET /doctor/calendar?month= (CalendarResponseDTO): 예약이 있는 날만, 취소 제외 건수 */
+export interface CalendarDTO {
+    month: string;
+    days: { date: string; treatmentCount: number; psychTestCount: number }[];
+}
