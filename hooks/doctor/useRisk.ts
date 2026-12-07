@@ -4,6 +4,7 @@ import {
     addRiskActionApi, getPatientRiskEventsApi, getRiskEventDetailApi, getRiskEventsApi, reviewRiskEventApi
 } from "@/api/doctor/risk.api"
 import { dashboardKeys } from "./useDashboard"
+import { invalidatePatientProfiles } from "./usePatient"
 import { RiskActionCreateDTO, RiskStatus } from "@/types/doctor/risk.type"
 
 const riskKeys = { all: ["doctor", "risk"] as const }
@@ -26,6 +27,7 @@ const useInvalidateRisk = () => {
     return () => Promise.all([
         queryClient.invalidateQueries({ queryKey: riskKeys.all }),
         queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+        invalidatePatientProfiles(queryClient),   // 환자 헤더 위험도 뱃지
     ])
 }
 
