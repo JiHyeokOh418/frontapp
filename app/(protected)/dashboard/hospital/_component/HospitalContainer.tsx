@@ -169,6 +169,7 @@ export default function HospitalContainer() {
 function ApplicantDialog({ target, onClose, onApprove, onReject }: {
     target: VerificationDTO; onClose: () => void; onApprove: () => void; onReject: () => void
 }) {
+    // TODO: 보기 주소는 10분 뒤 만료. staleTime < 9분, refetchInterval ≈ 9분으로 미리 새로 받는 방안 (클릭 후 재조회+window.open은 팝업 차단 위험)
     const { data, isPending, isError, error } = useHospitalVerification(target.id)
     const v = data?.verification ?? target
     const rows: [string, string][] = [

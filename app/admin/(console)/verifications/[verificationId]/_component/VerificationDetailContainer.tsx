@@ -49,6 +49,7 @@ function DocumentBox({ label, url }: { label: string; url: string | null }) {
 // - 승인·반려는 대기 상태일 때만. 성공하면 팝업을 닫고 관리자 쿼리 전체를 다시 조회
 export default function VerificationDetailContainer() {
     const id = Number(useParams<{ verificationId: string }>().verificationId)
+    // TODO: 보기 주소는 10분 뒤 만료. staleTime < 9분, refetchInterval ≈ 9분으로 미리 새로 받는 방안 (클릭 후 재조회+window.open은 팝업 차단 위험)
     const { data, isPending, isError, error } = useVerificationDetail(id)
     // 오너 이름: 상세 응답의 hospital 에는 ownerId 만 있어 병원 정보(C12)에서 읽는다
     const ownerId = data?.hospital?.ownerId

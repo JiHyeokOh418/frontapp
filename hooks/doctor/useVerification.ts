@@ -38,7 +38,9 @@ export const useSubmitDoctorJoin = () => {
     const queryClient = useQueryClient()
     const [step, setStep] = useState<"upload" | "apply" | null>(null)
     // 업로드는 됐는데 신청이 실패해 다시 누르면, 같은 파일은 받은 키를 다시 쓴다 (고아 파일 줄이기)
+    // 같은 파일인지는 name·size·lastModified 로 본다 (지웠다가 같은 파일을 다시 골라도 재사용)
     const uploaded = useRef<{ file: File; fileKey: string } | null>(null)
+    const isSameFile = (a: File, b: File) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified
 
     const mutation = useMutation({
         mutationFn: async ({ name, consentTypes, licenseFile, verification }: DoctorJoinRequest) => {
@@ -46,7 +48,7 @@ export const useSubmitDoctorJoin = () => {
             if (consentTypes.length > 0) {
                 await updateMyConsentsApi({ items: consentTypes.map((consentType) => ({ consentType, agreed: true })) })
             }
-            if (uploaded.current?.file !== licenseFile) {
+            if (!uploaded.current || !isSameFile(uploaded.current.file, licenseFile)) {
                 setStep("upload")
                 const { fileKey } = await uploadVerificationFileApi(licenseFile, "license")
                 uploaded.current = { file: licenseFile, fileKey }
