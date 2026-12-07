@@ -3,24 +3,60 @@ import { mockResponse, USE_MOCK } from "@/api/client"
 import { doctorRequest } from "./request"
 import { MOCK_TODAY } from "@/lib/doctor"
 import { todayCounts } from "@/mocks/doctor/dashboard.mock"
-import { patientAppointments, todayAppointments } from "@/mocks/doctor/appointment.mock"
+import { monthAppointments, patientAppointments, rooms, todayAppointments } from "@/mocks/doctor/appointment.mock"
 import { patients } from "@/mocks/doctor/patient.mock"
 import {
     AppointmentCreateDTO, AppointmentDetailDTO, AppointmentRescheduleDTO, AppointmentStatusUpdate,
-    DoctorAppointmentDTO, PatientAppointmentsDTO
+    CalendarDTO, DoctorAppointmentDTO, PatientAppointmentsDTO, RoomDTO
 } from "@/types/doctor/appointment.type"
 
-// 오늘 예약 일정: GET /doctor/appointments?date=
+// mock: 화면별로 나뉜 배열을 합친다 (같은 예약이 두 배열에 있으면 하나만)
+const allMock = (): DoctorAppointmentDTO[] => {
+    const seen = new Set<number>()
+    return [...todayAppointments, ...patientAppointments, ...monthAppointments]
+        .filter((a) => !seen.has(a.appointmentId) && seen.add(a.appointmentId))
+}
+
+// 날짜별 예약 (메인 '오늘 예약 일정', 일정 관리 오른쪽 목록): GET /doctor/appointments?date=
+// 서버와 같이 취소된 예약은 빠진다
 export const getAppointmentsApi = async (date: string): Promise<DoctorAppointmentDTO[]> => {
-    if (USE_MOCK) return mockResponse(todayAppointments.filter((a) => a.scheduledAt.startsWith(date)))
+    if (USE_MOCK) {
+        return mockResponse(allMock()
+            .filter((a) => a.scheduledAt.startsWith(date) && a.status !== "cancelled")
+            .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt)))
+    }
     return doctorRequest<DoctorAppointmentDTO[]>("/appointments", { query: { date } })
+}
+
+// 월 캘린더 (날짜별 진료·심리검사 건수, 취소 제외): GET /doctor/calendar?month=
+export const getCalendarApi = async (month: string): Promise<CalendarDTO> => {
+    if (USE_MOCK) {
+        const days = new Map<string, CalendarDTO["days"][number]>()
+        allMock()
+            .filter((a) => a.scheduledAt.startsWith(month) && a.status !== "cancelled")
+            .forEach((a) => {
+                const date = a.scheduledAt.slice(0, 10)
+                const day = days.get(date) ?? { date, treatmentCount: 0, psychTestCount: 0 }
+                if (a.kind === "treatment") day.treatmentCount += 1
+                else day.psychTestCount += 1
+                days.set(date, day)
+            })
+        return mockResponse({ month, days: [...days.values()].sort((a, b) => a.date.localeCompare(b.date)) })
+    }
+    return doctorRequest<CalendarDTO>("/calendar", { query: { month } })
+}
+
+// 진료실 목록 (내 병원의 사용 중인 방): GET /doctor/rooms
+export const getRoomsApi = async (): Promise<RoomDTO[]> => {
+    if (USE_MOCK) return mockResponse(rooms)
+    return doctorRequest<RoomDTO[]>("/rooms")
 }
 
 // 환자별 예약: GET /doctor/patients/{patientId}/appointments?month=
 // 디자인은 전체 이력(총 7건)을 보여 준다. 백엔드는 month 가 없으면 이번 달만 준다 (보고 항목)
 export const getPatientAppointmentsApi = async (patientId: number, month?: string): Promise<PatientAppointmentsDTO> => {
     if (USE_MOCK) {
-        const items = patientAppointments
+        const items = [...patientAppointments, ...monthAppointments]
             .filter((a) => a.patient.id === patientId && (!month || a.scheduledAt.startsWith(month)))
             .sort((a, b) => b.scheduledAt.localeCompare(a.scheduledAt))
         return mockResponse({
@@ -37,10 +73,11 @@ export const getPatientAppointmentsApi = async (patientId: number, month?: strin
 
 const mockNow = () => `${MOCK_TODAY}T${new Date().toTimeString().slice(0, 5)}:00+09:00`
 
-const findMock = (appointmentId: number) => {
-    const found = patientAppointments.find((a) => a.appointmentId === appointmentId)
+// mock 예약 찾기. 메인 배열의 예약은 상세 필드가 없어 빈 값으로 채운다 (같은 객체를 바꿔 모든 화면에 반영)
+const findMock = (appointmentId: number): AppointmentDetailDTO => {
+    const found = allMock().find((a) => a.appointmentId === appointmentId)
     if (!found) throw new Error("예약을 찾을 수 없습니다.")
-    return found
+    return Object.assign(found, { tests: null, patientNote: null, completedAt: null, changes: [], ...found })
 }
 
 // 예약 추가: POST /doctor/appointments
@@ -52,7 +89,7 @@ export const createAppointmentApi = async (body: AppointmentCreateDTO): Promise<
             appointmentId: Date.now(),
             scheduledAt: body.scheduledAt,
             endAt: body.endAt ?? null,
-            patient: { id: body.patientId, name: patient?.name ?? null },
+            patient: { id: body.patientId, name: patient?.name ?? null, gender: patient?.gender, birthDate: patient?.birthDate },
             visitType: hasVisit ? "return" : "first",   // 임의결정 D-26
             kind: body.kind ?? "treatment",
             contactMethod: body.contactMethod ?? "phone", // 임의결정 D-29
@@ -65,7 +102,7 @@ export const createAppointmentApi = async (body: AppointmentCreateDTO): Promise<
         }
         patientAppointments.push(created)
         if (body.scheduledAt.startsWith(MOCK_TODAY)) {
-            todayAppointments.push({ ...created, patient: { ...created.patient, gender: patient?.gender, birthDate: patient?.birthDate } })
+            todayAppointments.push(created)
             todayAppointments.sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))
             todayCounts.todayCount += 1
         }
@@ -92,7 +129,7 @@ export const rescheduleAppointmentApi = async (
     return doctorRequest<AppointmentDetailDTO>(`/appointments/${appointmentId}`, { method: "PUT", body })
 }
 
-// 예약 취소: POST /doctor/appointments/{appointmentId}/cancel (디자인에 버튼 없음 → 훅만)
+// 예약 취소: POST /doctor/appointments/{appointmentId}/cancel (일정 관리 예약 상세 팝업)
 export const cancelAppointmentApi = async (appointmentId: number, reason?: string): Promise<AppointmentDetailDTO> => {
     if (USE_MOCK) {
         const target = findMock(appointmentId)
@@ -106,7 +143,7 @@ export const cancelAppointmentApi = async (appointmentId: number, reason?: strin
     return doctorRequest<AppointmentDetailDTO>(`/appointments/${appointmentId}/cancel`, { method: "POST", body: { reason } })
 }
 
-// 진료 상태 변경: PUT /doctor/appointments/{appointmentId}/status (디자인에 버튼 없음 → 훅만)
+// 진료 상태 변경: PUT /doctor/appointments/{appointmentId}/status (일정 관리 예약 상세 팝업)
 export const updateAppointmentStatusApi = async (
     appointmentId: number, status: AppointmentStatusUpdate
 ): Promise<AppointmentDetailDTO> => {

@@ -7,7 +7,7 @@ import { useParams } from "next/navigation"
 import { USE_MOCK } from "@/api/client"
 import { AppointmentStatus } from "@/types/doctor/appointment.type"
 import { Gender, RiskGrade, RiskLevel } from "@/types/doctor/patient.type"
-import { RiskOrigin, RiskStatus } from "@/types/doctor/risk.type"
+import { RiskEventActionDTO, RiskOrigin, RiskStatus } from "@/types/doctor/risk.type"
 import { MemoCategory } from "@/types/doctor/memo.type"
 
 /** mock 모드의 '오늘' = 디자인 날짜 */
@@ -91,12 +91,18 @@ export const RISK_STATUS_LABEL: Record<RiskStatus, string> = {
     open: "확인 대기", reviewed: "확인 완료", on_hold: "보류", escalated: "위기 대응"
 }
 
+/** 위험 감지 처리 기록 표기 (환자 상세 위험 탭, 위험 알림 화면) */
+export const RISK_ACTION_LABEL: Record<RiskEventActionDTO["action"], string> = {
+    safety_question: "위기 안내 자동 발송", notify_doctor: "담당의 알림", review: "확인 완료",
+    hold: "보류", escalate: "위기 대응 요청", note: "메모",
+}
+
 export const APPOINTMENT_STATUS_LABEL: Record<AppointmentStatus, string> = {
     booked: "예정", completed: "완료", cancelled: "취소", no_show: "노쇼", waiting: "대기", in_progress: "진료 중"
 }
 
-/** 디자인 표기 [가정]: clinic = 처방 */
-export const MEMO_CATEGORY_LABEL: Record<MemoCategory, string> = { counsel: "상담", clinic: "처방" }
+/** clinic = 진료 (ERD 주석·12-07 디자인 기준. 이전 표기 '처방'에서 바꿈) */
+export const MEMO_CATEGORY_LABEL: Record<MemoCategory, string> = { counsel: "상담", clinic: "진료" }
 
 /** assessment_results.severity 값 → 화면 표기 (AI 권장 값, 임의결정 D-10) */
 export const SEVERITY_LABEL: Record<string, string> = {
@@ -105,3 +111,28 @@ export const SEVERITY_LABEL: Record<string, string> = {
 
 export const INSTRUMENT_LABEL = { phq9: "PHQ-9", gad7: "GAD-7", isi: "ISI", bdi2: "BDI-II" } as const
 export const INSTRUMENT_MAX = { phq9: 27, gad7: 21, isi: 28, bdi2: 63 } as const
+
+/** 오류 문구: doctorRequest 오류 메시지 끝의 상태 코드로 고른다 (백엔드 오류는 {detail} 이라 문구를 그대로 쓰지 않는다) */
+const ERROR_BY_STATUS: Record<string, string> = {
+    "400": "입력한 값을 확인해 주세요. (지난 시각이거나 시간 순서가 맞지 않을 수 있어요)",
+    "403": "권한이 없습니다.",
+    "404": "대상을 찾을 수 없습니다.",
+    "409": "이미 처리됐거나 지금 상태에서는 할 수 없습니다. 목록을 새로 불러옵니다.",
+}
+export const errorStatus = (error: unknown) => error instanceof Error ? (error.message.split(" ").pop() ?? "") : ""
+export const apiErrorMessage = (error: unknown) =>
+    ERROR_BY_STATUS[errorStatus(error)] ?? (error instanceof Error && !/\d{3}$/.test(error.message) && !error.message.startsWith("backendFetch")
+        ? error.message      // mock 오류 문구
+        : "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+
+/** 'YYYY-MM-DD' + 'HH:MM' → 서버로 보낼 KST 시각 */
+export const toKstIso = (date: string, time: string) => `${date}T${time}:00+09:00`
+
+/** 12월 7일 (월) */
+export const formatKoreanDate = (date: string) => `${+date.slice(5, 7)}월 ${+date.slice(8, 10)}일 (${weekday(date)})`
+/** 2026-12-03 10:20 */
+export const formatDateTime = (iso: string) => `${iso.slice(0, 10)} ${formatTime(iso)}`
+
+/** <input type="datetime-local"> 값 ↔ 서버 KST 시각 */
+export const toLocalInput = (iso: string | null | undefined) => iso?.slice(0, 16) ?? ""
+export const fromLocalInput = (value: string) => (value ? `${value}:00+09:00` : null)

@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils"
 import { formatFullDateTime, useToday, usePatientId } from "@/lib/doctor"
 import { usePatientAppointments } from "@/hooks/doctor/useAppointment"
 import AppointmentFormButton from "../../_component/AppointmentFormButton"
+import PatientScheduleCard from "./PatientScheduleCard"
 
 const VISIT_LABEL = { first: "초진", return: "재진" } as const
 const TH = "h-[34px] bg-surface-sub px-4 text-left text-caption-s font-medium text-text-sub"
@@ -55,6 +56,11 @@ export default function ReservationContainer() {
                         )}
                     </tbody>
                 </table>
+            </div>
+
+            {/* D5 (12-07 디자인): 기존 예약 표는 그대로 두고 아래에 환자 캘린더 일정 카드를 붙인다 */}
+            <div className="mt-6 border-t border-line pt-5">
+                <PatientScheduleCard patientId={patientId} />
             </div>
         </div>
     )

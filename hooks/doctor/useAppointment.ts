@@ -1,13 +1,13 @@
 // 진료 예약 훅. 보내기 성공 → 예약 목록과 메인 요약을 다시 조회
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
-    cancelAppointmentApi, createAppointmentApi, getAppointmentsApi, getPatientAppointmentsApi,
-    rescheduleAppointmentApi, updateAppointmentStatusApi
+    cancelAppointmentApi, createAppointmentApi, getAppointmentsApi, getCalendarApi, getPatientAppointmentsApi,
+    getRoomsApi, rescheduleAppointmentApi, updateAppointmentStatusApi
 } from "@/api/doctor/appointment.api"
 import { dashboardKeys } from "./useDashboard"
 import { AppointmentCreateDTO, AppointmentRescheduleDTO, AppointmentStatusUpdate } from "@/types/doctor/appointment.type"
 
-const appointmentKeys = { all: ["doctor", "appointments"] as const }
+export const appointmentKeys = { all: ["doctor", "appointments"] as const }
 
 export const useAppointments = (date: string) =>
     useQuery({ queryKey: [...appointmentKeys.all, "date", date], queryFn: () => getAppointmentsApi(date) })
@@ -17,6 +17,13 @@ export const usePatientAppointments = (patientId: number, month?: string) =>
         queryKey: [...appointmentKeys.all, "patient", patientId, month ?? "all"],
         queryFn: () => getPatientAppointmentsApi(patientId, month),
     })
+
+// 월 캘린더 건수 (예약 키 아래에 두어 예약을 바꾸면 함께 다시 조회)
+export const useDoctorCalendar = (month: string) =>
+    useQuery({ queryKey: [...appointmentKeys.all, "calendar", month], queryFn: () => getCalendarApi(month) })
+
+// 진료실은 자주 바뀌지 않는다 (기본 staleTime 5분)
+export const useRooms = () => useQuery({ queryKey: ["doctor", "rooms"], queryFn: getRoomsApi })
 
 const useInvalidateAppointments = () => {
     const queryClient = useQueryClient()
@@ -40,7 +47,6 @@ export const useRescheduleAppointment = () => {
     })
 }
 
-// 디자인에 버튼 없음 → 훅만
 export const useCancelAppointment = () => {
     const onSuccess = useInvalidateAppointments()
     return useMutation({
@@ -50,7 +56,6 @@ export const useCancelAppointment = () => {
     })
 }
 
-// 디자인에 버튼 없음 → 훅만
 export const useUpdateAppointmentStatus = () => {
     const onSuccess = useInvalidateAppointments()
     return useMutation({

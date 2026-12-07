@@ -21,7 +21,6 @@ export const useCreateMemo = () => {
     })
 }
 
-// 디자인에 버튼 없음 → 훅만
 export const useUpdateMemo = () => {
     const onSuccess = useInvalidateMemos()
     return useMutation({
@@ -30,7 +29,6 @@ export const useUpdateMemo = () => {
     })
 }
 
-// 디자인에 버튼 없음 → 훅만
 export const useDeleteMemo = () => {
     const onSuccess = useInvalidateMemos()
     return useMutation({ mutationFn: (memoId: number) => deleteMemoApi(memoId), onSuccess })

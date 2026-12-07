@@ -5,20 +5,15 @@ import ChatBubble from "@/components/doctor/ChatBubble"
 import RiskBadge from "@/components/doctor/RiskBadge"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { formatMDTime, formatTime, RISK_ORIGIN_LABEL, RISK_STATUS_LABEL, usePatientId } from "@/lib/doctor"
+import { formatMDTime, formatTime, RISK_ACTION_LABEL, RISK_ORIGIN_LABEL, RISK_STATUS_LABEL, usePatientId } from "@/lib/doctor"
 import { useAddRiskAction, usePatientRiskEvents, useReviewRiskEvent, useRiskEventDetail } from "@/hooks/doctor/useRisk"
-import { RiskEventActionDTO, RiskStatus } from "@/types/doctor/risk.type"
+import { RiskStatus } from "@/types/doctor/risk.type"
 
 const STATUS_CHIP: Record<RiskStatus, string> = {
     open: "bg-risk-high-bg text-risk-high",
     on_hold: "bg-risk-medium-bg text-risk-medium-text",
     reviewed: "bg-safe-bg text-safe",
     escalated: "bg-risk-high-bg text-risk-high",
-}
-
-const ACTION_LABEL: Record<RiskEventActionDTO["action"], string> = {
-    safety_question: "위기 안내 자동 발송", notify_doctor: "담당의 알림", review: "확인 완료",
-    hold: "보류", escalate: "위기 대응 요청", note: "메모",
 }
 
 function Info({ label, value }: { label: string; value: string }) {
@@ -88,7 +83,7 @@ export default function RiskContainer() {
                                     <span className="mt-0.5 w-px flex-1 bg-line" />
                                 </div>
                                 <div>
-                                    <div className="text-caption font-bold">{ACTION_LABEL[a.action]}{a.actorName && ` · ${a.actorName}`}</div>
+                                    <div className="text-caption font-bold">{RISK_ACTION_LABEL[a.action]}{a.actorName && ` · ${a.actorName}`}</div>
                                     <div className="mt-0.5 text-micro-s text-text-weak">{formatTime(a.createdAt)}</div>
                                 </div>
                             </li>

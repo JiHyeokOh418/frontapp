@@ -27,6 +27,8 @@ export const riskEvents: RiskEventDetailDTO[] = [
         evidence: "AI 상담 중 자해 관련 표현 감지",
         origin: "chat",
         status: "open",
+        isUncertain: true,   // 위험 알림(D2) '판단 불확실' 칩
+        contextJudgement: "구체적인 계획·수단 언급 없음. 이어지는 안전 질문에 아직 답하지 않음.",
         createdAt: "2026-11-27T01:12:00+09:00",
         source: "classifier",
         category: "자해 표현",
@@ -52,6 +54,8 @@ export const riskEvents: RiskEventDetailDTO[] = [
         evidence: "PHQ-9 11 → 18점 급상승",
         origin: "assessment",
         status: "open",
+        isRepeated: true,                        // 위험 알림(D2) '반복' 칩
+        dueAt: "2026-11-28T04:40:00+09:00",      // '확인 기한 N시간 남음' 칩
         createdAt: "2026-11-26T22:40:00+09:00",
     },
     {
