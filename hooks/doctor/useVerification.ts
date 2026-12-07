@@ -1,6 +1,7 @@
 // 의사 회원가입(승인 신청) 훅 D-03·D-04
+import { useRef, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { applyVerificationApi, getMyVerificationApi, searchHospitalsApi } from "@/api/doctor/verification.api"
+import { applyVerificationApi, getMyVerificationApi, searchHospitalsApi, uploadVerificationFileApi } from "@/api/doctor/verification.api"
 import { updateMeApi } from "@/api/user/me.api"
 import { updateMyConsentsApi } from "@/api/consent/consent.api"
 import { ConsentType } from "@/types/consent/consent.type"
@@ -26,25 +27,39 @@ export const useMyVerification = () => useQuery({ queryKey: verificationKeys.me,
 interface DoctorJoinRequest {
     name: string
     consentTypes: ConsentType[]          // /consents/me 로 보낼 필수 동의
-    verification: VerificationCreateDTO
+    licenseFile: File
+    verification: Omit<VerificationCreateDTO, "licenseFileUrl">   // licenseFileUrl 은 업로드로 받은 fileKey 로 채운다
 }
 
-// D-03 '가입 신청': 이름 저장 → 동의 저장 → 승인 신청 순서로 보낸다
-// (승인 신청은 가입 필수 동의가 저장돼 있어야 통과한다. 없으면 403 CONSENT_REQUIRED)
+// D-03 '가입 신청': 이름 저장 → 동의 저장 → 면허증 업로드 → 받은 fileKey 로 승인 신청
+// (업로드·승인 신청 모두 가입 필수 동의가 저장돼 있어야 통과한다. 없으면 403)
+// step: 버튼 문구용 진행 단계 (업로드 중 / 신청 중)
 export const useSubmitDoctorJoin = () => {
     const queryClient = useQueryClient()
-    return useMutation({
-        mutationFn: async ({ name, consentTypes, verification }: DoctorJoinRequest) => {
+    const [step, setStep] = useState<"upload" | "apply" | null>(null)
+    // 업로드는 됐는데 신청이 실패해 다시 누르면, 같은 파일은 받은 키를 다시 쓴다 (고아 파일 줄이기)
+    const uploaded = useRef<{ file: File; fileKey: string } | null>(null)
+
+    const mutation = useMutation({
+        mutationFn: async ({ name, consentTypes, licenseFile, verification }: DoctorJoinRequest) => {
             await updateMeApi({ name })
             if (consentTypes.length > 0) {
                 await updateMyConsentsApi({ items: consentTypes.map((consentType) => ({ consentType, agreed: true })) })
             }
-            return applyVerificationApi(verification)
+            if (uploaded.current?.file !== licenseFile) {
+                setStep("upload")
+                const { fileKey } = await uploadVerificationFileApi(licenseFile, "license")
+                uploaded.current = { file: licenseFile, fileKey }
+            }
+            setStep("apply")
+            return applyVerificationApi({ ...verification, licenseFileUrl: uploaded.current.fileKey })
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: meKeys.all })
             queryClient.invalidateQueries({ queryKey: consentKeys.me })
             queryClient.invalidateQueries({ queryKey: verificationKeys.me })
         },
+        onSettled: () => setStep(null),
     })
+    return { ...mutation, step }
 }
