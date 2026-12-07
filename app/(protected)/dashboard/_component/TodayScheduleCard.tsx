@@ -2,7 +2,8 @@
 
 import Card from "@/components/doctor/Card"
 import { AppointmentStatusChip } from "@/components/doctor/StatusChip"
-import { Button } from "@/components/ui/button"
+import Link from "next/link"
+import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { ageOf, formatTime, GENDER_LABEL } from "@/lib/doctor"
 import { useAppointments } from "@/hooks/doctor/useAppointment"
@@ -45,10 +46,9 @@ export default function TodayScheduleCard({ today }: { today: string }) {
                     )
                 })}
             </div>
-            {/* 전체 예약 보기: 일정 관리 화면 없음 → 준비 중 */}
-            <Button size="md" variant="outline" disabled title="준비 중" className="mt-3.5 w-full border-border-input disabled:opacity-100">
+            <Link href="/dashboard/schedule" className={cn(buttonVariants({ size: "md", variant: "outline" }), "mt-3.5 w-full border-border-input")}>
                 전체 예약 보기
-            </Button>
+            </Link>
         </Card>
     )
 }

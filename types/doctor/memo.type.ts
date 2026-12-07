@@ -2,7 +2,7 @@
 
 /**
  * doctor_memos.category: clinic / counsel
- * 화면 표기 [가정]: counsel = '상담', clinic = '처방' (디자인 표기. ERD 주석은 clinic = 진료)
+ * 화면 표기: counsel = 상담, clinic = 진료 (ERD 주석·12-07 디자인)
  */
 export type MemoCategory = "clinic" | "counsel";
 

@@ -38,7 +38,7 @@ export const createMemoApi = async (patientId: number, body: MemoCreateDTO): Pro
     return doctorRequest<MemoDTO>(`/patients/${patientId}/memos`, { method: "POST", body })
 }
 
-// 메모 수정·고정: PUT /doctor/memos/{memoId} (디자인에 버튼 없음 → 훅만)
+// 메모 수정·고정: PUT /doctor/memos/{memoId}
 export const updateMemoApi = async (memoId: number, body: MemoUpdateDTO): Promise<MemoDTO> => {
     if (USE_MOCK) {
         const target = memos.find((m) => m.id === memoId)
@@ -49,7 +49,7 @@ export const updateMemoApi = async (memoId: number, body: MemoUpdateDTO): Promis
     return doctorRequest<MemoDTO>(`/memos/${memoId}`, { method: "PUT", body })
 }
 
-// 메모 삭제: DELETE /doctor/memos/{memoId} (디자인에 버튼 없음 → 훅만)
+// 메모 삭제: DELETE /doctor/memos/{memoId}
 export const deleteMemoApi = async (memoId: number): Promise<null> => {
     if (USE_MOCK) {
         const index = memos.findIndex((m) => m.id === memoId)

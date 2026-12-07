@@ -1,6 +1,6 @@
 // mock: 진료 예약
 // 디자인 샘플끼리 날짜가 맞지 않아(메인: 김민준 11.27 진료 중 / 예약 탭: 11.27 없음) 화면별로 배열을 나눈다.
-import { AppointmentDetailDTO, DoctorAppointmentDTO } from "@/types/doctor/appointment.type"
+import { AppointmentDetailDTO, DoctorAppointmentDTO, RoomDTO } from "@/types/doctor/appointment.type"
 
 const today = (
     appointmentId: number, time: string, patientId: number, name: string, gender: "male" | "female",
@@ -57,4 +57,28 @@ export const patientAppointments: AppointmentDetailDTO[] = [
     history(805, "2026-09-30T14:00", "return", "cancelled"),
     history(806, "2026-09-16T14:00", "return", "completed"),
     history(807, "2026-08-21T11:00", "first", "completed"),
+]
+
+// 일정 관리(D1) 달력용 11월 다른 날 예약 (12-07 디자인 예시 이름·종류를 11월로 옮김)
+const other = (
+    appointmentId: number, at: string, patientId: number, name: string,
+    kind: "treatment" | "psych_test", status: AppointmentDetailDTO["status"], roomId: number
+): AppointmentDetailDTO => ({
+    ...history(appointmentId, at, "return", status, kind),
+    patient: { id: patientId, name },
+    roomId,
+})
+
+export const monthAppointments: AppointmentDetailDTO[] = [
+    other(811, "2026-11-24T16:00", 3, "정하린", "treatment", "cancelled", 1),
+    other(812, "2026-11-25T10:00", 2, "이서연", "treatment", "completed", 1),
+    other(813, "2026-11-26T14:00", 4, "최도윤", "psych_test", "completed", 2),
+    other(814, "2026-11-30T09:00", 2, "이서연", "treatment", "booked", 1),
+    other(815, "2026-11-30T14:00", 4, "최도윤", "psych_test", "booked", 2),
+]
+
+// GET /doctor/rooms
+export const rooms: RoomDTO[] = [
+    { id: 1, name: "진료실 1", roomType: "consult" },
+    { id: 2, name: "검사실", roomType: "exam" },
 ]

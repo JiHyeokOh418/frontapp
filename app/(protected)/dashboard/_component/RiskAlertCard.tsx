@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import Card from "@/components/doctor/Card"
 import RiskBadge from "@/components/doctor/RiskBadge"
 import TagChip from "@/components/doctor/TagChip"
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { formatRelative, RISK_ORIGIN_LABEL } from "@/lib/doctor"
 import { useReviewRiskEvent, useRiskEvents } from "@/hooks/doctor/useRisk"
 
-const SHOW = 3 // 디자인 카드에 보이는 줄 수 (나머지는 '전체 보기' = 화면-23, 준비 중)
+const SHOW = 3 // 디자인 카드에 보이는 줄 수 (나머지는 '전체 보기' = 위험 알림 화면)
 
 // 위험 감지 알림: GET /doctor/risk-events?status=open + reviewed, '확인' → POST /doctor/risk-events/{id}/review
 export default function RiskAlertCard({ today }: { today: string }) {
@@ -23,9 +24,9 @@ export default function RiskAlertCard({ today }: { today: string }) {
                 {open.length > 0 && (
                     <span className="rounded-[5px] bg-risk-high-bg px-[7px] py-px text-micro font-bold text-risk-high">미확인 {open.length}</span>
                 )}
-                <span title="준비 중" aria-disabled="true" className="ml-auto cursor-not-allowed text-caption-bold font-semibold text-brand-strong">
+                <Link href="/dashboard/risk" className="ml-auto text-caption-bold font-semibold text-brand-strong hover:underline">
                     전체 보기 →
-                </span>
+                </Link>
             </div>
             {rows.length === 0 && <p className="border-t border-line py-3 text-body-s text-text-weak">확인할 위험 감지 알림이 없습니다.</p>}
             {rows.map((event) => (

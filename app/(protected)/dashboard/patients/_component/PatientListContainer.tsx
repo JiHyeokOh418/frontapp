@@ -7,6 +7,7 @@ import { ChevronDown, Search } from "lucide-react"
 import Avatar from "@/components/doctor/Avatar"
 import Card from "@/components/doctor/Card"
 import RiskBadge from "@/components/doctor/RiskBadge"
+import { RequestCheckLink } from "@/components/doctor/PageHeader"
 import ScoreDelta from "@/components/doctor/ScoreDelta"
 import StatusChip, { ChipTone } from "@/components/doctor/StatusChip"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -96,8 +97,7 @@ export default function PatientListContainer() {
                 </div>
                 {/* 엑셀 내보내기: API 없음 → 준비 중 */}
                 <Button size="md" variant="outline" disabled title="준비 중" className="border-border-input disabled:opacity-100">엑셀 내보내기</Button>
-                {/* 진료 요청 확인: API 명세에서 화면 미정 → 버튼만 */}
-                <Button size="md">+ 진료 요청 확인</Button>
+                <RequestCheckLink />
             </div>
 
             <div className="flex gap-2">
