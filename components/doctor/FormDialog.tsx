@@ -2,6 +2,7 @@
 
 import { ComponentProps, ReactNode, useEffect } from "react"
 import { AdminDialog } from "@/app/admin/(console)/_component/Dialog"
+import { cn } from "@/lib/utils"
 
 // 의사 웹 팝업 틀: 관리자 팝업(AdminDialog, <dialog> 모달·Esc 닫기·--color-dim 배경)을 그대로 쓰고
 // 바깥(배경) 클릭 닫기와 '입력 중이면 확인'만 더한다. 관리자 부품은 고치지 않는다
@@ -36,5 +37,21 @@ export function Field({ label, children, required }: { label: string; children: 
             <span>{label}{required && <span aria-hidden="true" className="text-risk-high"> *</span>}</span>
             {children}
         </label>
+    )
+}
+
+/** 알약 하나 고르기 (종류·연락 방법) */
+export function Segment<T extends string>({ label, value, options, onChange }: {
+    label: string; value: T; options: Record<T, string>; onChange: (v: T) => void
+}) {
+    return (
+        <div role="radiogroup" aria-label={label} className="flex h-[34px] gap-1 rounded-r10 bg-page p-[3px]">
+            {(Object.keys(options) as T[]).map((k) => (
+                <button key={k} type="button" role="radio" aria-checked={value === k} onClick={() => onChange(k)}
+                    className={cn("flex-1 rounded-r8 text-body-l", value === k ? "bg-white font-semibold text-text-strong shadow-xs" : "text-text-sub")}>
+                    {options[k]}
+                </button>
+            ))}
+        </div>
     )
 }

@@ -1,9 +1,8 @@
 "use client"
 
 import { FormEvent, useState } from "react"
-import FormDialog, { Field, FIELD } from "@/components/doctor/FormDialog"
+import FormDialog, { Field, FIELD, Segment } from "@/components/doctor/FormDialog"
 import { adminButton } from "@/app/admin/_component/buttonStyles"
-import { cn } from "@/lib/utils"
 import { apiErrorMessage, formatTime, INSTRUMENT_LABEL, toKstIso } from "@/lib/doctor"
 import { useCreateAppointment, useRescheduleAppointment, useRooms } from "@/hooks/doctor/useAppointment"
 import { usePatients } from "@/hooks/doctor/usePatient"
@@ -13,22 +12,6 @@ type Kind = "treatment" | "psych_test"
 const KIND_LABEL: Record<Kind, string> = { treatment: "진료", psych_test: "심리검사" }
 const CONTACT_LABEL = { phone: "전화", chat: "채팅" } as const
 const TESTS = Object.keys(INSTRUMENT_LABEL) as (keyof typeof INSTRUMENT_LABEL)[]
-
-/** 알약 하나 고르기 (종류·연락 방법) */
-export function Segment<T extends string>({ label, value, options, onChange }: {
-    label: string; value: T; options: Record<T, string>; onChange: (v: T) => void
-}) {
-    return (
-        <div role="radiogroup" aria-label={label} className="flex h-[34px] gap-1 rounded-r10 bg-page p-[3px]">
-            {(Object.keys(options) as T[]).map((k) => (
-                <button key={k} type="button" role="radio" aria-checked={value === k} onClick={() => onChange(k)}
-                    className={cn("flex-1 rounded-r8 text-body-l", value === k ? "bg-white font-semibold text-text-strong shadow-xs" : "text-text-sub")}>
-                    {options[k]}
-                </button>
-            ))}
-        </div>
-    )
-}
 
 type Props =
     | { mode: "create"; date: string; onClose: () => void }
