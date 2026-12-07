@@ -72,6 +72,10 @@ export const addDays = (date: string, days: number) => {
 /** 두 시각 사이 분 */
 export const minutesBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 60000)
 
+/** 상담 시간 'N분' (진행 중이면 빈 문자열) */
+export const sessionDuration = (s: { startedAt: string | null; endedAt: string | null }) =>
+    s.startedAt && s.endedAt ? `${minutesBetween(s.startedAt, s.endedAt)}분` : ""
+
 /** 만 나이 */
 export const ageOf = (birthDate: string | null | undefined, today: string) => {
     if (!birthDate) return null

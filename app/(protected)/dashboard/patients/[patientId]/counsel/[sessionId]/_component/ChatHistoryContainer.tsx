@@ -2,16 +2,18 @@
 
 import { Fragment, useState } from "react"
 import Link from "next/link"
+import { useParams } from "next/navigation"
 import { ChevronLeft, Search } from "lucide-react"
 import Card from "@/components/doctor/Card"
 import ChatBubble from "@/components/doctor/ChatBubble"
 import PillTabs from "@/components/doctor/PillTabs"
 import ProgressBar from "@/components/doctor/ProgressBar"
 import RiskBadge from "@/components/doctor/RiskBadge"
+import Skeleton from "@/components/doctor/Skeleton"
 import TagChip from "@/components/doctor/TagChip"
 import { cn } from "@/lib/utils"
-import { EMOTION_LABEL, formatDotDate, formatMDWeekTime, formatTime, usePatientId, weekday } from "@/lib/doctor"
-import { chatSessionDetail, chatSessions } from "@/mocks/doctor/chat.mock"
+import { apiErrorMessage, EMOTION_LABEL, formatDotDate, formatMDWeekTime, formatTime, sessionDuration, usePatientId, weekday } from "@/lib/doctor"
+import { useChatSessionDetail } from "@/hooks/doctor/useChat"
 import { EmotionType, RiskLevel } from "@/types/doctor/patient.type"
 
 type Filter = "all" | "user" | "risk"
@@ -27,9 +29,6 @@ const EMOTION_COLOR: Record<EmotionType, string> = {
 
 const RISK_ORDER: RiskLevel[] = ["high", "medium", "low"]
 
-// 디자인만: API 연결 전이라 mock 상담 1건을 그대로 보여 준다 (연결 시 useChatSessionDetail(sessionId))
-const detail = chatSessionDetail(chatSessions[0])
-
 // 검색어 강조
 function Highlight({ text, keyword }: { text: string; keyword: string }) {
     if (!keyword) return text
@@ -44,13 +43,29 @@ function Highlight({ text, keyword }: { text: string; keyword: string }) {
 // AI 상담 전체 대화: 왼쪽 대화 전문(3) : 오른쪽 요약·감정·위험 발화(1)
 export default function ChatHistoryContainer() {
     const patientId = usePatientId()
+    const sessionId = Number(useParams<{ sessionId: string }>().sessionId)
+    const { data: detail, isPending, isError, error } = useChatSessionDetail(sessionId)
     const [filter, setFilter] = useState<Filter>("all")
     const [q, setQ] = useState("")
     const keyword = q.trim()
 
+    const back = (
+        <Link href={`/dashboard/patients/${patientId}/counsel`} className="inline-flex items-center gap-1 self-start text-caption font-semibold text-brand-strong">
+            <ChevronLeft size={14} strokeWidth={2} aria-hidden="true" />상담 목록
+        </Link>
+    )
+
+    if (!detail) {
+        return (
+            <div className="flex flex-col gap-4" aria-busy={isPending}>
+                {back}
+                {isError && <p role="alert" className="text-caption text-risk-high">{apiErrorMessage(error)}</p>}
+                {isPending && <><Skeleton className="h-6 w-60" /><Skeleton className="h-[480px] rounded-r12" /></>}
+            </div>
+        )
+    }
+
     const all = detail.messages
-    const first = all[0]
-    const last = all[all.length - 1]
     const userMessages = all.filter((m) => m.role === "user")
     const riskMessages = all.filter((m) => m.riskLevel)
     const topRisk = RISK_ORDER.find((level) => riskMessages.some((m) => m.riskLevel === level))
@@ -64,15 +79,13 @@ export default function ChatHistoryContainer() {
 
     return (
         <div className="flex flex-col gap-4">
-            <Link href={`/dashboard/patients/${patientId}/counsel`} className="inline-flex items-center gap-1 self-start text-caption font-semibold text-brand-strong">
-                <ChevronLeft size={14} strokeWidth={2} aria-hidden="true" />상담 목록
-            </Link>
+            {back}
 
             <div className="flex items-start justify-between gap-3">
                 <div>
-                    <h3 className="text-title">{formatMDWeekTime(first.createdAt)} 상담 · 전체 대화</h3>
+                    <h3 className="text-title">{detail.startedAt && formatMDWeekTime(detail.startedAt)} 상담 · 전체 대화</h3>
                     <p className="mt-1 text-caption text-text-weak">
-                        {formatTime(first.createdAt)} – {formatTime(last.createdAt)} · 메시지 {all.length}개 · 환자 발화 {userMessages.length}개
+                        {[sessionDuration(detail), `메시지 ${all.length}개`, `환자 발화 ${userMessages.length}개`].filter(Boolean).join(" · ")}
                     </p>
                 </div>
                 {topRisk && <RiskBadge grade={topRisk} />}
