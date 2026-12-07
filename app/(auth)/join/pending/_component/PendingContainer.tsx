@@ -55,7 +55,7 @@ export default function PendingContainer() {
         { label: "소속 병원", value: verification.hospitalName ?? "-" },
         { label: "진료 분야", value: verification.specialty ?? "-" },
         { label: "면허번호", value: maskLicense(verification.licenseNumber) },
-        { label: "면허증", value: verification.licenseFileUrl ?? "-" },
+        { label: "면허증", value: verification.licenseFileUrl ? "제출됨" : "-" },   // 값은 저장소 키라 보여 주지 않는다
         { label: "제출일", value: verification.createdAt.slice(0, 10) },
     ] : []
 

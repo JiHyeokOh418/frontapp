@@ -8,7 +8,7 @@ const ACCEPT_TYPES = ["image/jpeg", "image/png", "application/pdf"]
 const MAX_SIZE = 10 * 1024 * 1024 // 10MB
 
 // 면허증 파일 1개 (JPG·PNG·PDF, 10MB 이하): 끌어다 놓기 또는 '파일 선택'
-// [API 없음] 파일 업로드 API가 없어 실제로 올리지 않는다. 화면에서 고른 파일만 보여 준다
+// 고르기만 하고 실제 업로드는 '가입 신청' 때 한다 (hooks/doctor/useVerification useSubmitDoctorJoin)
 export default function LicenseFileField({ file, onChange }: { file: File | null; onChange: (file: File | null) => void }) {
     const inputRef = useRef<HTMLInputElement>(null)
     const [dragging, setDragging] = useState(false)
@@ -71,7 +71,7 @@ export default function LicenseFileField({ file, onChange }: { file: File | null
                         <p className="text-micro text-text-weak">{(file.size / 1024 / 1024).toFixed(1)}MB</p>
                     </div>
                     <span className="flex shrink-0 items-center gap-1 text-micro font-semibold text-safe">
-                        <CircleCheck size={13} aria-hidden="true" />업로드 완료
+                        <CircleCheck size={13} aria-hidden="true" />선택됨
                     </span>
                     <button type="button" onClick={onRemove} aria-label="파일 삭제" className="shrink-0 text-text-weak hover:text-text-strong">
                         <X size={16} />

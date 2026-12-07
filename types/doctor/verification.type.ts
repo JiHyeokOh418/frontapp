@@ -18,8 +18,18 @@ export interface VerificationCreateDTO {
     hospitalId: number;
     licenseNumber: string;        // 1~50자
     specialty: string;            // 50자 이하
-    licenseFileUrl: string;       // 500자 이하. [API 없음] 파일 업로드 API가 없어 파일 이름을 보낸다
+    licenseFileUrl: string;       // POST /doctor/verifications/files 로 받은 fileKey (다른 값이면 400)
     licenseConsent: boolean;      // 의사 면허 정보 수집·이용 동의 (false면 400)
+}
+
+/** 승인 서류 종류: 면허증 · 재직증명서(병원 오너 신청) */
+export type VerificationFileKind = "license" | "employment";
+
+/** POST /doctor/verifications/files 응답. fileKey 를 승인 신청 licenseFileUrl 에 넣는다 */
+export interface VerificationFileUploadDTO {
+    fileKey: string;
+    fileUrl: null;                // 비공개 저장이라 주소는 오지 않는다 (보기 주소는 상세 조회의 *ViewUrl)
+    originalFilename: string;
 }
 
 /** 신청 1건 (DoctorVerificationResponseDTO) */

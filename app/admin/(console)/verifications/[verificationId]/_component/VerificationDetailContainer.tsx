@@ -15,7 +15,7 @@ const OWNER_CONFLICT = "이 병원은 이미 오너가 있어요. 승인하려�
 const ALREADY_REVIEWED = "이미 처리된 신청이에요. 목록을 새로 확인해 주세요."
 const NOT_FOUND = "신청을 찾을 수 없어요."
 
-// 제출 서류 1칸. 서류 업로드가 아직 없어 view URL 은 항상 null → '업로드되지 않았어요' 상태
+// 제출 서류 1칸. view URL 은 10분짜리 보기 주소, 서류가 없으면 null → '업로드되지 않았어요' 상태
 // URL 이 오면 '새 창에서 보기'만 연다 (디자인의 미리보기 그림은 파일 형식이 정해지면 추가)
 function DocumentBox({ label, url }: { label: string; url: string | null }) {
     return (
@@ -49,6 +49,7 @@ function DocumentBox({ label, url }: { label: string; url: string | null }) {
 // - 승인·반려는 대기 상태일 때만. 성공하면 팝업을 닫고 관리자 쿼리 전체를 다시 조회
 export default function VerificationDetailContainer() {
     const id = Number(useParams<{ verificationId: string }>().verificationId)
+    // TODO: 보기 주소는 10분 뒤 만료. staleTime < 9분, refetchInterval ≈ 9분으로 미리 새로 받는 방안 (클릭 후 재조회+window.open은 팝업 차단 위험)
     const { data, isPending, isError, error } = useVerificationDetail(id)
     // 오너 이름: 상세 응답의 hospital 에는 ownerId 만 있어 병원 정보(C12)에서 읽는다
     const ownerId = data?.hospital?.ownerId

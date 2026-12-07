@@ -108,12 +108,11 @@ function DoctorInfoForm({ me, policies }: { me: UserResponseDTO; policies: Conse
             {
                 name: form.name.trim(),
                 consentTypes: requiredPolicies.map((policy) => policy.consentType),
+                licenseFile: form.licenseFile as File,   // 폼 검사(required)를 통과했으므로 있다
                 verification: {
                     hospitalId: form.hospitalId as number,
                     licenseNumber: form.licenseNumber,
                     specialty: form.specialty,
-                    // [API 없음] 업로드 API가 없어 파일 이름을 그대로 보낸다 (licenseFileUrl 500자 이하)
-                    licenseFileUrl: (form.licenseFile?.name ?? "").slice(0, 500),
                     licenseConsent: form.licenseConsent
                 }
                 // [API 없음] 면허 발급일(licenseIssuedAt)은 백엔드 DTO에 없어 보내지 않는다
@@ -241,7 +240,7 @@ function DoctorInfoForm({ me, policies }: { me: UserResponseDTO; policies: Conse
                     disabled={!isValid || submit.isPending}
                     className="h-11 flex-1 rounded-r8 bg-brand text-body-m-bold text-white disabled:cursor-not-allowed disabled:bg-bar-empty disabled:text-text-weak"
                 >
-                    {submit.isPending ? "신청 중..." : "가입 신청"}
+                    {submit.step === "upload" ? "파일 올리는 중..." : submit.isPending ? "신청 중..." : "가입 신청"}
                 </button>
             </div>
         </form>
