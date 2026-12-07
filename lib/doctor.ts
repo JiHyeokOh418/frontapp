@@ -7,7 +7,7 @@ import { useParams } from "next/navigation"
 import { USE_MOCK } from "@/api/client"
 import { AppointmentStatus } from "@/types/doctor/appointment.type"
 import { Gender, RiskGrade, RiskLevel } from "@/types/doctor/patient.type"
-import { RiskOrigin, RiskStatus } from "@/types/doctor/risk.type"
+import { RiskEventActionDTO, RiskOrigin, RiskStatus } from "@/types/doctor/risk.type"
 import { MemoCategory } from "@/types/doctor/memo.type"
 
 /** mock 모드의 '오늘' = 디자인 날짜 */
@@ -89,6 +89,12 @@ export const RISK_ORIGIN_LABEL: Record<RiskOrigin, string> = {
 
 export const RISK_STATUS_LABEL: Record<RiskStatus, string> = {
     open: "확인 대기", reviewed: "확인 완료", on_hold: "보류", escalated: "위기 대응"
+}
+
+/** 위험 감지 처리 기록 표기 (환자 상세 위험 탭, 위험 알림 화면) */
+export const RISK_ACTION_LABEL: Record<RiskEventActionDTO["action"], string> = {
+    safety_question: "위기 안내 자동 발송", notify_doctor: "담당의 알림", review: "확인 완료",
+    hold: "보류", escalate: "위기 대응 요청", note: "메모",
 }
 
 export const APPOINTMENT_STATUS_LABEL: Record<AppointmentStatus, string> = {
