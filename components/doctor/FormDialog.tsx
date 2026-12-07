@@ -1,6 +1,6 @@
 "use client"
 
-import { ComponentProps, useEffect } from "react"
+import { ComponentProps, ReactNode, useEffect } from "react"
 import { AdminDialog } from "@/app/admin/(console)/_component/Dialog"
 
 // 의사 웹 팝업 틀: 관리자 팝업(AdminDialog, <dialog> 모달·Esc 닫기·--color-dim 배경)을 그대로 쓰고
@@ -25,4 +25,16 @@ export default function FormDialog({ dirty = false, onClose, pending, ...props }
     })
 
     return <AdminDialog {...props} pending={pending} onClose={close} />
+}
+
+/** 팝업 입력칸 공통 모양 (D4 예약 확정 폼과 같은 높이 34·반경 10) */
+export const FIELD = "h-[34px] w-full rounded-r10 border border-line-strong bg-white px-2.5 text-body-l text-text-strong outline-none focus:border-brand disabled:bg-surface-sub"
+
+export function Field({ label, children, required }: { label: string; children: ReactNode; required?: boolean }) {
+    return (
+        <label className="flex flex-col gap-1 text-caption text-text-sub">
+            <span>{label}{required && <span aria-hidden="true" className="text-risk-high"> *</span>}</span>
+            {children}
+        </label>
+    )
 }

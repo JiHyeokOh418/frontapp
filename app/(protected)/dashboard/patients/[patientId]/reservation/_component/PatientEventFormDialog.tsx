@@ -1,24 +1,13 @@
 "use client"
 
-import { FormEvent, ReactNode, useState } from "react"
-import FormDialog from "@/components/doctor/FormDialog"
+import { FormEvent, useState } from "react"
+import FormDialog, { Field, FIELD } from "@/components/doctor/FormDialog"
 import { adminButton } from "@/app/admin/_component/buttonStyles"
 import { apiErrorMessage, fromLocalInput, toLocalInput } from "@/lib/doctor"
 import { useCreatePatientSchedule, useUpdatePatientSchedule } from "@/hooks/doctor/useSchedule"
 import { DoctorScheduleDTO, DoctorScheduleType } from "@/types/doctor/schedule.type"
 
 export const SCHEDULE_TYPE_LABEL: Record<DoctorScheduleType, string> = { counseling: "상담", exam: "검사", notice: "안내" }
-
-export const FIELD = "h-[34px] w-full rounded-r10 border border-line-strong bg-white px-2.5 text-body-l text-text-strong outline-none focus:border-brand"
-
-export function Field({ label, children, required }: { label: string; children: ReactNode; required?: boolean }) {
-    return (
-        <label className="flex flex-col gap-1 text-caption text-text-sub">
-            <span>{label}{required && <span aria-hidden="true" className="text-risk-high"> *</span>}</span>
-            {children}
-        </label>
-    )
-}
 
 // [디자인 없음] 환자 캘린더 일정 추가·수정 팝업 (PatientEventForm.dc.html 이 내보내기에 없음)
 // 종류: 상담·안내·검사 (API 가 받는 값만. '진료 예약'은 위 예약 일정 카드의 예약 등록으로 만든다)
