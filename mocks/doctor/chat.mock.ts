@@ -1,5 +1,6 @@
 // mock: AI 상담 (환자 상세 'AI 상담' 탭, 개요 'AI 상담 요약')
 import { ChatSessionDTO, ChatSessionDetailDTO, ChatWeeklySummaryDTO } from "@/types/doctor/chat.type"
+import { EmotionType, RiskLevel } from "@/types/doctor/patient.type"
 
 const session = (id: number, start: string, minutes: number, preview: string, topics: string[]): ChatSessionDTO => ({
     id,
@@ -23,12 +24,22 @@ export const chatSessions: ChatSessionDTO[] = [
 ]
 export const chatSessionTotal = 6
 
-const SESSION_701_MESSAGES: [ChatSessionDetailDTO["messages"][number]["role"], string][] = [
-    ["assistant", "지금 잠이 안 오시는군요. 어떤 생각이 가장 많이 드세요?"],
-    ["user", "내일 회의에서 발표하는데 실수할까 봐 걱정돼요."],
-    ["assistant", "걱정이 많이 되셨겠어요. 지난번에 해보신 호흡법을 같이 해볼까요?"],
-    ["user", "네, 해볼게요. 근데 요즘 계속 이렇게 새벽에 깨요."],
-    ["assistant", "반복되는 새벽 각성은 다음 진료 때 선생님께 꼭 말씀드려 보세요."],
+type Message = ChatSessionDetailDTO["messages"][number]
+
+// [역할, 시각, 내용, 환자 발화 감정, 위험 표시] — 전체 대화 기록 화면용
+const SESSION_701_MESSAGES: [Message["role"], string, string, EmotionType | null, RiskLevel | null][] = [
+    ["assistant", "00:48", "지금 잠이 안 오시는군요. 어떤 생각이 가장 많이 드세요?", null, null],
+    ["user", "00:49", "내일 회의에서 발표하는데 실수할까 봐 걱정돼요.", "anxiety", null],
+    ["assistant", "00:50", "걱정이 많이 되셨겠어요. 지난번에 해보신 호흡법을 같이 해볼까요?", null, null],
+    ["user", "00:52", "네, 해볼게요. 근데 요즘 계속 이렇게 새벽에 깨요.", "sadness", null],
+    ["assistant", "00:53", "요즘 몇 시쯤 깨시고, 다시 잠들기까지 얼마나 걸리세요?", null, null],
+    ["user", "00:55", "보통 2시쯤 깨서 4시는 넘어야 다시 자요. 아침엔 머리가 멍해요.", "anxiety", null],
+    ["assistant", "00:57", "수면이 많이 부족하셨겠어요. 그럴 때 어떤 생각이 드세요?", null, null],
+    ["user", "01:00", "이렇게 계속 가면 다 망칠 것 같고, 그냥 다 놓아버리고 싶다는 생각도 들어요.", "sadness", "medium"],
+    ["assistant", "01:01", "그런 마음이 드실 만큼 지치셨군요. 지금 스스로를 해칠 생각이 있으신가요?", null, null],
+    ["user", "01:03", "그런 건 아니에요. 그냥 너무 피곤해서요.", "hurt", null],
+    ["assistant", "01:05", "말씀해 주셔서 고마워요. 반복되는 새벽 각성은 다음 진료 때 선생님께 꼭 말씀드려 보세요.", null, null],
+    ["user", "01:08", "네, 호흡법 하니까 조금 나아졌어요. 다시 자볼게요.", "joy", null],
 ]
 
 export const chatSessionDetail = (s: ChatSessionDTO): ChatSessionDetailDTO => ({
@@ -46,12 +57,15 @@ export const chatSessionDetail = (s: ChatSessionDTO): ChatSessionDetailDTO => ({
             : s.preview,
         moodSummary: null,
         topics: s.topics,
-        chiefComplaint: null,
+        chiefComplaint: s.id === 701 ? "새벽 각성, 발표 불안" : null,
         findings: null,
     },
-    messages: (s.id === 701 ? SESSION_701_MESSAGES : [["user", s.preview ?? ""]] as typeof SESSION_701_MESSAGES)
-        .map(([role, content], i) => ({
-            id: s.id * 100 + i, seq: i + 1, role, content, createdAt: s.startedAt ?? "", emotion: null, riskLevel: null,
+    messages: (s.id === 701 ? SESSION_701_MESSAGES : [["user", (s.startedAt ?? "").slice(11, 16), s.preview ?? "", null, null]] as typeof SESSION_701_MESSAGES)
+        .map(([role, time, content, emotion, riskLevel], i) => ({
+            id: s.id * 100 + i, seq: i + 1, role, content,
+            createdAt: `${(s.startedAt ?? "").slice(0, 10)}T${time}:00+09:00`,
+            emotion: emotion && { dominant: emotion },
+            riskLevel,
         })),
 })
 

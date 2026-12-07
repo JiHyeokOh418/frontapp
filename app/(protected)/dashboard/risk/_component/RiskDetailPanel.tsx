@@ -10,7 +10,7 @@ import RiskBadge from "@/components/doctor/RiskBadge"
 import Skeleton from "@/components/doctor/Skeleton"
 import { Button } from "@/components/ui/button"
 import {
-    apiErrorMessage, formatDateTime, formatTime, RISK_ACTION_LABEL, RISK_ORIGIN_LABEL, RISK_STATUS_LABEL
+    apiErrorMessage, chatHistoryHref, formatDateTime, formatTime, RISK_ACTION_LABEL, RISK_ORIGIN_LABEL, RISK_STATUS_LABEL
 } from "@/lib/doctor"
 import { useAddRiskAction, useReviewRiskEvent, useRiskEventDetail } from "@/hooks/doctor/useRisk"
 
@@ -94,7 +94,14 @@ export default function RiskDetailPanel({ eventId, onClose }: { eventId: number;
             </section>
 
             <section className="flex flex-col gap-2">
-                <h3 className={SECTION}>대화 맥락</h3>
+                <div className="flex items-baseline justify-between gap-2">
+                    <h3 className={SECTION}>대화 맥락</h3>
+                    {detail.sessionId && (
+                        <Link href={chatHistoryHref(detail.patient.id, detail.sessionId)} className="text-caption font-semibold text-brand-strong hover:underline">
+                            전체 대화 보기
+                        </Link>
+                    )}
+                </div>
                 {detail.context.length === 0 && <p className="text-caption text-text-weak">대화에서 나온 감지가 아닙니다.</p>}
                 {detail.context.map((m) => (
                     <ChatBubble key={m.id} role={m.role} className={m.isTrigger ? "max-w-[85%] border-[1.5px] border-risk-high-line bg-risk-high-bg" : "max-w-[85%]"}>

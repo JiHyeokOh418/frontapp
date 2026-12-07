@@ -1,16 +1,13 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import ChatBubble from "@/components/doctor/ChatBubble"
 import TagChip from "@/components/doctor/TagChip"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { formatMDWeekTime, minutesBetween, usePatientId } from "@/lib/doctor"
+import { chatHistoryHref, formatMDWeekTime, sessionDuration, usePatientId } from "@/lib/doctor"
 import { useChatSessionDetail, useChatSessions } from "@/hooks/doctor/useChat"
-import { ChatSessionDTO } from "@/types/doctor/chat.type"
-
-const duration = (s: Pick<ChatSessionDTO, "startedAt" | "endedAt">) =>
-    s.startedAt && s.endedAt ? `${minutesBetween(s.startedAt, s.endedAt)}분` : ""
 
 // AI 상담 탭: 왼쪽 상담 목록(1) : 오른쪽 상세(3) — 1280 실측 250 / 749
 export default function CounselContainer() {
@@ -40,7 +37,7 @@ export default function CounselContainer() {
                         >
                             <div className="flex justify-between">
                                 <b className={cn("text-caption font-bold", active ? "text-brand-strong" : "text-text-strong")}>{s.startedAt && formatMDWeekTime(s.startedAt)}</b>
-                                <span className="text-micro text-text-weak">{duration(s)}</span>
+                                <span className="text-micro text-text-weak">{sessionDuration(s)}</span>
                             </div>
                             <div className="my-1.5 text-caption">“{s.preview}”</div>
                             <div className="flex flex-wrap gap-1">
@@ -55,9 +52,10 @@ export default function CounselContainer() {
                 {detail && (
                     <>
                         <div className="flex items-center justify-between gap-2.5">
-                            <h3 className="text-title">{detail.startedAt && formatMDWeekTime(detail.startedAt)} 상담 · {duration(detail)}</h3>
-                            {/* 전체 대화 보기: 디자인에 동작 화면 없음 → 준비 중 (아래에 대화 전문을 이미 보여 줌) */}
-                            <Button size="md" variant="outline" disabled title="준비 중" className="border-border-input disabled:opacity-100">전체 대화 보기</Button>
+                            <h3 className="text-title">{detail.startedAt && formatMDWeekTime(detail.startedAt)} 상담 · {sessionDuration(detail)}</h3>
+                            <Link href={chatHistoryHref(patientId, detail.id)} className={cn(buttonVariants({ variant: "outline", size: "md" }), "border-border-input")}>
+                                전체 대화 보기
+                            </Link>
                         </div>
                         {detail.summary?.contextSummary && (
                             <div className="rounded-r10 bg-surface-info px-3.5 py-3">

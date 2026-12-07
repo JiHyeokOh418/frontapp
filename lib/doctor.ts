@@ -6,7 +6,7 @@ import { io } from "next/cache"
 import { useParams } from "next/navigation"
 import { USE_MOCK } from "@/api/client"
 import { AppointmentStatus } from "@/types/doctor/appointment.type"
-import { Gender, RiskGrade, RiskLevel } from "@/types/doctor/patient.type"
+import { EmotionType, Gender, RiskGrade, RiskLevel } from "@/types/doctor/patient.type"
 import { RiskEventActionDTO, RiskOrigin, RiskStatus } from "@/types/doctor/risk.type"
 import { MemoCategory } from "@/types/doctor/memo.type"
 
@@ -22,6 +22,9 @@ export const useToday = (): string => {
 
 /** 환자 상세 주소의 [patientId] (ID는 숫자) */
 export const usePatientId = () => Number(useParams<{ patientId: string }>().patientId)
+
+/** AI 상담 전체 대화 기록 주소 (AI 상담 탭, 위험 감지 '대화 맥락'에서 연결) */
+export const chatHistoryHref = (patientId: number, sessionId: number) => `/dashboard/patients/${patientId}/counsel/${sessionId}`
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"]
 const pad = (n: number) => String(n).padStart(2, "0")
@@ -69,6 +72,10 @@ export const addDays = (date: string, days: number) => {
 /** 두 시각 사이 분 */
 export const minutesBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 60000)
 
+/** 상담 시간 'N분' (진행 중이면 빈 문자열) */
+export const sessionDuration = (s: { startedAt: string | null; endedAt: string | null }) =>
+    s.startedAt && s.endedAt ? `${minutesBetween(s.startedAt, s.endedAt)}분` : ""
+
 /** 만 나이 */
 export const ageOf = (birthDate: string | null | undefined, today: string) => {
     if (!birthDate) return null
@@ -82,6 +89,10 @@ export const GENDER_LABEL: Record<Gender, string> = { male: "남", female: "여"
 export const riskGrade = (level: RiskLevel | null | undefined): RiskGrade => level ?? "none"
 
 export const RISK_GRADE_LABEL: Record<RiskGrade, string> = { high: "높음", medium: "주의", low: "관찰", none: "안정" }
+
+export const EMOTION_LABEL: Record<EmotionType, string> = {
+    anger: "분노", joy: "기쁨", anxiety: "불안", embarrassment: "당황", sadness: "슬픔", hurt: "상처"
+}
 
 export const RISK_ORIGIN_LABEL: Record<RiskOrigin, string> = {
     chat: "AI 상담", assessment: "자가검사", trend: "추세", inactive: "미접속"

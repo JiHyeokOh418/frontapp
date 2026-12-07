@@ -1,11 +1,12 @@
 "use client"
 
+import Link from "next/link"
 import Card from "@/components/doctor/Card"
 import ChatBubble from "@/components/doctor/ChatBubble"
 import RiskBadge from "@/components/doctor/RiskBadge"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { formatMDTime, formatTime, RISK_ACTION_LABEL, RISK_ORIGIN_LABEL, RISK_STATUS_LABEL, usePatientId } from "@/lib/doctor"
+import { chatHistoryHref, formatMDTime, formatTime, RISK_ACTION_LABEL, RISK_ORIGIN_LABEL, RISK_STATUS_LABEL, usePatientId } from "@/lib/doctor"
 import { useAddRiskAction, usePatientRiskEvents, useReviewRiskEvent, useRiskEventDetail } from "@/hooks/doctor/useRisk"
 import { RiskStatus } from "@/types/doctor/risk.type"
 
@@ -59,7 +60,14 @@ export default function RiskContainer() {
 
             <div className="mt-3 grid grid-cols-[32fr_9fr] gap-3">
                 <Card outline>
-                    <h3 className="mb-3 text-title">대화 맥락</h3>
+                    <div className="mb-3 flex items-baseline justify-between gap-2">
+                        <h3 className="text-title">대화 맥락</h3>
+                        {detail.sessionId && (
+                            <Link href={chatHistoryHref(patientId, detail.sessionId)} className="text-caption font-semibold text-brand-strong hover:underline">
+                                전체 대화 보기
+                            </Link>
+                        )}
+                    </div>
                     {detail.context.length === 0 && <p className="text-caption text-text-weak">대화에서 나온 감지가 아닙니다.</p>}
                     <div className="flex flex-col gap-2.5">
                         {detail.context.map((m) => m.isTrigger ? (
