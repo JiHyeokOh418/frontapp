@@ -41,6 +41,13 @@ export interface AppointmentDetailDTO extends DoctorAppointmentDTO {
     changes: AppointmentChangeDTO[];
 }
 
+/** 다음 예약 (NextAppointmentDTO): 지금 이후 내 예약 중 booked·waiting 상태로 가장 이른 1건 (month와 무관) */
+export interface NextAppointmentDTO {
+    appointmentId: number;
+    scheduledAt: string;
+    dDay: number;               // 예약 날짜 - 오늘 (KST 날짜 기준, 오늘이면 0)
+}
+
 /** GET /doctor/patients/{id}/appointments?month= (PatientAppointmentsResponseDTO) */
 export interface PatientAppointmentsDTO {
     patient: PatientBriefDTO;
@@ -49,6 +56,7 @@ export interface PatientAppointmentsDTO {
     cancelCount: number;
     noShowCount: number;
     items: AppointmentDetailDTO[];
+    nextAppointment: NextAppointmentDTO | null;
 }
 
 /** POST /doctor/appointments (AppointmentCreateDTO). 시각은 +09:00 시간대를 꼭 붙인다 */

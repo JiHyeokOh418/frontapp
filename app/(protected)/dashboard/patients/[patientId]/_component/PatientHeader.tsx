@@ -40,9 +40,8 @@ export default function PatientHeader() {
     const { data: profile, isError, error } = usePatientProfile(patientId)
     const { data: appointments } = usePatientAppointments(patientId)
 
-    const next = appointments?.items
-        .filter((a) => a.status === "booked" && a.scheduledAt.slice(0, 10) >= today)
-        .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))[0]
+    // 다음 예약: 백엔드가 계산한 값 (지금 이후 booked·waiting 중 가장 이른 1건, 조회 달과 무관)
+    const next = appointments?.nextAppointment
     const age = ageOf(profile?.birthDate, today)
     // 이름: 환자 1명 조회 값이 기준. 예약 API 이름은 그 응답을 받기 전에만 보여 주는 보조값
     const name = profile?.name ?? appointments?.patient.name ?? null
