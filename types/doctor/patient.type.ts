@@ -52,16 +52,16 @@ export interface DoctorPatientDTO {
     careStatus?: CareStatus;                   // [API 없음]
 }
 
-/** 환자 상세 헤더 [API 없음]: 환자 1명 조회 API가 없음 */
+/** GET /doctor/patients/{id} 환자 상세 헤더 (DoctorPatientProfileResponseDTO). 차트·진료 이력은 내 병원 기준 */
 export interface PatientProfileDTO {
     id: number;
     name: string | null;
     gender: Gender | null;
     birthDate: string | null;
     chartNo: string | null;          // patient_charts.chart_no
-    riskLevel: RiskLevel | null;
-    visitCount: number;              // 재진 N회차 (completed 예약 수로 계산 가정)
-    firstVisitAt: string | null;     // 첫 진료 (첫 completed 예약)
+    riskLevel: RiskLevel | null;     // 확인 안 한 알림 중 가장 높은 등급 (없으면 null)
+    visitCount: number;              // 내 병원 진료 완료(completed) 예약 수. 0 이면 초진, N 이면 '재진 N회차'
+    firstVisitAt: string | null;     // 내 병원 첫 진료 완료 예약의 예약 시각 (없으면 null)
 }
 
 /** 척도 측정 1회 (AssessmentPointDTO) */
