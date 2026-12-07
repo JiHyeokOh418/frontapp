@@ -5,6 +5,7 @@ import {
     getRoomsApi, rescheduleAppointmentApi, updateAppointmentStatusApi
 } from "@/api/doctor/appointment.api"
 import { dashboardKeys } from "./useDashboard"
+import { invalidatePatientProfiles } from "./usePatient"
 import { AppointmentCreateDTO, AppointmentRescheduleDTO, AppointmentStatusUpdate } from "@/types/doctor/appointment.type"
 
 export const appointmentKeys = { all: ["doctor", "appointments"] as const }
@@ -56,11 +57,13 @@ export const useCancelAppointment = () => {
     })
 }
 
+// 상태 변경(완료 등)은 재진 회차·첫 진료일이 바뀌므로 환자 헤더도 다시 조회
 export const useUpdateAppointmentStatus = () => {
-    const onSuccess = useInvalidateAppointments()
+    const queryClient = useQueryClient()
+    const invalidateAppointments = useInvalidateAppointments()
     return useMutation({
         mutationFn: ({ appointmentId, status }: { appointmentId: number; status: AppointmentStatusUpdate }) =>
             updateAppointmentStatusApi(appointmentId, status),
-        onSuccess,
+        onSuccess: () => Promise.all([invalidateAppointments(), invalidatePatientProfiles(queryClient)]),
     })
 }

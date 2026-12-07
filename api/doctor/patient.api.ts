@@ -26,11 +26,11 @@ export const getPatientsApi = async (
     return doctorRequest<DoctorPatientDTO[]>("/patients", { query: { tab, date, q } })
 }
 
-// [API 없음] 환자 상세 헤더. 환자 1명 조회 주소가 없어 실제 모드에서는 null (화면은 빈 상태)
-export const getPatientProfileApi = async (patientId: number): Promise<PatientProfileDTO | null> => {
-    if (!USE_MOCK) return null
+// 환자 상세 헤더: GET /doctor/patients/{patientId} (403 담당 환자 아님, 404 환자 없음)
+export const getPatientProfileApi = async (patientId: number): Promise<PatientProfileDTO> => {
+    if (!USE_MOCK) return doctorRequest<PatientProfileDTO>(`/patients/${patientId}`)
     const patient = patients.find((p) => p.id === patientId)
-    if (!patient) return mockResponse(null)
+    if (!patient) throw new Error("doctorRequest GET /patients 404")
     const extra = profileExtra[patientId] ?? { visitCount: 0, firstVisitAt: null }
     return mockResponse({
         id: patient.id,

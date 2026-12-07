@@ -7,7 +7,7 @@ import RiskBadge from "@/components/doctor/RiskBadge"
 import ScoreDelta from "@/components/doctor/ScoreDelta"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { ageOf, formatDotDate, formatMDTime, GENDER_LABEL, riskGrade, useToday, usePatientId } from "@/lib/doctor"
+import { ageOf, apiErrorMessage, formatDotDate, formatMDTime, GENDER_LABEL, riskGrade, useToday, usePatientId } from "@/lib/doctor"
 import { useAssessments, usePatientProfile } from "@/hooks/doctor/usePatient"
 import { usePatientAppointments } from "@/hooks/doctor/useAppointment"
 import { Instrument } from "@/types/doctor/patient.type"
@@ -33,18 +33,20 @@ function Metric({ label, children }: { label: string; children: React.ReactNode 
     )
 }
 
-// 환자 헤더: 이름·위험도·기본 정보 [API 없음] / PHQ-9·GAD-7·ISI (assessments) / 다음 예약 (환자별 예약) / 메모 추가·예약 추가
+// 환자 헤더: 이름·위험도·기본 정보 (환자 1명 조회) / PHQ-9·GAD-7·ISI (assessments) / 다음 예약 (환자별 예약) / 메모 추가·예약 추가
 export default function PatientHeader() {
     const patientId = usePatientId()
     const today = useToday()
-    const { data: profile } = usePatientProfile(patientId)
+    const { data: profile, isError, error } = usePatientProfile(patientId)
     const { data: appointments } = usePatientAppointments(patientId)
 
     const next = appointments?.items
         .filter((a) => a.status === "booked" && a.scheduledAt.slice(0, 10) >= today)
         .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))[0]
     const age = ageOf(profile?.birthDate, today)
-    const info = profile && [
+    // 이름: 환자 1명 조회 값이 기준. 예약 API 이름은 그 응답을 받기 전에만 보여 주는 보조값
+    const name = profile?.name ?? appointments?.patient.name ?? null
+    const info = isError ? apiErrorMessage(error) : profile && [
         profile.gender && GENDER_LABEL[profile.gender],
         age !== null && `${age}세`,
         profile.chartNo,
@@ -55,10 +57,10 @@ export default function PatientHeader() {
     return (
         <Card className="px-5 py-4">
             <div className="flex items-center gap-3.5">
-                <Avatar name={profile?.name ?? appointments?.patient.name ?? null} className="size-11 text-body-s" />
+                <Avatar name={name} className="size-11 text-body-s" />
                 <div className="mr-auto min-w-0">
                     <div className="flex items-center gap-2">
-                        <span className="text-heading-2">{profile?.name ?? appointments?.patient.name ?? "—"}</span>
+                        <span className="text-heading-2">{name ?? "—"}</span>
                         {profile && <RiskBadge grade={riskGrade(profile.riskLevel)} />}
                     </div>
                     {info && <div className="mt-1 text-caption-s text-text-sub">{info}</div>}
