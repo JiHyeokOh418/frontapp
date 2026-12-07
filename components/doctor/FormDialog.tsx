@@ -1,0 +1,28 @@
+"use client"
+
+import { ComponentProps, useEffect } from "react"
+import { AdminDialog } from "@/app/admin/(console)/_component/Dialog"
+
+// 의사 웹 팝업 틀: 관리자 팝업(AdminDialog, <dialog> 모달·Esc 닫기·--color-dim 배경)을 그대로 쓰고
+// 바깥(배경) 클릭 닫기와 '입력 중이면 확인'만 더한다. 관리자 부품은 고치지 않는다
+export default function FormDialog({ dirty = false, onClose, pending, ...props }: ComponentProps<typeof AdminDialog> & { dirty?: boolean }) {
+    const close = () => {
+        if (pending) return
+        if (dirty && !window.confirm("입력한 내용이 사라집니다. 닫을까요?")) return
+        onClose()
+    }
+
+    // 배경 클릭: <dialog> 상자 밖을 누르면 닫는다 (상자 안 여백 클릭은 무시)
+    useEffect(() => {
+        const onClick = (e: MouseEvent) => {
+            const dialog = e.target as HTMLElement
+            if (dialog.tagName !== "DIALOG") return
+            const r = dialog.getBoundingClientRect()
+            if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close()
+        }
+        document.addEventListener("click", onClick)
+        return () => document.removeEventListener("click", onClick)
+    })
+
+    return <AdminDialog {...props} pending={pending} onClose={close} />
+}

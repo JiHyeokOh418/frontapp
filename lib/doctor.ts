@@ -108,6 +108,7 @@ export const INSTRUMENT_MAX = { phq9: 27, gad7: 21, isi: 28, bdi2: 63 } as const
 
 /** 오류 문구: doctorRequest 오류 메시지 끝의 상태 코드로 고른다 (백엔드 오류는 {detail} 이라 문구를 그대로 쓰지 않는다) */
 const ERROR_BY_STATUS: Record<string, string> = {
+    "400": "입력한 값을 확인해 주세요. (지난 시각이거나 시간 순서가 맞지 않을 수 있어요)",
     "403": "권한이 없습니다.",
     "404": "대상을 찾을 수 없습니다.",
     "409": "이미 처리됐거나 지금 상태에서는 할 수 없습니다. 목록을 새로 불러옵니다.",
@@ -125,3 +126,7 @@ export const toKstIso = (date: string, time: string) => `${date}T${time}:00+09:0
 export const formatKoreanDate = (date: string) => `${+date.slice(5, 7)}월 ${+date.slice(8, 10)}일 (${weekday(date)})`
 /** 2026-12-03 10:20 */
 export const formatDateTime = (iso: string) => `${iso.slice(0, 10)} ${formatTime(iso)}`
+
+/** <input type="datetime-local"> 값 ↔ 서버 KST 시각 */
+export const toLocalInput = (iso: string | null | undefined) => iso?.slice(0, 16) ?? ""
+export const fromLocalInput = (value: string) => (value ? `${value}:00+09:00` : null)
