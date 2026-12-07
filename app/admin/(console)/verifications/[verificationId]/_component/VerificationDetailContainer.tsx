@@ -15,7 +15,7 @@ const OWNER_CONFLICT = "이 병원은 이미 오너가 있어요. 승인하려�
 const ALREADY_REVIEWED = "이미 처리된 신청이에요. 목록을 새로 확인해 주세요."
 const NOT_FOUND = "신청을 찾을 수 없어요."
 
-// 제출 서류 1칸. 서류 업로드가 아직 없어 view URL 은 항상 null → '업로드되지 않았어요' 상태
+// 제출 서류 1칸. view URL 은 10분짜리 보기 주소, 서류가 없으면 null → '업로드되지 않았어요' 상태
 // URL 이 오면 '새 창에서 보기'만 연다 (디자인의 미리보기 그림은 파일 형식이 정해지면 추가)
 function DocumentBox({ label, url }: { label: string; url: string | null }) {
     return (

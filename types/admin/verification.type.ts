@@ -28,7 +28,7 @@ export interface VerificationHospitalDTO {
 /** GET /admin/doctor-verifications/{id} (VerificationDetailResponseDTO) */
 export interface VerificationDetailDTO {
     verification: AdminVerificationDTO;
-    licenseFileViewUrl: string | null;      // 서류 업로드 구현 전에는 항상 null
+    licenseFileViewUrl: string | null;      // 10분짜리 보기 주소. 제출 서류가 없으면 null
     employmentFileViewUrl: string | null;
     history: AdminVerificationDTO[];        // 같은 회원의 다른 신청 (최근 신청부터)
     hospital: VerificationHospitalDTO | null;
