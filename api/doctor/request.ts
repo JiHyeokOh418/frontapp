@@ -30,7 +30,12 @@ export const backendRequest = async <T>(
     })
 
     if (!response.ok) {
-        throw new Error(`doctorRequest ${method} ${path} ${response.status}`) // 끝의 상태 코드로 문구를 고른다 (lib/doctor apiErrorMessage)
+        // 서버 문구는 cause 에 담는다 (ApiResponseDTO.message 또는 FastAPI HTTPException 의 detail 문자열). 없으면 비워 둔다
+        const serverMessage = await response.json().then(
+            (d) => (typeof d?.message === "string" ? d.message : typeof d?.detail === "string" ? d.detail : undefined),
+            () => undefined
+        )
+        throw new Error(`doctorRequest ${method} ${path} ${response.status}`, { cause: serverMessage }) // 끝의 상태 코드로 문구를 고른다 (lib/doctor apiErrorMessage)
     }
     const datas: ApiResponseDTO<T> = await response.json()
     if (!datas.success) throw new Error(datas.message)
