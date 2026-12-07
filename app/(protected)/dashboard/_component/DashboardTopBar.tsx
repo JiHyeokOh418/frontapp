@@ -3,7 +3,7 @@
 import { FormEvent } from "react"
 import { useRouter } from "next/navigation"
 import { Bell, Search } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { RequestCheckLink } from "@/components/doctor/PageHeader"
 import { formatDateWeek } from "@/lib/doctor"
 
 // 상단: 환자 검색 · 날짜 · 알림 · 진료 요청 확인
@@ -32,8 +32,7 @@ export default function DashboardTopBar({ today }: { today: string }) {
                 className="flex size-8 cursor-not-allowed items-center justify-center rounded-r8 border border-border-input bg-white text-text-strong">
                 <Bell size={17} strokeWidth={1.7} aria-hidden="true" />
             </button>
-            {/* 진료 요청 확인: API 명세에서 화면 미정 → 버튼만 둔다 */}
-            <Button size="md">+ 진료 요청 확인</Button>
+            <RequestCheckLink />
         </div>
     )
 }
