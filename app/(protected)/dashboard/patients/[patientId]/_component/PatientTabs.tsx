@@ -22,7 +22,8 @@ export default function PatientTabs() {
     return (
         <nav aria-label="환자 상세 탭" className="flex border-b border-line-strong">
             {TABS.map(([label, path]) => {
-                const active = pathname === base + path
+                // 하위 주소(AI 상담 > 전체 대화)도 같은 탭으로 표시. 개요("")는 정확히 같을 때만
+                const active = path ? pathname.startsWith(base + path) : pathname === base
                 return (
                     <Link
                         key={label}

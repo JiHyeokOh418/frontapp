@@ -6,7 +6,7 @@ import { io } from "next/cache"
 import { useParams } from "next/navigation"
 import { USE_MOCK } from "@/api/client"
 import { AppointmentStatus } from "@/types/doctor/appointment.type"
-import { Gender, RiskGrade, RiskLevel } from "@/types/doctor/patient.type"
+import { EmotionType, Gender, RiskGrade, RiskLevel } from "@/types/doctor/patient.type"
 import { RiskEventActionDTO, RiskOrigin, RiskStatus } from "@/types/doctor/risk.type"
 import { MemoCategory } from "@/types/doctor/memo.type"
 
@@ -82,6 +82,10 @@ export const GENDER_LABEL: Record<Gender, string> = { male: "남", female: "여"
 export const riskGrade = (level: RiskLevel | null | undefined): RiskGrade => level ?? "none"
 
 export const RISK_GRADE_LABEL: Record<RiskGrade, string> = { high: "높음", medium: "주의", low: "관찰", none: "안정" }
+
+export const EMOTION_LABEL: Record<EmotionType, string> = {
+    anger: "분노", joy: "기쁨", anxiety: "불안", embarrassment: "당황", sadness: "슬픔", hurt: "상처"
+}
 
 export const RISK_ORIGIN_LABEL: Record<RiskOrigin, string> = {
     chat: "AI 상담", assessment: "자가검사", trend: "추세", inactive: "미접속"
