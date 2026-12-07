@@ -56,9 +56,15 @@ export const getRoomsApi = async (): Promise<RoomDTO[]> => {
 // 디자인은 전체 이력(총 7건)을 보여 준다. 백엔드는 month 가 없으면 이번 달만 준다 (보고 항목)
 export const getPatientAppointmentsApi = async (patientId: number, month?: string): Promise<PatientAppointmentsDTO> => {
     if (USE_MOCK) {
-        const items = [...patientAppointments, ...monthAppointments]
-            .filter((a) => a.patient.id === patientId && (!month || a.scheduledAt.startsWith(month)))
+        const mine = [...patientAppointments, ...monthAppointments].filter((a) => a.patient.id === patientId)
+        const items = mine
+            .filter((a) => !month || a.scheduledAt.startsWith(month))
             .sort((a, b) => b.scheduledAt.localeCompare(a.scheduledAt))
+        // 다음 예약: 서버와 같이 month와 관계없이 지금 이후 booked·waiting 중 가장 이른 1건
+        const now = mockNow()
+        const next = mine
+            .filter((a) => (a.status === "booked" || a.status === "waiting") && a.scheduledAt > now)
+            .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))[0]
         return mockResponse({
             patient: { id: patientId, name: patients.find((p) => p.id === patientId)?.name ?? null },
             month: month ?? MOCK_TODAY.slice(0, 7),
@@ -66,6 +72,11 @@ export const getPatientAppointmentsApi = async (patientId: number, month?: strin
             cancelCount: items.filter((a) => a.status === "cancelled").length,
             noShowCount: items.filter((a) => a.status === "no_show").length,
             items,
+            nextAppointment: next ? {
+                appointmentId: next.appointmentId,
+                scheduledAt: next.scheduledAt,
+                dDay: Math.round((Date.parse(next.scheduledAt.slice(0, 10)) - Date.parse(MOCK_TODAY)) / 86_400_000),
+            } : null,
         })
     }
     return doctorRequest<PatientAppointmentsDTO>(`/patients/${patientId}/appointments`, { query: { month } })
