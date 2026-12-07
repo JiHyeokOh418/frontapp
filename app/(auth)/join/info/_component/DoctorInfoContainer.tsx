@@ -53,7 +53,7 @@ export default function DoctorInfoContainer() {
     return (
         <>
             <JoinStepper step={2} />
-            <section className="w-[480px] rounded-r14 border border-line bg-white px-8 py-8">
+            <section className="w-120 rounded-r14 border border-line bg-white px-8 py-8">
                 <h1 className="text-heading-2 text-text-strong">의사 정보와 면허를 입력해 주세요</h1>
                 <p className="mt-1 text-caption text-text-sub">입력한 정보와 면허증은 의사 확인에만 사용돼요.</p>
 
