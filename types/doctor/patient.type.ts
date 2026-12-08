@@ -27,10 +27,10 @@ export interface PatientBriefDTO {
 /** 환자 목록 탭 (GET /doctor/patients?tab=) */
 export type PatientTab = "all" | "waiting" | "booked";
 
-/** 진료 상태 [ERD에 없음]: 진료 중 · 초진 예정 · 종결 (care_relations.ended_at, appointments.visit_type 에서 계산한다고 가정) */
-export type CareStatus = "active" | "first_scheduled" | "ended";
+/** 진료 상태: 진료 중 · 초진 예정 (진료 완료 0회 + 다음 예약 있음). 목록에는 담당 중인 환자만 온다 */
+export type CareStatus = "active" | "first_scheduled";
 
-/** GET /doctor/patients 1행 (DoctorPatientResponseDTO + 디자인 열) */
+/** GET /doctor/patients 1행 (DoctorPatientResponseDTO) */
 export interface DoctorPatientDTO {
     id: number;
     name: string | null;
@@ -42,14 +42,14 @@ export interface DoctorPatientDTO {
         scheduledAt: string;
         status: string;
     } | null;
-    chartNo?: string | null;                   // [API 없음] patient_charts.chart_no
-    latestPhq9?: number | null;                // [API 없음] assessment_results 최근 PHQ-9
-    phq9Change?: number | null;                // [API 없음] 직전 대비 차이 (null = 신규)
-    openRiskCount?: number;                    // [API 없음] 미확인 알림 수
-    lastVisitAt?: string | null;               // [API 없음] 최근 진료 (appointments.completed_at)
-    nextAppointmentAt?: string | null;         // [API 없음] 다음 예약
-    chatCount7d?: number;                      // [API 없음] AI 상담(7일) 횟수
-    careStatus?: CareStatus;                   // [API 없음]
+    chartNo: string | null;                    // 내 병원 patient_charts.chart_no
+    latestPhq9: number | null;                 // 최근 PHQ-9 총점
+    phq9Change: number | null;                 // 최근 - 직전 (직전 없으면 null)
+    openRiskCount: number;                     // 미확인 알림 수
+    lastVisitAt: string | null;                // 마지막 진료 완료 시각
+    nextAppointmentAt: string | null;          // 지금 이후 가장 이른 booked·waiting 예약
+    chatCount7d: number;                       // 최근 7일 AI 상담 접속 수
+    careStatus: CareStatus;
 }
 
 /** GET /doctor/patients/{id} 환자 상세 헤더 (DoctorPatientProfileResponseDTO). 차트·진료 이력은 내 병원 기준 */
