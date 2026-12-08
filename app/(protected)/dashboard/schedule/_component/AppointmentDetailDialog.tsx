@@ -16,7 +16,7 @@ import { AppointmentStatus, AppointmentStatusUpdate, DoctorAppointmentDTO } from
 const VISIT_LABEL = { first: "초진", return: "재진" } as const
 
 // 상태 바꾸기: 서버 전이 규칙 (backapp doctor_service.py) 그대로. 지금 상태에서 갈 수 있는 것만 버튼으로
-// 다음 진행 단계(진료 시작·진료 완료)를 오른쪽 끝 강조 버튼으로, 노쇼는 왼쪽 끝에 둔다
+// 팝업 맨 아래 줄에 둔다: 다음 진행 단계(진료 시작·진료 완료)는 오른쪽 끝 강조 버튼, 노쇼는 왼쪽 끝
 const NEXT: Partial<Record<AppointmentStatus, { to: AppointmentStatusUpdate; label: string }[]>> = {
     booked: [{ to: "no_show", label: "노쇼" }, { to: "waiting", label: "대기로" }, { to: "in_progress", label: "진료 시작" }],
     waiting: [{ to: "no_show", label: "노쇼" }, { to: "in_progress", label: "진료 시작" }],
@@ -28,8 +28,8 @@ const CHANGEABLE: AppointmentStatus[] = ["booked", "waiting"]   // 일정 변경
 function Row({ label, children }: { label: string; children: ReactNode }) {
     return (
         <>
-            <dt className="text-text-weak">{label}</dt>
-            <dd className="text-text-strong">{children}</dd>
+            <dt className="text-text-sub">{label}</dt>
+            <dd className="font-semibold text-text-strong">{children}</dd>
         </>
     )
 }
@@ -61,20 +61,15 @@ export default function AppointmentDetailDialog({ appointment, onReschedule, onC
                 pending={pending}
                 error={status.error ? apiErrorMessage(status.error) : null}
                 onClose={onClose}
-                footer={
-                    <>
-                        {/* 팝업 닫기 '취소'와 헷갈리지 않게 왼쪽 끝으로 떼어 둔다 */}
-                        <button type="button" disabled={!changeable || pending} onClick={() => { cancel.reset(); setConfirmCancel(true) }}
-                            className={adminButton("secondary", "md", "order-first mr-auto text-risk-high")}>
-                            예약 취소
-                        </button>
-                        <button type="button" disabled={!changeable || pending} onClick={onReschedule} className={adminButton("secondary")}>
-                            일정 변경
-                        </button>
-                    </>
-                }
+                footer={NEXT[a.status]?.map((n) => (
+                    <button key={n.to} type="button" disabled={pending}
+                        onClick={() => status.mutate({ appointmentId: a.appointmentId, status: n.to })}
+                        className={adminButton(MAIN_STEP.includes(n.to) ? "primary" : "secondary", "md", n.to === "no_show" ? "order-first mr-auto" : undefined)}>
+                        {n.label}
+                    </button>
+                ))}
             >
-                <dl className="grid grid-cols-[72px_1fr] gap-x-2.5 gap-y-2 rounded-r12 bg-surface-sub p-3 text-body-s">
+                <dl className="grid grid-cols-[76px_1fr] gap-x-3 gap-y-2.5 rounded-r12 bg-surface-sub p-4 text-body-l">
                     <Row label="일시">
                         {formatKoreanDate(a.scheduledAt.slice(0, 10))} {formatTime(a.scheduledAt)}{a.endAt && `–${formatTime(a.endAt)}`}
                     </Row>
@@ -100,20 +95,15 @@ export default function AppointmentDetailDialog({ appointment, onReschedule, onC
                     )}
                 </dl>
 
-                {NEXT[a.status] && (
-                    <div className="flex flex-col gap-1.5">
-                        <span className="text-caption text-text-sub">상태 바꾸기</span>
-                        <div className="flex gap-2">
-                            {NEXT[a.status]!.map((n) => (
-                                <button key={n.to} type="button" disabled={pending}
-                                    onClick={() => status.mutate({ appointmentId: a.appointmentId, status: n.to })}
-                                    className={adminButton(MAIN_STEP.includes(n.to) ? "primary" : "secondary", "md", "flex-1")}>
-                                    {n.label}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                )}
+                <div className="flex gap-2">
+                    <button type="button" disabled={!changeable || pending} onClick={onReschedule} className={adminButton("secondary", "sm", "flex-1")}>
+                        일정 변경
+                    </button>
+                    <button type="button" disabled={!changeable || pending} onClick={() => { cancel.reset(); setConfirmCancel(true) }}
+                        className={adminButton("secondary", "sm", "flex-1 text-risk-high")}>
+                        예약 취소
+                    </button>
+                </div>
             </FormDialog>
 
             {confirmCancel && (
