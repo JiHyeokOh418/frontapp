@@ -5,16 +5,17 @@ import {
     rejectHospitalVerificationApi
 } from "@/api/doctor/hospital.api"
 import { errorStatus } from "@/lib/doctor"
+import { VerificationStatus } from "@/types/doctor/verification.type"
 
 const hospitalKeys = { all: ["doctor", "hospital"] as const }
 
 // 403 은 '오너 아님'이라 다시 시도하지 않는다
 const noRetryOn403 = (count: number, error: unknown) => errorStatus(error) !== "403" && count < 3
 
-export const useHospitalVerifications = () =>
+export const useHospitalVerifications = (status: VerificationStatus = "pending") =>
     useQuery({
-        queryKey: [...hospitalKeys.all, "verifications", "pending"],
-        queryFn: () => getHospitalVerificationsApi("pending", 0, 100),
+        queryKey: [...hospitalKeys.all, "verifications", status],
+        queryFn: () => getHospitalVerificationsApi(status, 0, 100),
         retry: noRetryOn403,
     })
 

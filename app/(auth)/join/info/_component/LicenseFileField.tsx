@@ -9,7 +9,8 @@ const MAX_SIZE = 10 * 1024 * 1024 // 10MB
 
 // 면허증 파일 1개 (JPG·PNG·PDF, 10MB 이하): 끌어다 놓기 또는 '파일 선택'
 // 고르기만 하고 실제 업로드는 '가입 신청' 때 한다 (hooks/doctor/useVerification useSubmitDoctorJoin)
-export default function LicenseFileField({ file, onChange }: { file: File | null; onChange: (file: File | null) => void }) {
+// label: 안내 문구의 서류 이름 (기본 '면허증', 오너 신청의 재직증명서에도 쓴다)
+export default function LicenseFileField({ file, onChange, label = "면허증" }: { file: File | null; onChange: (file: File | null) => void; label?: string }) {
     const inputRef = useRef<HTMLInputElement>(null)
     const [dragging, setDragging] = useState(false)
     const [error, setError] = useState("")
@@ -46,7 +47,7 @@ export default function LicenseFileField({ file, onChange }: { file: File | null
             >
                 <CloudUpload size={22} className="text-brand" aria-hidden="true" />
                 <p className="mt-1 text-caption text-text-body">
-                    면허증 사진이나 PDF를 끌어다 놓거나{" "}
+                    {label} 사진이나 PDF를 끌어다 놓거나{" "}
                     <button type="button" onClick={() => inputRef.current?.click()} className="font-bold text-brand-strong underline underline-offset-2">
                         파일 선택
                     </button>

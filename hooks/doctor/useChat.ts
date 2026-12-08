@@ -12,6 +12,6 @@ export const useChatSessionDetail = (sessionId: number | undefined) =>
         enabled: sessionId !== undefined,
     })
 
-// [API 없음] mock
+// 개요 AI 상담 요약 (최근 7일): GET /doctor/patients/{id}/chat-sessions 로 계산
 export const useChatWeeklySummary = (patientId: number) =>
-    useQuery({ queryKey: ["doctor", "chat", "weekly", patientId], queryFn: getChatWeeklySummaryApi })
+    useQuery({ queryKey: ["doctor", "chat", "weekly", patientId], queryFn: () => getChatWeeklySummaryApi(patientId) })

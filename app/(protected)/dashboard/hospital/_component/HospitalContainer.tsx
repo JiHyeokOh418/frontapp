@@ -10,7 +10,7 @@ import FormDialog from "@/components/doctor/FormDialog"
 import PageHeader from "@/components/doctor/PageHeader"
 import PillTabs from "@/components/doctor/PillTabs"
 import Skeleton from "@/components/doctor/Skeleton"
-import StatusChip from "@/components/doctor/StatusChip"
+import StatusChip, { ChipTone } from "@/components/doctor/StatusChip"
 import { Button } from "@/components/ui/button"
 import { apiErrorMessage, formatDotDate } from "@/lib/doctor"
 import {
@@ -18,7 +18,7 @@ import {
     useIsHospitalOwner, useRejectHospitalVerification
 } from "@/hooks/doctor/useHospital"
 import { useMyVerification } from "@/hooks/doctor/useVerification"
-import { VerificationDTO } from "@/types/doctor/verification.type"
+import { VerificationDTO, VerificationStatus } from "@/types/doctor/verification.type"
 
 type Tab = "apply" | "members"
 type Dialog = { type: "view" | "approve" | "reject"; target: VerificationDTO }
@@ -26,6 +26,7 @@ type Dialog = { type: "view" | "approve" | "reject"; target: VerificationDTO }
 const TH = "px-3 py-2.5 text-left text-caption font-normal text-text-weak"
 const TD = "px-3 py-3 text-body-s text-text-strong"
 const SMALL = "h-7 rounded-r8 px-3 text-caption"
+const STATUS_CHIP: Record<VerificationStatus, [ChipTone, string]> = { pending: ["wait", "대기"], approved: ["done", "승인"], rejected: ["danger", "반려"] }
 
 function Table({ head, children }: { head: string[]; children: ReactNode }) {
     return (
@@ -48,14 +49,17 @@ function Loading({ cols }: { cols: number }) {
 
 // D6 병원 관리: 우리 병원으로 들어오려는 의사 승인·반려 + 소속 의사 목록 (오너만)
 // 오너가 아니면(403) 홈으로 보낸다. 서버도 403 으로 막는다
-// [API 없음] 목록은 대기(pending) 신청만 조회한다 (시안의 '반려' 줄 같은 지난 신청은 보이지 않는다)
+// 신청 목록: 대기 줄 먼저, 그 아래 승인·반려 줄을 처리 시각 최신순 (GET /doctor/hospital/verifications?status=)
 export default function HospitalContainer() {
     const router = useRouter()
     const pathname = usePathname()
     const tab: Tab = useSearchParams().get("tab") === "members" ? "members" : "apply"
     const isOwner = useIsHospitalOwner()
     const { data: me } = useMyVerification()
+    // ponytail: 상태별 3번 조회, 신청이 많아지면 status=all 백엔드 지원
     const applies = useHospitalVerifications()
+    const approved = useHospitalVerifications("approved")
+    const rejected = useHospitalVerifications("rejected")
     const members = useHospitalMembers()
     const approve = useApproveHospitalVerification()
     const reject = useRejectHospitalVerification()
@@ -66,7 +70,11 @@ export default function HospitalContainer() {
     }, [isOwner, router])
     if (!isOwner) return null
 
-    const applyRows = applies.data?.items ?? []
+    const pendingRows = applies.data?.items ?? []
+    const pastRows = [...(approved.data?.items ?? []), ...(rejected.data?.items ?? [])]
+        .sort((a, b) => (b.reviewedAt ?? "").localeCompare(a.reviewedAt ?? ""))
+    const applyRows = [...pendingRows, ...pastRows]
+    const applyError = applies.error ?? approved.error ?? rejected.error
     const memberRows = members.data?.items ?? []
     const hospitalName = me?.verification?.hospitalName
     const open = (type: Dialog["type"], target: VerificationDTO) => { approve.reset(); reject.reset(); setDialog({ type, target }) }
@@ -78,7 +86,7 @@ export default function HospitalContainer() {
             <PillTabs
                 label="병원 관리" value={tab} onChange={(t) => router.replace(`${pathname}?tab=${t}`, { scroll: false })}
                 options={[
-                    { value: "apply", label: `승인 신청 ${applies.data?.totalCount ?? applyRows.length}` },
+                    { value: "apply", label: `승인 신청 ${applies.data?.totalCount ?? pendingRows.length}` },
                     { value: "members", label: `소속 의사 ${members.data?.totalCount ?? memberRows.length}` },
                 ]}
             />
@@ -87,8 +95,8 @@ export default function HospitalContainer() {
                 {tab === "apply" && (
                     <>
                         {applies.isPending && <Loading cols={6} />}
-                        {applies.isError && <p role="alert" className="py-4 text-caption text-risk-high">{apiErrorMessage(applies.error)}</p>}
-                        {applies.data && applyRows.length === 0 && (
+                        {applyError && <p role="alert" className="py-4 text-caption text-risk-high">{apiErrorMessage(applyError)}</p>}
+                        {applies.data && approved.data && rejected.data && applyRows.length === 0 && (
                             <EmptyState className="py-16" title="승인을 기다리는 신청이 없습니다." description="의사가 이 병원으로 가입을 신청하면 여기에 표시됩니다." />
                         )}
                         {applyRows.length > 0 && (
@@ -100,11 +108,13 @@ export default function HospitalContainer() {
                                         <td className={TD}>{v.userEmail ?? "—"}</td>
                                         <td className={TD}>{v.licenseNumber}</td>
                                         <td className={TD}>{v.specialty ?? "—"}</td>
-                                        <td className={TD}><StatusChip tone="wait">대기</StatusChip></td>
+                                        <td className={TD}><StatusChip tone={STATUS_CHIP[v.status][0]}>{STATUS_CHIP[v.status][1]}</StatusChip></td>
                                         <td className={TD}>
                                             <div className="flex gap-1.5">
-                                                <Button size="md" className={SMALL} onClick={() => open("approve", v)}>승인</Button>
-                                                <Button size="md" variant="outline" className={`${SMALL} border-line-strong`} onClick={() => open("reject", v)}>반려</Button>
+                                                {v.status === "pending" && <>
+                                                    <Button size="md" className={SMALL} onClick={() => open("approve", v)}>승인</Button>
+                                                    <Button size="md" variant="outline" className={`${SMALL} border-line-strong`} onClick={() => open("reject", v)}>반려</Button>
+                                                </>}
                                                 <Button size="md" variant="outline" className={`${SMALL} border-line-strong font-normal`} onClick={() => open("view", v)}>보기</Button>
                                             </div>
                                         </td>
@@ -175,6 +185,7 @@ function ApplicantDialog({ target, onClose, onApprove, onReject }: {
     const rows: [string, string][] = [
         ["이름", v.userName ?? "—"], ["이메일", v.userEmail ?? "—"], ["면허번호", v.licenseNumber],
         ["진료과", v.specialty ?? "—"], ["신청일", formatDotDate(v.createdAt)],
+        ...(v.status === "rejected" ? [["반려 사유", v.rejectReason ?? "—"] as [string, string]] : []),
     ]
     const docs: [string, string | null | undefined][] = [["의사 면허증", data?.licenseFileViewUrl], ["재직 증명서", data?.employmentFileViewUrl]]
 
@@ -182,12 +193,12 @@ function ApplicantDialog({ target, onClose, onApprove, onReject }: {
         <FormDialog
             title="가입 신청 상세" description={null} pending={false} onClose={onClose}
             error={isError ? apiErrorMessage(error) : null}
-            footer={
+            footer={v.status === "pending" && (   // 지난 신청은 보기만
                 <>
                     <Button size="md" variant="outline" className="border-line-strong" onClick={onReject}>반려</Button>
                     <Button size="md" onClick={onApprove}>승인</Button>
                 </>
-            }
+            )}
         >
             <dl className="grid grid-cols-[72px_1fr] gap-x-2.5 gap-y-1.5 text-body-s">
                 {rows.map(([label, value]) => (

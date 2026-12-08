@@ -69,7 +69,7 @@ export const chatSessionDetail = (s: ChatSessionDTO): ChatSessionDetailDTO => ({
         })),
 })
 
-// [API 없음] 개요 'AI 상담 요약 (최근 7일)'
+// 개요 'AI 상담 요약 (최근 7일)' (mock 은 계산하지 않고 이 값을 돌려준다)
 export const chatWeeklySummary: ChatWeeklySummaryDTO = {
     points: [
         "새벽 각성과 회의 불안이 반복적으로 나타남",
