@@ -31,6 +31,18 @@ export const getChatSessionDetailApi = async (sessionId: number): Promise<ChatSe
     return doctorRequest<ChatSessionDetailDTO>(`/chat-sessions/${sessionId}`)
 }
 
-// [API 없음] 개요 'AI 상담 요약 (최근 7일)'. 실제 모드에서는 null (화면은 빈 상태)
-export const getChatWeeklySummaryApi = async (): Promise<ChatWeeklySummaryDTO | null> =>
-    mockResponse(USE_MOCK ? chatWeeklySummary : null)
+// 개요 'AI 상담 요약 (최근 7일)': GET /doctor/patients/{id}/chat-sessions 최근 20건에서 7일 안 세션만 모은다
+// - points: 요약 앞부분(preview, 80자) 최신 3개 / topics: 주제 태그 중복 없이 5개
+// - 7일 안 세션이 없으면 null (화면은 '요약이 없습니다.')
+export const getChatWeeklySummaryApi = async (patientId: number): Promise<ChatWeeklySummaryDTO | null> => {
+    if (USE_MOCK) return mockResponse(chatWeeklySummary)
+    const { items } = await getChatSessionsApi(patientId)
+    const since = Date.now() - 7 * 24 * 60 * 60 * 1000
+    const recent = (items ?? [])
+        .filter((s) => s.startedAt && Date.parse(s.startedAt) >= since)
+        .sort((a, b) => Date.parse(b.startedAt as string) - Date.parse(a.startedAt as string))
+    const points = recent.flatMap((s) => (s.preview ? [s.preview] : [])).slice(0, 3)
+    // topics 는 dict 로 올 수도 있어 배열일 때 문자열만 쓴다
+    const topics = [...new Set(recent.flatMap((s) => (Array.isArray(s.topics) ? s.topics.filter((t) => typeof t === "string") : [])))].slice(0, 5)
+    return points.length || topics.length ? { points, topics } : null
+}
