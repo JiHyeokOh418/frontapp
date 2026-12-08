@@ -6,7 +6,7 @@ import { AppointmentStatusChip } from "@/components/doctor/StatusChip"
 import { ConfirmDialog } from "@/app/admin/(console)/_component/Dialog"
 import { adminButton } from "@/app/admin/_component/buttonStyles"
 import {
-    apiErrorMessage, formatDateTime, formatKoreanDate, formatTime, INSTRUMENT_LABEL
+    apiErrorMessage, formatDateTime, formatKoreanDate, formatTime, genderAge, INSTRUMENT_LABEL, useToday
 } from "@/lib/doctor"
 import {
     useAppointment, useCancelAppointment, useRooms, useUpdateAppointmentStatus
@@ -37,6 +37,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 export default function AppointmentDetailDialog({ appointment, onReschedule, onClose }: {
     appointment: DoctorAppointmentDTO; onReschedule: () => void; onClose: () => void
 }) {
+    const today = useToday()
     const { data: detail } = useAppointment(appointment.appointmentId)
     const { data: rooms = [] } = useRooms()
     const status = useUpdateAppointmentStatus()
@@ -52,7 +53,7 @@ export default function AppointmentDetailDialog({ appointment, onReschedule, onC
         <>
             <FormDialog
                 title="예약 상세"
-                description={<span className="flex items-center gap-2">{a.patient.name} <AppointmentStatusChip status={a.status} /></span>}
+                description={<span className="flex items-center gap-2">{a.patient.name} <span className="text-text-weak">{genderAge(a.patient, today)}</span> <AppointmentStatusChip status={a.status} /></span>}
                 pending={pending}
                 error={status.error ? apiErrorMessage(status.error) : null}
                 onClose={onClose}

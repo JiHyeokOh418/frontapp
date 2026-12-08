@@ -1,5 +1,5 @@
 // 의사 웹 - 진료 예약 (appointments, appointment_changes)
-import { Gender, PatientBriefDTO } from "./patient.type";
+import { PatientBriefDTO } from "./patient.type";
 
 /** appointments.status */
 export type AppointmentStatus = "booked" | "completed" | "cancelled" | "no_show" | "waiting" | "in_progress";
@@ -9,10 +9,7 @@ export interface DoctorAppointmentDTO {
     appointmentId: number;
     scheduledAt: string;
     endAt: string | null;
-    patient: PatientBriefDTO & {
-        gender?: Gender | null;        // [API 없음] 디자인 '남·23세'
-        birthDate?: string | null;     // [API 없음]
-    };
+    patient: PatientBriefDTO;          // 성별·생년월일 포함 (디자인 '남·23세')
     visitType: "first" | "return" | null;
     kind: "treatment" | "psych_test";
     contactMethod: "phone" | "chat";

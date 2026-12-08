@@ -9,7 +9,7 @@ import Skeleton from "@/components/doctor/Skeleton"
 import { AppointmentStatusChip } from "@/components/doctor/StatusChip"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { addDays, apiErrorMessage, formatKoreanDate, formatTime, useToday, weekday } from "@/lib/doctor"
+import { addDays, apiErrorMessage, formatKoreanDate, formatTime, genderAge, useToday, weekday } from "@/lib/doctor"
 import { useAppointments, useMonthAppointments, useRooms } from "@/hooks/doctor/useAppointment"
 import { DoctorAppointmentDTO } from "@/types/doctor/appointment.type"
 import AppointmentDetailDialog from "./AppointmentDetailDialog"
@@ -174,6 +174,7 @@ function MonthCalendar({ month, today, selected, onSelect, onCreate }: {
 
 // 고른 날짜의 예약 (GET /doctor/appointments?date=, 취소 제외). 줄을 누르면 예약 상세
 function DayList({ date, onOpen, onCreate }: { date: string; onOpen: (id: number) => void; onCreate: () => void }) {
+    const today = useToday()
     const { data, isPending, isError, error } = useAppointments(date)
     const { data: rooms = [] } = useRooms()
     const roomName = (a: DoctorAppointmentDTO) => rooms.find((r) => r.id === a.roomId)?.name ?? a.roomName
@@ -211,7 +212,9 @@ function DayList({ date, onOpen, onCreate }: { date: string; onOpen: (id: number
                                     <span className="w-11 text-body-m-bold text-text-strong">{formatTime(a.scheduledAt)}</span>
                                     <Avatar name={a.patient.name} className="size-8 text-caption-s" />
                                     <span className="min-w-0 flex-1">
-                                        <span className="block truncate text-body-l font-semibold text-text-strong">{a.patient.name}</span>
+                                        <span className="block truncate text-body-l font-semibold text-text-strong">
+                                            {a.patient.name} <span className="text-caption font-normal text-text-weak">{genderAge(a.patient, today)}</span>
+                                        </span>
                                         <span className="block truncate text-caption text-text-weak">
                                             {[a.visitType && VISIT_LABEL[a.visitType], a.kind === "psych_test" && "심리검사", roomName(a)].filter(Boolean).join(" · ")}
                                         </span>

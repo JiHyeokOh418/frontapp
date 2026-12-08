@@ -85,6 +85,12 @@ export const ageOf = (birthDate: string | null | undefined, today: string) => {
 
 export const GENDER_LABEL: Record<Gender, string> = { male: "남", female: "여" }
 
+/** '남·23세' (없는 값은 빠진다) */
+export const genderAge = (p: { gender?: Gender | null; birthDate?: string | null }, today: string) => {
+    const age = ageOf(p.birthDate, today)
+    return [p.gender && GENDER_LABEL[p.gender], age !== null && `${age}세`].filter(Boolean).join("·")
+}
+
 /** RiskLevel | null → 화면 4단계 [가정: null = 안정] */
 export const riskGrade = (level: RiskLevel | null | undefined): RiskGrade => level ?? "none"
 

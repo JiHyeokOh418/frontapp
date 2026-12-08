@@ -18,10 +18,12 @@ export type Gender = "male" | "female";
 /** assessment_results.instrument */
 export type Instrument = "phq9" | "gad7" | "isi" | "bdi2";
 
-/** 응답 안에 들어가는 환자 요약 (DoctorPatientBriefDTO) */
+/** 응답 안에 들어가는 환자 요약 (DoctorPatientBriefDTO). 성별·생년월일은 예약·위험 알림 등 일부 응답에만 온다 */
 export interface PatientBriefDTO {
     id: number;            // users.id
     name: string | null;   // users.name
+    gender?: Gender | null;
+    birthDate?: string | null;
 }
 
 /** 환자 목록 탭 (GET /doctor/patients?tab=) */
