@@ -16,7 +16,7 @@ const VIEW: Record<View, { icon: LucideIcon; iconBox: string; badge: string; bad
         icon: Clock, iconBox: "bg-brand-soft text-brand",
         badge: "확인 중", badgeStyle: "bg-risk-medium-bg text-risk-medium-text",
         title: "면허 확인을 기다리고 있어요",
-        desc: ["제출한 면허 정보를 운영팀이 확인하고 있어요.", "확인이 끝나면 의사 화면을 바로 이용할 수 있어요."],
+        desc: ["제출한 면허 정보를 관리자가 확인하고 있어요.", "확인이 끝나면 의사 화면을 바로 이용할 수 있어요."],   // 첫 줄은 승인 주체별로 바뀐다
     },
     rejected: {
         icon: CircleX, iconBox: "bg-risk-high-bg text-risk-high",
@@ -48,7 +48,11 @@ export default function PendingContainer() {
 
     const verification = data?.verification
     const view: View = data?.reloginRequired ? "relogin" : verification?.status === "rejected" ? "rejected" : "pending"
-    const { icon: Icon, iconBox, badge, badgeStyle, title, desc } = VIEW[view]
+    const { icon: Icon, iconBox, badge, badgeStyle, title, desc: viewDesc } = VIEW[view]
+    // [가정] 승인 주체: 오너 신청은 관리자만, 일반 신청은 병원 대표 의사(오너가 있으면) 또는 관리자
+    const reviewerLine = verification?.requestType === "owner" ? "제출한 면허와 재직증명서를 관리자가 확인하고 있어요."
+        : data?.hospitalHasOwner ? "제출한 면허 정보를 병원 대표 의사가 확인하고 있어요." : null
+    const desc = view === "pending" && reviewerLine ? [reviewerLine, ...viewDesc.slice(1)] : viewDesc
 
     const rows = verification ? [
         { label: "이름", value: me?.name ?? verification.userName ?? "-" },

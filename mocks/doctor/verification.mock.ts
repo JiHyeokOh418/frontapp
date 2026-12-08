@@ -27,4 +27,5 @@ export const myVerification: MyVerificationDTO = {
         createdAt: "2026-11-20T10:00:00+09:00",
     },
     reloginRequired: false,
+    hospitalHasOwner: true,
 }

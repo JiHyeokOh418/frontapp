@@ -57,6 +57,7 @@ export interface VerificationDTO {
 export interface MyVerificationDTO {
     verification: VerificationDTO | null;
     reloginRequired: boolean;     // 승인됐지만 토큰 role 이 아직 patient → 다시 로그인
+    hospitalHasOwner: boolean;    // 신청한 병원에 대표 의사(오너)가 있는지
 }
 
 /**
