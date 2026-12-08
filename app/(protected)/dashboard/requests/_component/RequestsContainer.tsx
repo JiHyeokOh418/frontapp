@@ -72,7 +72,8 @@ export default function RequestsContainer() {
                 {current.data?.length === 0 && (
                     <EmptyState className="rounded-r16 border border-line bg-white px-5 py-20" title={EMPTY[tab][0]} description={EMPTY[tab][1]} />
                 )}
-                {current.data?.map((r) => {
+                {/* 응답 대기는 마감이 가까운 요청부터 */}
+                {(tab === "pending" ? current.data?.toSorted((a, b) => a.expiresAt.localeCompare(b.expiresAt)) : current.data)?.map((r) => {
                     if (tab === "pending") return <PendingCard key={r.requestId} request={r} today={today} onExpire={pending.refetch} />
                     if (tab === "closed") return <ClosedCard key={r.requestId} request={r} />
                     if (r.requestStatus === "booked") return <BookedCard key={r.requestId} request={r} appointment={confirmed[r.requestId]} />

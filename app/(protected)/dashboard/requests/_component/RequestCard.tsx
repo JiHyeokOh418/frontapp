@@ -6,6 +6,7 @@ import { Check, Clock } from "lucide-react"
 import Avatar from "@/components/doctor/Avatar"
 import StatusChip from "@/components/doctor/StatusChip"
 import { Field, FIELD, Segment } from "@/components/doctor/FormDialog"
+import { adminButton } from "@/app/admin/_component/buttonStyles"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { apiErrorMessage, formatKoreanDate, formatRelative, formatTime, toKstIso } from "@/lib/doctor"
@@ -47,32 +48,46 @@ function Who({ request, muted }: { request: CareRequestDTO; muted?: boolean }) {
     )
 }
 
-/** 요청 내용 (2열 dl). [API 없음] 요청 방식(근처 병원/직접 요청)은 응답에 없다 */
+/**
+ * 요청 내용: 판단에 쓰는 네 값은 한 줄 4칸(이름 위·값 아래)으로 훑어보게 하고,
+ * 환자가 쓴 메모는 따로 인용 칸으로 강조한다. [API 없음] 요청 방식(근처 병원/직접 요청)은 응답에 없다
+ */
 function RequestInfo({ request, today }: { request: CareRequestDTO; today: string }) {
     const rows: [string, ReactNode][] = [
         ["요청 종류", TYPE_LABEL[request.requestType]],
         ["지역", [request.sido, request.sigungu].filter(Boolean).join(" ") || "—"],
         ["희망 시간대", request.preferredTime ?? "—"],
-        ["요청 메모", request.memo ? `“${request.memo}”` : "—"],
         ["보낸 시각", formatRelative(request.sentAt, today)],
     ]
     return (
-        <dl className="grid grid-cols-[84px_1fr] gap-x-2.5 gap-y-1.5 text-body-s">
-            {rows.map(([label, value]) => (
-                <div key={label} className="contents">
-                    <dt className="text-text-weak">{label}</dt>
-                    <dd className="text-text-strong">{value}</dd>
-                </div>
-            ))}
-        </dl>
+        <div className="flex flex-col gap-3 rounded-r12 bg-surface-sub p-3.5">
+            <dl className="grid grid-cols-4 gap-3">
+                {rows.map(([label, value]) => (
+                    <div key={label} className="flex min-w-0 flex-col gap-0.5">
+                        <dt className="text-caption text-text-sub">{label}</dt>
+                        <dd className="truncate text-body-m-bold text-text-strong">{value}</dd>
+                    </div>
+                ))}
+            </dl>
+            {request.memo && (
+                <blockquote className="rounded-r10 border-l-[3px] border-brand-tint bg-white px-3 py-2 text-body-s whitespace-pre-wrap text-text-body">
+                    “{request.memo}”
+                </blockquote>
+            )}
+        </div>
     )
 }
 
-// 응답 대기: 마감까지 mm:ss + [가능] [어려움]. 0 이 되면 버튼을 끄고 목록을 다시 받는다
+// 응답 대기: 마감까지 mm:ss + 줄어드는 막대 + [어려움] [가능]. 0 이 되면 버튼을 끄고 목록을 다시 받는다
+// 남은 시간이 URGENT_SECONDS 이하면 막대·테두리를 빨갛게 바꿔 급함을 알린다
+const URGENT_SECONDS = 15
+
 export function PendingCard({ request, today, onExpire }: { request: CareRequestDTO; today: string; onExpire: () => void }) {
     const left = useSecondsLeft(request.expiresAt)
     const respond = useRespondCareRequest()
     const expired = left === 0
+    const urgent = !expired && left <= URGENT_SECONDS
+    const total = (Date.parse(request.expiresAt) - Date.parse(request.sentAt)) / 1000
 
     useEffect(() => {
         if (expired) onExpire()
@@ -81,19 +96,26 @@ export function PendingCard({ request, today, onExpire }: { request: CareRequest
     const send = (response: "available" | "declined") => respond.mutate({ requestId: request.requestId, response })
 
     return (
-        <article className={cn(CARD, "border-line")}>
+        <article className={cn(CARD, urgent ? "border-risk-high-line" : "border-line")}>
             <div className="flex items-center gap-2.5">
                 <Who request={request} />
-                <span className="ml-auto flex items-center gap-1.5 rounded-full bg-risk-medium-bg px-2.5 py-1 text-caption font-semibold text-risk-medium-text">
+                <span className={cn(
+                    "ml-auto flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold",
+                    urgent ? "bg-risk-high-bg text-risk-high" : "bg-risk-medium-bg text-risk-medium-text"
+                )}>
                     <Clock size={13} aria-hidden="true" />
                     {expired ? "응답 마감" : <>응답 마감까지 <span className="tabular-nums">{two(Math.floor(left / 60))}:{two(left % 60)}</span></>}
                 </span>
             </div>
+            <div aria-hidden="true" className="-mt-1 h-1 overflow-hidden rounded-full bg-tag-bg">
+                <div className={cn("h-full rounded-full transition-[width] duration-1000 ease-linear", urgent ? "bg-risk-high" : "bg-risk-medium")}
+                    style={{ width: `${(left / total) * 100}%` }} />
+            </div>
             <RequestInfo request={request} today={today} />
-            <div className="flex items-center gap-2">
-                <Button size="md" className="rounded-r10 px-[22px]" disabled={expired || respond.isPending} onClick={() => send("available")}>가능</Button>
-                <Button size="md" variant="outline" className="rounded-r10 border-line-strong px-[18px]" disabled={expired || respond.isPending} onClick={() => send("declined")}>어려움</Button>
-                {respond.isError && <span role="alert" className="text-caption text-risk-high">{apiErrorMessage(respond.error)}</span>}
+            {respond.isError && <p role="alert" className="text-caption text-risk-high">{apiErrorMessage(respond.error)}</p>}
+            <div className="grid grid-cols-2 gap-2">
+                <Button size="md" variant="outline" className="h-10 rounded-r10 border-line-strong" disabled={expired || respond.isPending} onClick={() => send("declined")}>어려움</Button>
+                <Button size="md" className="h-10 rounded-r10" disabled={expired || respond.isPending} onClick={() => send("available")}>가능</Button>
             </div>
         </article>
     )
@@ -134,19 +156,22 @@ function Messages({ requestId }: { requestId: number }) {
         <section className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
                 <h3 className="text-caption font-bold text-text-sub">환자와 메시지</h3>
-                <button type="button" onClick={() => refetch()} disabled={isFetching} className="text-caption text-brand-strong hover:underline disabled:opacity-50">새로 받기</button>
+                <button type="button" onClick={() => refetch()} disabled={isFetching} className={adminButton("secondary", "sm")}>새로 받기</button>
             </div>
             <div className="flex min-h-[140px] flex-col gap-1.5 rounded-r12 bg-surface-sub p-3">
                 {isPending && <p className="text-caption text-text-weak">불러오는 중...</p>}
                 {isError && <p role="alert" className="text-caption text-risk-high">{apiErrorMessage(error)}</p>}
                 {data?.length === 0 && <p className="text-caption text-text-weak">아직 주고받은 메시지가 없습니다.</p>}
                 {data?.map((m) => (
-                    <p key={m.messageId} className={cn(
-                        "max-w-[88%] rounded-r10 px-2.5 py-2 text-caption whitespace-pre-wrap text-text-body",
-                        m.senderRole === "doctor" ? "self-end bg-brand-soft" : "self-start border border-line bg-white"
-                    )}>
-                        {m.content}
-                    </p>
+                    <div key={m.messageId} className={cn("flex max-w-[88%] items-end gap-1.5", m.senderRole === "doctor" ? "flex-row-reverse self-end" : "self-start")}>
+                        <p className={cn(
+                            "rounded-r10 px-2.5 py-2 text-caption whitespace-pre-wrap text-text-body",
+                            m.senderRole === "doctor" ? "bg-brand-soft" : "border border-line bg-white"
+                        )}>
+                            {m.content}
+                        </p>
+                        <time dateTime={m.createdAt} className="shrink-0 text-caption-s text-text-weak">{formatTime(m.createdAt)}</time>
+                    </div>
                 ))}
             </div>
             <form onSubmit={onSubmit} className="flex gap-1.5">
@@ -202,7 +227,6 @@ function ConfirmForm({ requestId, today, onConfirmed }: {
 
 // 예약 확정됨(booked). 일시·진료실은 방금 확정한 응답이 있을 때만 안다 ([API 없음] 목록 응답에는 예약 정보가 없다)
 export function BookedCard({ request, appointment }: { request: CareRequestDTO; appointment?: AppointmentDetailDTO }) {
-    const { data: rooms = [] } = useRooms()
     const date = appointment?.scheduledAt.slice(0, 10)
     return (
         <article className={cn(CARD, "gap-3 border-line")}>
@@ -218,12 +242,12 @@ export function BookedCard({ request, appointment }: { request: CareRequestDTO; 
                         <dt className="text-text-weak">일시</dt>
                         <dd className="text-text-strong">{formatKoreanDate(date)} {formatTime(appointment.scheduledAt)}</dd>
                         <dt className="text-text-weak">진료실</dt>
-                        <dd className="text-text-strong">{rooms.find((r) => r.id === appointment.roomId)?.name ?? "—"}</dd>
+                        <dd className="text-text-strong">{appointment.roomName ?? "—"}</dd>
                     </>
                 )}
             </dl>
             <Link href={date ? `/dashboard/schedule?month=${date.slice(0, 7)}&date=${date}` : "/dashboard/schedule"}
-                className="self-start text-body-s font-semibold text-brand-strong hover:underline">
+                className={adminButton("secondary", "sm", "self-start")}>
                 일정 관리에서 보기 ›
             </Link>
         </article>
