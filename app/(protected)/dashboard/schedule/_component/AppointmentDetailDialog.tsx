@@ -6,7 +6,7 @@ import { AppointmentStatusChip } from "@/components/doctor/StatusChip"
 import { ConfirmDialog } from "@/app/admin/(console)/_component/Dialog"
 import { adminButton } from "@/app/admin/_component/buttonStyles"
 import {
-    apiErrorMessage, formatDateTime, formatKoreanDate, formatTime, INSTRUMENT_LABEL
+    apiErrorMessage, formatDateTime, formatKoreanDate, formatTime, genderAge, INSTRUMENT_LABEL, useToday
 } from "@/lib/doctor"
 import { useCancelAppointment, useUpdateAppointmentStatus } from "@/hooks/doctor/useAppointment"
 import { AppointmentDetailDTO, AppointmentStatus, AppointmentStatusUpdate } from "@/types/doctor/appointment.type"
@@ -37,6 +37,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 export default function AppointmentDetailDialog({ appointment: a, onReschedule, onClose }: {
     appointment: AppointmentDetailDTO; onReschedule: () => void; onClose: () => void
 }) {
+    const today = useToday()
     const status = useUpdateAppointmentStatus()
     const cancel = useCancelAppointment()
     const [confirmCancel, setConfirmCancel] = useState(false)
@@ -50,7 +51,7 @@ export default function AppointmentDetailDialog({ appointment: a, onReschedule, 
                 title="예약 상세"
                 description={
                     <span className="flex items-center gap-2">
-                        {a.patient.name} <AppointmentStatusChip status={a.status} />
+                        {a.patient.name} <span className="text-text-weak">{genderAge(a.patient, today)}</span> <AppointmentStatusChip status={a.status} />
                         {changeable && (
                             <>
                                 <button type="button" disabled={pending} onClick={() => status.mutate({ appointmentId: a.appointmentId, status: "no_show" })}

@@ -1,23 +1,20 @@
 // 의사 웹 - 진료 예약 (appointments, appointment_changes)
-import { Gender, PatientBriefDTO } from "./patient.type";
+import { PatientBriefDTO } from "./patient.type";
 
 /** appointments.status */
 export type AppointmentStatus = "booked" | "completed" | "cancelled" | "no_show" | "waiting" | "in_progress";
 
-/** GET /doctor/appointments?date=, GET /doctor/appointments/range 1건 (DoctorAppointmentResponseDTO) */
+/** GET /doctor/appointments?date= 1건 (DoctorAppointmentResponseDTO) */
 export interface DoctorAppointmentDTO {
     appointmentId: number;
     scheduledAt: string;
     endAt: string | null;
-    patient: PatientBriefDTO & {      // DoctorAppointmentPatientDTO
-        gender: Gender | null;        // 디자인 '남·23세'
-        birthDate: string | null;
-    };
+    patient: PatientBriefDTO;          // 성별·생년월일 포함 (디자인 '남·23세')
     visitType: "first" | "return" | null;
     kind: "treatment" | "psych_test";
     contactMethod: "phone" | "chat";
     roomId: number | null;
-    roomName: string | null;          // 진료실 이름 (진료실이 없으면 null)
+    roomName?: string | null;          // [API 없음] rooms.name (GET /doctor/rooms 는 명세 표에 없음)
     status: AppointmentStatus;
 }
 
@@ -33,7 +30,7 @@ export interface AppointmentChangeDTO {
     createdAt: string;
 }
 
-/** 예약 1건 상세 (AppointmentDetailResponseDTO): GET /doctor/appointments/{id} */
+/** 예약 1건 상세 (AppointmentDetailResponseDTO) */
 export interface AppointmentDetailDTO extends DoctorAppointmentDTO {
     tests: string[] | null;
     patientNote: string | null;

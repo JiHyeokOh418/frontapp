@@ -21,7 +21,7 @@ const DESIGN_ROWS: Row[] = [
     ["한지호", "male", 45, "C-23-0219", "low", 8, -4, 0, "2026-11-27", "2026-12-11T08:30:00+09:00", 3, "active"],
     ["오유진", "female", 52, "C-23-0175", null, 5, -2, 0, "2026-11-27", "2026-12-18T08:00:00+09:00", 1, "active"],
     ["윤가은", "female", 28, "C-25-0044", "medium", 15, 3, 0, "2026-11-19", "2026-12-03T13:00:00+09:00", 5, "active"],
-    ["서준혁", "male", 41, "C-24-0061", null, 4, -5, 0, "2026-11-06", null, 0, "ended"],
+    ["서준혁", "male", 41, "C-24-0061", null, 4, -5, 0, "2026-11-06", null, 0, "active"],
     ["강다은", "female", 26, "C-25-0090", "low", 10, -1, 0, "2026-11-21", "2026-12-05T16:00:00+09:00", 3, "active"],
 ]
 
@@ -43,7 +43,7 @@ const EXTRA_ROWS: Row[] = EXTRA_RISK.map((risk, i) => [
     `2026-11-${String(1 + (i % 20)).padStart(2, "0")}`,
     i % 4 ? `2026-12-${String(1 + (i % 25)).padStart(2, "0")}T10:00:00+09:00` : null,
     i % 5,
-    i < 27 ? "active" : "ended",
+    "active",
 ])
 
 export const patients: DoctorPatientDTO[] = [...DESIGN_ROWS, ...EXTRA_ROWS].map(

@@ -18,6 +18,7 @@ import { AppointmentDetailDTO } from "@/types/doctor/appointment.type"
 import { CareRequestDTO } from "@/types/doctor/careRequest.type"
 
 const TYPE_LABEL = { consult: "상담", treatment: "진료" } as const
+const MODE_LABEL = { nearby: "근처 병원", direct: "직접 요청" } as const
 const CONTACT_LABEL = { phone: "전화", chat: "채팅" } as const
 const CARD = "flex flex-col gap-3.5 rounded-r16 border bg-white p-5"
 
@@ -36,7 +37,7 @@ const useSecondsLeft = (expiresAt: string) => {
 
 const two = (n: number) => String(n).padStart(2, "0")
 
-/** 이름 줄: 연결 전에는 환자 정보가 오지 않아 요청 번호를 보인다 ([API 없음] 나이·성별·신규 환자 여부) */
+/** 이름 줄: 연결 전에는 환자 정보가 오지 않아 요청 번호를 보인다. 신규 환자 배지는 연결 후 isNewPatient === true 일 때만 */
 function Who({ request, muted }: { request: CareRequestDTO; muted?: boolean }) {
     const name = request.patient?.name ?? request.requestCode
     return (
@@ -44,25 +45,27 @@ function Who({ request, muted }: { request: CareRequestDTO; muted?: boolean }) {
             {!muted && <Avatar name={request.patient?.name ?? "요청"} className="size-9 text-caption" />}
             <span className={cn("text-title", muted ? "text-text-sub" : "text-text-strong")}>{name}</span>
             {request.patient && <span className="text-caption text-text-weak">{request.requestCode}</span>}
+            {request.isNewPatient === true && <StatusChip tone="plan">신규 환자</StatusChip>}
         </>
     )
 }
 
 /**
- * 요청 내용: 판단에 쓰는 네 값은 한 줄 4칸(이름 위·값 아래)으로 훑어보게 하고,
- * 환자가 쓴 메모는 따로 인용 칸으로 강조한다. [API 없음] 요청 방식(근처 병원/직접 요청)은 응답에 없다
+ * 요청 내용: 판단에 쓰는 다섯 값은 한 줄(이름 위·값 아래)로 훑어보게 하고,
+ * 환자가 쓴 메모는 따로 인용 칸으로 강조한다
  */
 function RequestInfo({ request, today }: { request: CareRequestDTO; today: string }) {
     const rows: [string, ReactNode][] = [
         ["요청 종류", TYPE_LABEL[request.requestType]],
+        ["요청 방식", MODE_LABEL[request.requestMode]],
         ["지역", [request.sido, request.sigungu].filter(Boolean).join(" ") || "—"],
         ["희망 시간대", request.preferredTime ?? "—"],
         ["보낸 시각", formatRelative(request.sentAt, today)],
     ]
     return (
         <div className="@container flex flex-col gap-3 rounded-r12 bg-surface-sub p-3.5">
-            {/* 칸 폭이 좁으면(반 칸 카드) 2칸, 넓으면(연결됨 카드) 4칸 */}
-            <dl className="grid grid-cols-2 gap-3 @xl:grid-cols-4">
+            {/* 칸 폭이 좁으면(반 칸 카드) 2칸, 넓으면(연결됨 카드) 5칸 */}
+            <dl className="grid grid-cols-2 gap-3 @xl:grid-cols-5">
                 {rows.map(([label, value]) => (
                     <div key={label} className="flex min-w-0 flex-col gap-0.5">
                         <dt className="text-caption text-text-sub">{label}</dt>

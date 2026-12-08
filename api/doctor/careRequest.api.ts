@@ -44,7 +44,8 @@ export const respondCareRequestApi = async (requestId: number, response: "availa
         target.respondedAt = kstAfter(0)
         if (response === "available") {
             target.requestStatus = "connected"
-            target.patient = { id: 44, name: "정하은" }   // 연결되면 환자 이름이 온다 (mock 이름)
+            target.patient = { id: 44, name: "정하은" }   // 연결되면 환자 이름·신규 여부가 온다 (mock 값)
+            target.isNewPatient = true
         } else {
             target.requestStatus = "expired"
         }

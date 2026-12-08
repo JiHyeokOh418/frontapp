@@ -4,7 +4,7 @@ import { doctorRequest } from "./request"
 import { MOCK_TODAY } from "@/lib/doctor"
 import { memos } from "@/mocks/doctor/memo.mock"
 import { patients } from "@/mocks/doctor/patient.mock"
-import { MemoCreateDTO, MemoDTO, MemoListDTO, MemoUpdateDTO } from "@/types/doctor/memo.type"
+import { MemoCreateDTO, MemoDTO, MemoListDTO, MemoSummaryDTO, MemoUpdateDTO } from "@/types/doctor/memo.type"
 
 // 메모 목록: GET /doctor/patients/{patientId}/memos
 export const getPatientMemosApi = async (patientId: number): Promise<MemoListDTO> => {
@@ -20,6 +20,17 @@ export const getPatientMemosApi = async (patientId: number): Promise<MemoListDTO
         })
     }
     return doctorRequest<MemoListDTO>(`/patients/${patientId}/memos`)
+}
+
+// 환자별 메모 수·마지막 작성일 (메모 왼쪽 목록): GET /doctor/memos/summary
+export const getMemoSummaryApi = async (): Promise<MemoSummaryDTO[]> => {
+    if (USE_MOCK) {
+        return mockResponse([...new Set(memos.map((m) => m.patientId))].map((patientId) => {
+            const mine = memos.filter((m) => m.patientId === patientId)
+            return { patientId, count: mine.length, lastWrittenAt: mine.map((m) => m.createdAt).sort().at(-1)! }
+        }))
+    }
+    return doctorRequest<MemoSummaryDTO[]>("/memos/summary")
 }
 
 const mockNow = () => `${MOCK_TODAY}T${new Date().toTimeString().slice(0, 5)}:00+09:00`

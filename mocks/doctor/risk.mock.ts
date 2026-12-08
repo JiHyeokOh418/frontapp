@@ -1,5 +1,6 @@
 // mock: 위험 감지 (메인 '위험 감지 알림', 환자 상세 '최근 위험 감지'·'위험 감지' 탭)
 import { RiskEventDetailDTO } from "@/types/doctor/risk.type"
+import { patients } from "./patient.mock"
 
 const base = {
     isRepeated: false,
@@ -81,3 +82,9 @@ export const riskEvents: RiskEventDetailDTO[] = [
         reviewedAt: "2026-11-22T10:00:00+09:00",
     },
 ]
+
+// 서버와 같이 환자 요약에 성별·생년월일을 넣는다 (환자 목록 mock 값)
+riskEvents.forEach((e) => {
+    const p = patients.find((x) => x.id === e.patient.id)
+    Object.assign(e.patient, { gender: p?.gender ?? null, birthDate: p?.birthDate ?? null })
+})

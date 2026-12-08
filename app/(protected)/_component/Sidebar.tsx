@@ -91,8 +91,7 @@ export default function Sidebar() {
 
                 <AccountMenu
                     name={doctor?.name ?? null}
-                    position={doctor?.position ?? null}
-                    sub={doctor ? [doctor.specialty, doctor.roomName].filter(Boolean).join(" · ") : null}
+                    sub={doctor ? [doctor.specialty, doctor.hospitalName].filter(Boolean).join(" · ") : null}
                 />
             </nav>
         </aside>
@@ -100,8 +99,8 @@ export default function Sidebar() {
 }
 
 // 맨 아래 의사 영역: 누르면 위로 '내 정보'·'로그아웃' 메뉴. 바깥 클릭·Esc 로 닫힌다
-// 이름: 의사 프로필(mock 전용, [API 없음]) → 없으면 GET /users/me 의 name
-function AccountMenu({ name, position, sub }: { name: string | null; position: string | null; sub: string | null }) {
+// 이름: GET /doctor/me → 없으면 GET /users/me 의 name
+function AccountMenu({ name, sub }: { name: string | null; sub: string | null }) {
     const router = useRouter()
     const { data: me } = useMe()
     const { mutate: logout, isPending } = useLogout()
@@ -154,7 +153,7 @@ function AccountMenu({ name, position, sub }: { name: string | null; position: s
             >
                 <Avatar name={displayName} className="size-[34px] text-caption-s" />
                 <span className="min-w-0 flex-1">
-                    <span className="block truncate text-body-m-bold text-text-strong">{[displayName, position].filter(Boolean).join(" ")}</span>
+                    <span className="block truncate text-body-m-bold text-text-strong">{displayName}</span>
                     {sub && <span className="mt-0.5 block truncate text-micro text-text-weak">{sub}</span>}
                 </span>
                 <ChevronUp size={14} strokeWidth={2} aria-hidden="true" className="shrink-0 text-text-weak" />
