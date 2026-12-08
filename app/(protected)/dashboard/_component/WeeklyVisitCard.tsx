@@ -4,7 +4,7 @@ import Card from "@/components/doctor/Card"
 import LineChart from "@/components/doctor/LineChart"
 import { useDashboardStats } from "@/hooks/doctor/useDashboard"
 
-// [API 없음] 주간 진료 건수 (최근 8주)
+// 주간 진료 건수 (최근 8주, GET /doctor/dashboard/stats)
 export default function WeeklyVisitCard() {
     const { data: stats } = useDashboardStats()
     const values = stats?.weeklyVisits.map((w) => w.count) ?? []

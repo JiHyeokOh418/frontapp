@@ -3,9 +3,8 @@ import { DashboardStatsDTO, DoctorProfileDTO } from "@/types/doctor/dashboard.ty
 
 export const doctorProfile: DoctorProfileDTO = {
     name: "이은솔",
-    position: "원장",
     specialty: "정신건강의학과",
-    roomName: "진료실01",
+    hospitalName: "마음숲정신건강의학과의원",
 }
 
 // 오늘 예약 9건 · 완료 2 (미확인 위험 알림 수는 risk.mock 에서 센다)

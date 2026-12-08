@@ -3,7 +3,7 @@
 import Card from "@/components/doctor/Card"
 import ProgressBar from "@/components/doctor/ProgressBar"
 import { cn } from "@/lib/utils"
-import { RISK_GRADE_LABEL } from "@/lib/doctor"
+import { RISK_GRADE_LABEL, SEVERITY_LABEL } from "@/lib/doctor"
 import { useDashboardStats } from "@/hooks/doctor/useDashboard"
 import { RiskGrade } from "@/types/doctor/patient.type"
 
@@ -13,7 +13,7 @@ const GRADE_COLOR: Record<RiskGrade, string> = {
 }
 const SEVERITY_COLOR = ["bg-chart-green", "bg-brand", "bg-chart-orange", "bg-risk-high"]
 
-// [API 없음] 위험도별 환자 분포 · PHQ-9 중증도 분포
+// 위험도별 환자 분포 · PHQ-9 중증도 분포: GET /doctor/dashboard/stats
 export default function DistributionCard() {
     const { data: stats } = useDashboardStats()
     const risk = stats?.riskDistribution ?? []
@@ -51,7 +51,7 @@ export default function DistributionCard() {
                     </div>
                     {severity.map((s, i) => (
                         <div key={s.label} className="flex h-[22px] items-center gap-3">
-                            <span className="w-[86px] text-caption-s text-text-sub">{s.label}</span>
+                            <span className="w-[86px] text-caption-s text-text-sub">{SEVERITY_LABEL[s.label] ?? s.label}</span>
                             <ProgressBar ratio={s.count / severityMax} colorClass={SEVERITY_COLOR[i]} />
                             <span className="w-[30px] text-right text-caption-bold">{s.count}명</span>
                         </div>
