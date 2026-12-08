@@ -71,7 +71,7 @@ const dayNumberClass = (isToday: boolean) => cn(
 const SELECTED = "ring-2 ring-inset ring-brand"
 
 /** 오늘 칸: 연한 파란 배경과 연한 파란 테두리 */
-const TODAY_CELL = "bg-brand-soft/40 ring-1 ring-inset ring-brand-tint"
+const TODAY_CELL = "bg-brand-soft/40 ring-1 ring-inset ring-brand-line"
 
 type Dialog =
     | { type: "create" }
