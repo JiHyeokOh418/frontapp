@@ -67,7 +67,7 @@ const dayNumberClass = (isToday: boolean) => cn(
     isToday ? "bg-brand font-bold text-white" : "text-text-strong"
 )
 
-/** 고른 날짜: 칸 안쪽 파란 테두리 */
+/** 고른 날짜: 칸 안쪽 파란 테두리 (오늘은 파란 원·칸 색으로 이미 보이므로 넣지 않는다) */
 const SELECTED = "ring-2 ring-inset ring-brand"
 
 type Dialog =
@@ -195,7 +195,7 @@ function MonthCalendar({ month, today, selected, onSelect, onCreate }: {
                                     "flex min-h-28 min-w-0 flex-col items-stretch gap-1 border-b border-line p-1.5 text-left",
                                     i % 7 !== 6 && "border-r border-r-tag-bg",
                                     isToday ? "bg-brand-soft/40" : !inMonth && "bg-surface-sub/70",
-                                    isSelected ? SELECTED : "hover:bg-surface-sub"
+                                    isSelected && !isToday ? SELECTED : "hover:bg-surface-sub"
                                 )}
                             >
                                 <span className={cn("flex items-center gap-1 text-caption", !inMonth && "opacity-50")}>
@@ -242,7 +242,7 @@ function WeekCalendar({ days, today, selected, onSelect, onOpen }: {
                             "flex min-h-[420px] min-w-0 flex-col",
                             i % 7 !== 6 && "border-r border-r-tag-bg",
                             isToday && "bg-brand-soft/40",
-                            isSelected && SELECTED
+                            isSelected && !isToday && SELECTED
                         )}>
                             <button type="button" onClick={() => onSelect(d)} aria-pressed={isSelected}
                                 aria-current={isToday ? "date" : undefined} aria-label={`${formatKoreanDate(d)}${isToday ? " 오늘" : ""}`}
