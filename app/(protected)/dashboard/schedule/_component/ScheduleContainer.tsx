@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { ClipboardList } from "lucide-react"
 import Avatar from "@/components/doctor/Avatar"
 import Card from "@/components/doctor/Card"
 import PageHeader from "@/components/doctor/PageHeader"
@@ -56,6 +57,9 @@ const chipClass = (a: DoctorAppointmentDTO) => cn(
     a.status === "cancelled" ? "border-line-strong bg-tag-bg text-text-weak line-through"
         : a.kind === "psych_test" ? "border-exam-text bg-exam-bg text-text-strong" : "border-brand bg-brand-soft text-text-strong"
 )
+
+/** 심리검사 표시 아이콘: 색만으로 종류를 나누지 않게 함께 붙인다 */
+const ExamIcon = () => <ClipboardList size={11} strokeWidth={2.4} aria-hidden="true" className="mr-0.5 inline shrink-0 align-[-1px]" />
 
 /** 날짜 숫자: 오늘은 채운 파란 원 (고른 날짜의 파란 테두리와 겹치지 않게 모양을 나눈다) */
 const dayNumberClass = (isToday: boolean) => cn(
@@ -125,10 +129,8 @@ export default function ScheduleContainer() {
                         : <WeekCalendar days={week} today={today} selected={date} onSelect={go} onOpen={openDetail} />}
                     <div className="flex gap-3.5 text-caption text-text-sub">
                         <span className="flex items-center gap-1.5"><span className="h-3 w-2.5 rounded-[3px] border-l-[3px] border-brand bg-brand-soft" />진료</span>
-                        <span className="flex items-center gap-1.5"><span className="h-3 w-2.5 rounded-[3px] border-l-[3px] border-exam-text bg-exam-bg" />심리검사</span>
+                        <span className="flex items-center gap-1.5"><span className="h-3 w-2.5 rounded-[3px] border-l-[3px] border-exam-text bg-exam-bg" /><ExamIcon />심리검사</span>
                         <span className="flex items-center gap-1.5"><span className="h-3 w-2.5 rounded-[3px] border-l-[3px] border-line-strong bg-tag-bg" />취소</span>
-                        <span className="flex items-center gap-1.5"><span className="size-3 rounded-full bg-brand" />오늘</span>
-                        <span className="flex items-center gap-1.5"><span className="size-3 rounded-[3px] ring-2 ring-inset ring-brand" />고른 날짜</span>
                     </div>
                 </Card>
 
@@ -203,6 +205,7 @@ function MonthCalendar({ month, today, selected, onSelect, onCreate }: {
                                 {isPending && inMonth && +d.slice(8, 10) % 3 === 1 && <Skeleton className="h-4 rounded-r6" />}
                                 {items.slice(0, MONTH_CHIPS).map((a) => (
                                     <span key={a.appointmentId} aria-hidden="true" className={chipClass(a)}>
+                                        {a.kind === "psych_test" && <ExamIcon />}
                                         <span className="font-semibold tabular-nums">{formatTime(a.scheduledAt)}</span> {a.patient.name}
                                     </span>
                                 ))}
@@ -254,7 +257,9 @@ function WeekCalendar({ days, today, selected, onSelect, onOpen }: {
                                         <button type="button" onClick={() => onOpen(a.appointmentId)}
                                             aria-label={`${formatTime(a.scheduledAt)} ${a.patient.name ?? ""} 예약 상세`}
                                             className={cn(chipClass(a), "flex w-full flex-col py-1 hover:opacity-80")}>
-                                            <span className="font-semibold tabular-nums">{formatTime(a.scheduledAt)}</span>
+                                            <span className="flex items-center gap-1 font-semibold tabular-nums">
+                                                {a.kind === "psych_test" && <ExamIcon />}{formatTime(a.scheduledAt)}
+                                            </span>
                                             <span className="truncate">{a.patient.name}</span>
                                         </button>
                                     </li>
