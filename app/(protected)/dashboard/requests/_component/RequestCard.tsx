@@ -79,9 +79,66 @@ function RequestInfo({ request, today }: { request: CareRequestDTO; today: strin
     )
 }
 
-// 응답 대기: 마감까지 mm:ss + 줄어드는 막대 + [어려움] [가능]. 0 이 되면 버튼을 끄고 목록을 다시 받는다
-// 남은 시간이 URGENT_SECONDS 이하면 막대·테두리를 빨갛게 바꿔 급함을 알린다
+// 남은 시간이 URGENT_SECONDS 이하면 마감 칩·막대·테두리를 빨갛게 바꿔 급함을 알린다
 const URGENT_SECONDS = 15
+
+/** 마감 칩 '응답 마감까지 mm:ss' (목록 줄·상세 카드가 함께 쓴다) */
+function DeadlineChip({ left, className }: { left: number; className?: string }) {
+    const urgent = left > 0 && left <= URGENT_SECONDS
+    return (
+        <span className={cn(
+            "flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold",
+            urgent ? "bg-risk-high-bg text-risk-high" : "bg-risk-medium-bg text-risk-medium-text",
+            className
+        )}>
+            <Clock size={13} aria-hidden="true" />
+            {left === 0 ? "응답 마감" : <span className="tabular-nums">{two(Math.floor(left / 60))}:{two(left % 60)}</span>}
+        </span>
+    )
+}
+
+/** 종료된 요청의 [칩, 안내 문구]: 어려움 응답 / 환자 취소 / 만료 */
+const closedStatus = (request: CareRequestDTO) =>
+    request.contactStatus === "declined" ? ["어려움으로 응답함", "어려움으로 응답해 요청이 종료됐습니다."]
+        : request.requestStatus === "cancelled" ? ["취소됨", "환자가 요청을 취소했습니다."]
+            : ["만료됨", "응답 마감이 지나 요청이 종료됐습니다."]
+
+/** 목록 줄의 남은 시간 칩 (1초마다 줄어든다) */
+function ListDeadline({ expiresAt }: { expiresAt: string }) {
+    return <DeadlineChip left={useSecondsLeft(expiresAt)} />
+}
+
+/** 목록 오른쪽 상태: 응답 대기 탭은 남은 시간, 그 밖은 상태 칩 */
+function ListStatus({ request, pending }: { request: CareRequestDTO; pending: boolean }) {
+    if (pending) return <ListDeadline expiresAt={request.expiresAt} />
+    if (request.requestStatus === "booked") return <StatusChip tone="done" className="rounded-full text-micro">예약 확정</StatusChip>
+    if (request.requestStatus === "connected") return <StatusChip tone="plan" className="rounded-full text-micro">연결됨</StatusChip>
+    return <StatusChip tone="wait" className="rounded-full bg-line text-micro">{closedStatus(request)[0]}</StatusChip>
+}
+
+// 받은편지함 목록 1줄: 이름(요청 번호) · 종류·희망 시간대 · 상태. 누르면 오른쪽 상세에 연다
+export function RequestListItem({ request, pending, selected, onSelect }: {
+    request: CareRequestDTO; pending: boolean; selected: boolean; onSelect: () => void
+}) {
+    return (
+        <button type="button" onClick={onSelect} aria-current={selected || undefined}
+            className={cn(
+                "flex w-full items-center gap-2.5 border-b border-line px-2.5 py-3 text-left",
+                selected ? "bg-brand-soft/60 shadow-[inset_3px_0_0_var(--color-brand)]" : "hover:bg-surface-sub"
+            )}>
+            <Avatar name={request.patient?.name ?? "요청"} className="size-8 text-caption-s" />
+            <span className="min-w-0 flex-1">
+                <span className="block truncate text-body-l font-semibold text-text-strong">{request.patient?.name ?? request.requestCode}</span>
+                <span className="block truncate text-caption text-text-weak">
+                    {[TYPE_LABEL[request.requestType], request.preferredTime].filter(Boolean).join(" · ")}
+                </span>
+            </span>
+            <ListStatus request={request} pending={pending} />
+        </button>
+    )
+}
+
+// 응답 대기: 마감까지 mm:ss + 줄어드는 막대 + [어려움] [가능]. 0 이 되면 버튼을 끄고 목록을 다시 받는다
 
 export function PendingCard({ request, today, onExpire }: { request: CareRequestDTO; today: string; onExpire: () => void }) {
     const left = useSecondsLeft(request.expiresAt)
@@ -100,13 +157,7 @@ export function PendingCard({ request, today, onExpire }: { request: CareRequest
         <article className={cn(CARD, urgent ? "border-risk-high-line" : "border-line")}>
             <div className="flex items-center gap-2.5">
                 <Who request={request} />
-                <span className={cn(
-                    "ml-auto flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold",
-                    urgent ? "bg-risk-high-bg text-risk-high" : "bg-risk-medium-bg text-risk-medium-text"
-                )}>
-                    <Clock size={13} aria-hidden="true" />
-                    {expired ? "응답 마감" : <>응답 마감까지 <span className="tabular-nums">{two(Math.floor(left / 60))}:{two(left % 60)}</span></>}
-                </span>
+                <DeadlineChip left={left} className="ml-auto" />
             </div>
             <div aria-hidden="true" className="-mt-1 h-1 overflow-hidden rounded-full bg-tag-bg">
                 <div className={cn("h-full rounded-full transition-[width] duration-1000 ease-linear", urgent ? "bg-risk-high" : "bg-risk-medium")}
@@ -114,7 +165,7 @@ export function PendingCard({ request, today, onExpire }: { request: CareRequest
             </div>
             <RequestInfo request={request} today={today} />
             {respond.isError && <p role="alert" className="text-caption text-risk-high">{apiErrorMessage(respond.error)}</p>}
-            <div className="mt-auto grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2">
                 <Button size="md" variant="outline" className="h-10 rounded-r10 border-line-strong" disabled={expired || respond.isPending} onClick={() => send("declined")}>어려움</Button>
                 <Button size="md" className="h-10 rounded-r10" disabled={expired || respond.isPending} onClick={() => send("available")}>가능</Button>
             </div>
@@ -127,13 +178,13 @@ export function ConnectedCard({ request, today, onConfirmed }: {
     request: CareRequestDTO; today: string; onConfirmed: (appointment: AppointmentDetailDTO) => void
 }) {
     return (
-        <article className={cn(CARD, "col-span-2 border-brand-tint")}>
+        <article className={cn(CARD, "@container border-brand-tint")}>
             <div className="flex items-center gap-2.5">
                 <Who request={request} />
                 <StatusChip tone="plan" className="ml-auto rounded-full text-micro">가능으로 응답함</StatusChip>
             </div>
             <RequestInfo request={request} today={today} />
-            <div className="grid grid-cols-2 gap-4 border-t border-line pt-3.5">
+            <div className="grid gap-4 border-t border-line pt-3.5 @2xl:grid-cols-2">
                 <Messages requestId={request.requestId} />
                 <ConfirmForm requestId={request.requestId} today={today} onConfirmed={onConfirmed} />
             </div>
@@ -248,7 +299,7 @@ export function BookedCard({ request, appointment }: { request: CareRequestDTO; 
                 )}
             </dl>
             <Link href={date ? `/dashboard/schedule?month=${date.slice(0, 7)}&date=${date}` : "/dashboard/schedule"}
-                className={adminButton("secondary", "sm", "mt-auto self-start")}>
+                className={adminButton("secondary", "sm", "self-start")}>
                 일정 관리에서 보기 ›
             </Link>
         </article>
@@ -257,10 +308,7 @@ export function BookedCard({ request, appointment }: { request: CareRequestDTO; 
 
 // 종료: 만료·어려움 응답·환자 취소. 회색 카드, 버튼 없음
 export function ClosedCard({ request }: { request: CareRequestDTO }) {
-    const [badge, message] =
-        request.contactStatus === "declined" ? ["어려움으로 응답함", "어려움으로 응답해 요청이 종료됐습니다."]
-            : request.requestStatus === "cancelled" ? ["취소됨", "환자가 요청을 취소했습니다."]
-                : ["만료됨", "응답 마감이 지나 요청이 종료됐습니다."]
+    const [badge, message] = closedStatus(request)
     return (
         <article className={cn(CARD, "gap-2.5 border-line bg-surface-sub")}>
             <div className="flex items-center gap-2.5">
