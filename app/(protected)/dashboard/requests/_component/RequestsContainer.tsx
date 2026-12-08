@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { adminButton } from "@/app/admin/_component/buttonStyles"
 import EmptyState from "@/components/doctor/EmptyState"
 import PageHeader from "@/components/doctor/PageHeader"
 import PillTabs from "@/components/doctor/PillTabs"
@@ -38,7 +39,7 @@ export default function RequestsContainer() {
             <PageHeader
                 title="진료 요청 확인"
                 description="환자가 앱에서 보낸 진료 요청에 응답하고 예약을 확정합니다."
-                back={<button type="button" onClick={() => router.back()} className="text-caption text-brand-strong hover:underline">‹ 이전 화면</button>}
+                back={<button type="button" onClick={() => router.back()} className={adminButton("secondary", "sm", "mb-1")}>‹ 이전 화면</button>}
                 action={null}
             />
             <div className="flex items-center gap-3">
