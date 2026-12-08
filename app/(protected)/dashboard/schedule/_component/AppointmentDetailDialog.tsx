@@ -9,7 +9,7 @@ import {
     apiErrorMessage, formatDateTime, formatKoreanDate, formatTime, INSTRUMENT_LABEL
 } from "@/lib/doctor"
 import {
-    useCancelAppointment, usePatientAppointments, useRooms, useUpdateAppointmentStatus
+    useAppointment, useCancelAppointment, useRooms, useUpdateAppointmentStatus
 } from "@/hooks/doctor/useAppointment"
 import { AppointmentStatus, AppointmentStatusUpdate, DoctorAppointmentDTO } from "@/types/doctor/appointment.type"
 
@@ -33,19 +33,16 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 // [디자인 없음] 예약 상세 팝업 (ApptDetail.dc.html 이 내보내기에 없음)
-// [API 없음] 예약 1건 조회 주소가 없어 환자별 월 예약(GET /doctor/patients/{id}/appointments?month=)에서 찾는다
-// (검사 목록·환자 메모·변경 이력). 못 찾으면 목록 값만 보여 준다
+// 검사 목록·환자 메모·변경 이력은 GET /doctor/appointments/{id}. 받기 전에는 목록 값만 보여 준다
 export default function AppointmentDetailDialog({ appointment, onReschedule, onClose }: {
     appointment: DoctorAppointmentDTO; onReschedule: () => void; onClose: () => void
 }) {
-    const month = appointment.scheduledAt.slice(0, 7)
-    const { data: monthData } = usePatientAppointments(appointment.patient.id, month)
+    const { data: detail } = useAppointment(appointment.appointmentId)
     const { data: rooms = [] } = useRooms()
     const status = useUpdateAppointmentStatus()
     const cancel = useCancelAppointment()
     const [confirmCancel, setConfirmCancel] = useState(false)
 
-    const detail = monthData?.items.find((a) => a.appointmentId === appointment.appointmentId)
     const a = { ...appointment, ...detail, status: appointment.status }   // 상태는 방금 바뀐 목록 값을 따른다
     const room = rooms.find((r) => r.id === a.roomId)?.name ?? a.roomName
     const pending = status.isPending || cancel.isPending

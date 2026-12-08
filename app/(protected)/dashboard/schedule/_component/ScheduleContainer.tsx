@@ -10,13 +10,14 @@ import { AppointmentStatusChip } from "@/components/doctor/StatusChip"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { addDays, apiErrorMessage, formatKoreanDate, formatTime, useToday, weekday } from "@/lib/doctor"
-import { useAppointments, useDoctorCalendar, useRooms } from "@/hooks/doctor/useAppointment"
-import { CalendarDTO, DoctorAppointmentDTO } from "@/types/doctor/appointment.type"
+import { useAppointments, useMonthAppointments, useRooms } from "@/hooks/doctor/useAppointment"
+import { DoctorAppointmentDTO } from "@/types/doctor/appointment.type"
 import AppointmentDetailDialog from "./AppointmentDetailDialog"
 import AppointmentFormDialog from "./AppointmentFormDialog"
 
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"]
 const VISIT_LABEL = { first: "초진", return: "재진" } as const
+const MAX_CHIPS = 3   // 칸에 보이는 칩 수, 넘으면 '외 N건'
 const NAV_BUTTON = "flex h-[30px] items-center justify-center rounded-r8 border border-line-strong bg-white text-text-body hover:bg-page"
 
 const shiftMonth = (month: string, diff: number) => {
@@ -105,17 +106,15 @@ function DetailOpener({ date, id, setDialog }: { date: string; id: number; setDi
     )
 }
 
-// [API 없음] 의사 전체 예약을 한 달치 목록으로 주는 API가 없어 칸에는 GET /doctor/calendar 의 건수만 보인다
-// (시안의 'HH:MM 이름' 칩·취소 칩 대신 '진료 N건'·'심리검사 N건')
+// 칸마다 'HH:MM 이름' 칩 (GET /doctor/appointments?month=, 취소 포함). 취소는 회색 줄그은 칩
 function MonthCalendar({ month, today, selected, onSelect, onCreate }: {
     month: string; today: string; selected: string; onSelect: (d: string) => void; onCreate: () => void
 }) {
-    const { data, isPending, isError, error } = useDoctorCalendar(month)
-    const byDate = new Map<string, CalendarDTO["days"][number]>(data?.days.map((d) => [d.date, d]))
+    const { data, isPending, isError, error } = useMonthAppointments(month)
 
     return (
         <>
-            {data && data.days.length === 0 && (
+            {data?.length === 0 && (
                 <div className="flex items-center justify-between rounded-r12 border border-dashed border-line-strong bg-surface-sub px-3.5 py-3">
                     <span className="text-body-s text-text-sub">이번 달에 등록된 예약이 없습니다.</span>
                     <button type="button" onClick={onCreate} className="text-body-s font-semibold text-brand-strong hover:underline">예약 등록하기</button>
@@ -128,13 +127,13 @@ function MonthCalendar({ month, today, selected, onSelect, onCreate }: {
                 </div>
                 <div className="grid grid-cols-7">
                     {monthCells(month).map((d, i) => {
-                        const day = byDate.get(d)
+                        const day = data?.filter((a) => a.scheduledAt.startsWith(d)) ?? []
                         const inMonth = d.startsWith(month)
                         const isSelected = d === selected
                         return (
                             <button
                                 key={d} type="button" onClick={() => onSelect(d)} aria-pressed={isSelected}
-                                aria-label={`${formatKoreanDate(d)}${day ? ` 진료 ${day.treatmentCount}건, 심리검사 ${day.psychTestCount}건` : " 예약 없음"}`}
+                                aria-label={`${formatKoreanDate(d)} ${day.length ? `예약 ${day.length}건` : "예약 없음"}`}
                                 className={cn(
                                     "flex min-h-28 flex-col items-stretch gap-1 border-b border-line p-1.5 text-left",
                                     i % 7 !== 6 && "border-r border-r-tag-bg",
@@ -149,12 +148,16 @@ function MonthCalendar({ month, today, selected, onSelect, onCreate }: {
                                     {+d.slice(8, 10)}
                                 </span>
                                 {isPending && inMonth && +d.slice(8, 10) % 3 === 1 && <Skeleton className="h-4 rounded-r6" />}
-                                {!!day?.treatmentCount && (
-                                    <span className="truncate rounded-r6 bg-brand-soft px-1.5 py-0.5 text-caption-s text-brand-strong">진료 {day.treatmentCount}건</span>
-                                )}
-                                {!!day?.psychTestCount && (
-                                    <span className="truncate rounded-r6 bg-exam-bg px-1.5 py-0.5 text-caption-s text-exam-text">심리검사 {day.psychTestCount}건</span>
-                                )}
+                                {day.slice(0, MAX_CHIPS).map((a) => (
+                                    <span key={a.appointmentId} className={cn(
+                                        "truncate rounded-r6 px-1.5 py-0.5 text-caption-s",
+                                        a.status === "cancelled" ? "bg-tag-bg text-text-weak line-through"
+                                            : a.kind === "psych_test" ? "bg-exam-bg text-exam-text" : "bg-brand-soft text-brand-strong"
+                                    )}>
+                                        {formatTime(a.scheduledAt)} {a.patient.name}
+                                    </span>
+                                ))}
+                                {day.length > MAX_CHIPS && <span className="px-1.5 text-caption-s text-text-weak">외 {day.length - MAX_CHIPS}건</span>}
                             </button>
                         )
                     })}
@@ -163,6 +166,7 @@ function MonthCalendar({ month, today, selected, onSelect, onCreate }: {
             <div className="flex gap-3.5 text-caption text-text-sub">
                 <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] border border-brand-tint bg-brand-soft" />진료</span>
                 <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] border border-exam-text/30 bg-exam-bg" />심리검사</span>
+                <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] border border-line-strong bg-tag-bg" />취소</span>
             </div>
         </>
     )

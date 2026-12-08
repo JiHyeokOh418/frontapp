@@ -86,9 +86,3 @@ export interface RoomDTO {
     name: string;
     roomType: "consult" | "exam";
 }
-
-/** GET /doctor/calendar?month= (CalendarResponseDTO): 예약이 있는 날만, 취소 제외 건수 */
-export interface CalendarDTO {
-    month: string;
-    days: { date: string; treatmentCount: number; psychTestCount: number }[];
-}
