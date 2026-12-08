@@ -14,6 +14,8 @@ const verification = (
 export const hospitalVerifications: VerificationDTO[] = [
     verification(11, "한도윤", "doyun.han@example.com", "67890", "신경과", "pending", "2026-11-26T14:20:00", "license_11.pdf"),
     verification(12, "윤서아", "seoa.yoon@example.com", "54321", "가정의학과", "pending", "2026-11-27T09:05:00", null),
+    verification(9, "박서진", "seojin.park@example.com", "13579", "정신건강의학과", "approved", "2026-11-20T11:00:00", "license_9.pdf"),
+    verification(10, "김태오", "taeo.kim@example.com", "24680", "내과", "rejected", "2026-11-22T16:30:00", "license_10.pdf"),
 ]
 
 export const hospitalMembers: HospitalMemberDTO[] = [
