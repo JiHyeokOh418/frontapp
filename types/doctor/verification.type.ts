@@ -13,13 +13,15 @@ export interface HospitalDTO {
     sigungu: string | null;
 }
 
-/** POST /doctor/verifications (DoctorVerificationCreateDTO) */
+/** POST /doctor/verifications, PUT /doctor/verifications/me (DoctorVerificationCreateDTO) */
 export interface VerificationCreateDTO {
     hospitalId: number;
     licenseNumber: string;        // 1~50자
     specialty: string;            // 50자 이하
     licenseFileUrl: string;       // POST /doctor/verifications/files 로 받은 fileKey (다른 값이면 400)
     licenseConsent: boolean;      // 의사 면허 정보 수집·이용 동의 (false면 400)
+    requestType?: "doctor" | "owner";   // 없으면 doctor. 수정(PUT)에서는 원래 신청 종류와 같아야 한다 (다르면 400)
+    employmentFileUrl?: string | null;  // 오너 신청의 재직증명서 키
 }
 
 /** 승인 서류 종류: 면허증 · 재직증명서(병원 오너 신청) */
@@ -43,6 +45,8 @@ export interface VerificationDTO {
     licenseNumber: string;
     specialty: string | null;
     licenseFileUrl: string | null;
+    requestType?: "doctor" | "owner";
+    employmentFileUrl?: string | null;
     status: VerificationStatus;
     rejectReason: string | null;
     reviewedAt: string | null;
