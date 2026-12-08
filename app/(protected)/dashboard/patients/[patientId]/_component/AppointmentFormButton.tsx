@@ -45,7 +45,7 @@ export default function AppointmentFormButton(props: Props) {
                 {label}
             </Button>
             {open && (
-                <form onSubmit={onSubmit} className="absolute top-full right-0 z-10 mt-2 flex w-[260px] flex-col gap-2.5 rounded-r12 border border-line bg-white p-4 shadow-popup">
+                <form onSubmit={onSubmit} className="absolute top-full right-0 z-10 mt-2 flex w-[260px] origin-top-right animate-ios-pop flex-col gap-2.5 rounded-r12 border border-line bg-white p-4 shadow-popup">
                     <label className="flex flex-col gap-1.5 text-caption font-semibold">
                         {props.mode === "create" ? "예약 일시" : "변경할 일시"}
                         <input name="at" type="datetime-local" required min={`${today}T00:00`} step={1800}
