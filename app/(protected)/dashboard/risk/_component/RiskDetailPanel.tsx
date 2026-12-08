@@ -10,7 +10,7 @@ import RiskBadge from "@/components/doctor/RiskBadge"
 import Skeleton from "@/components/doctor/Skeleton"
 import { Button } from "@/components/ui/button"
 import {
-    apiErrorMessage, chatHistoryHref, formatDateTime, formatTime, genderAge, RISK_ACTION_LABEL, RISK_ORIGIN_LABEL, RISK_STATUS_LABEL, useToday
+    apiErrorMessage, chatHistoryHref, formatDateTime, formatTime, genderAge, RISK_ACTION_LABEL, RISK_CATEGORY_LABEL, RISK_ORIGIN_LABEL, RISK_STATUS_LABEL, useToday
 } from "@/lib/doctor"
 import { useAddRiskAction, useReviewRiskEvent, useRiskEventDetail } from "@/hooks/doctor/useRisk"
 
@@ -47,7 +47,7 @@ export default function RiskDetailPanel({ eventId, onClose }: { eventId: number;
     const info: [string, string][] = [
         ["감지 시각", formatDateTime(detail.createdAt)],
         ["출처", RISK_ORIGIN_LABEL[detail.origin]],
-        ["감지 유형", detail.category ?? "—"],
+        ["감지 유형", detail.category ? RISK_CATEGORY_LABEL[detail.category] ?? detail.category : "—"],
         ["모델 점수", detail.score?.toFixed(2) ?? "—"],
     ]
 
