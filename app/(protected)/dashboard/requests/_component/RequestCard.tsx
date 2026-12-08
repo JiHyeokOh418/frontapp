@@ -60,8 +60,9 @@ function RequestInfo({ request, today }: { request: CareRequestDTO; today: strin
         ["보낸 시각", formatRelative(request.sentAt, today)],
     ]
     return (
-        <div className="flex flex-col gap-3 rounded-r12 bg-surface-sub p-3.5">
-            <dl className="grid grid-cols-4 gap-3">
+        <div className="@container flex flex-col gap-3 rounded-r12 bg-surface-sub p-3.5">
+            {/* 칸 폭이 좁으면(반 칸 카드) 2칸, 넓으면(연결됨 카드) 4칸 */}
+            <dl className="grid grid-cols-2 gap-3 @xl:grid-cols-4">
                 {rows.map(([label, value]) => (
                     <div key={label} className="flex min-w-0 flex-col gap-0.5">
                         <dt className="text-caption text-text-sub">{label}</dt>
@@ -113,7 +114,7 @@ export function PendingCard({ request, today, onExpire }: { request: CareRequest
             </div>
             <RequestInfo request={request} today={today} />
             {respond.isError && <p role="alert" className="text-caption text-risk-high">{apiErrorMessage(respond.error)}</p>}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="mt-auto grid grid-cols-2 gap-2">
                 <Button size="md" variant="outline" className="h-10 rounded-r10 border-line-strong" disabled={expired || respond.isPending} onClick={() => send("declined")}>어려움</Button>
                 <Button size="md" className="h-10 rounded-r10" disabled={expired || respond.isPending} onClick={() => send("available")}>가능</Button>
             </div>
@@ -126,7 +127,7 @@ export function ConnectedCard({ request, today, onConfirmed }: {
     request: CareRequestDTO; today: string; onConfirmed: (appointment: AppointmentDetailDTO) => void
 }) {
     return (
-        <article className={cn(CARD, "border-brand-tint")}>
+        <article className={cn(CARD, "col-span-2 border-brand-tint")}>
             <div className="flex items-center gap-2.5">
                 <Who request={request} />
                 <StatusChip tone="plan" className="ml-auto rounded-full text-micro">가능으로 응답함</StatusChip>
@@ -247,7 +248,7 @@ export function BookedCard({ request, appointment }: { request: CareRequestDTO; 
                 )}
             </dl>
             <Link href={date ? `/dashboard/schedule?month=${date.slice(0, 7)}&date=${date}` : "/dashboard/schedule"}
-                className={adminButton("secondary", "sm", "self-start")}>
+                className={adminButton("secondary", "sm", "mt-auto self-start")}>
                 일정 관리에서 보기 ›
             </Link>
         </article>

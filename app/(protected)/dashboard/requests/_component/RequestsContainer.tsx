@@ -58,19 +58,16 @@ export default function RequestsContainer() {
                 </button>
             </div>
 
-            <div role="tabpanel" className="flex max-w-[920px] flex-col gap-4">
-                {current.isPending && (
-                    <div aria-label="불러오는 중" aria-busy="true" className="grid grid-cols-2 gap-4">
-                        {[0, 1].map((i) => (
-                            <div key={i} className="flex h-[220px] flex-col gap-2.5 rounded-r16 border border-line bg-white p-5">
-                                <Skeleton className="h-3.5 w-2/5" /><Skeleton className="w-[70%]" /><Skeleton className="w-[55%]" />
-                            </div>
-                        ))}
+            {/* 2칸 그리드 (다른 의사 화면과 같은 gap-4). 대화·확정 폼이 있는 연결됨 카드와 안내 문구는 2칸을 모두 쓴다 */}
+            <div role="tabpanel" className="grid grid-cols-2 gap-4">
+                {current.isPending && [0, 1].map((i) => (
+                    <div key={i} aria-label="불러오는 중" aria-busy="true" className="flex h-[220px] flex-col gap-2.5 rounded-r16 border border-line bg-white p-5">
+                        <Skeleton className="h-3.5 w-2/5" /><Skeleton className="w-[70%]" /><Skeleton className="w-[55%]" />
                     </div>
-                )}
-                {current.isError && <p role="alert" className="rounded-r16 border border-line bg-white p-5 text-caption text-risk-high">{apiErrorMessage(current.error)}</p>}
+                ))}
+                {current.isError && <p role="alert" className="col-span-2 rounded-r16 border border-line bg-white p-5 text-caption text-risk-high">{apiErrorMessage(current.error)}</p>}
                 {current.data?.length === 0 && (
-                    <EmptyState className="rounded-r16 border border-line bg-white px-5 py-20" title={EMPTY[tab][0]} description={EMPTY[tab][1]} />
+                    <EmptyState className="col-span-2 rounded-r16 border border-line bg-white px-5 py-20" title={EMPTY[tab][0]} description={EMPTY[tab][1]} />
                 )}
                 {/* 응답 대기는 마감이 가까운 요청부터 */}
                 {(tab === "pending" ? current.data?.toSorted((a, b) => a.expiresAt.localeCompare(b.expiresAt)) : current.data)?.map((r) => {
