@@ -21,7 +21,6 @@ const GRADES: RiskGrade[] = ["high", "medium", "low", "none"]
 const CARE_STATUS: Record<CareStatus, { label: string; tone: ChipTone }> = {
     active: { label: "진료 중", tone: "done" },
     first_scheduled: { label: "초진 예정", tone: "plan" },
-    ended: { label: "종결", tone: "wait" },
 }
 
 // 표 열 폭: 디자인을 1280에서 렌더링한 실측 비율 (합 100%)
@@ -141,7 +140,7 @@ export default function PatientListContainer() {
                         <tbody>
                             {rows.map((p) => {
                                 const age = ageOf(p.birthDate, today)
-                                const status = p.careStatus && CARE_STATUS[p.careStatus]
+                                const status = CARE_STATUS[p.careStatus]
                                 return (
                                     <tr key={p.id}>
                                         <td className={TD}>
@@ -165,8 +164,8 @@ export default function PatientListContainer() {
                                         </td>
                                         <td className={TD}>{p.lastVisitAt ? formatMD(p.lastVisitAt) : "—"}</td>
                                         <td className={TD}>{p.nextAppointmentAt ? formatMDTime(p.nextAppointmentAt) : "—"}</td>
-                                        <td className={TD}>{p.chatCount7d !== undefined ? `${p.chatCount7d}회` : "—"}</td>
-                                        <td className={TD}>{status ? <StatusChip tone={status.tone} className="text-micro">{status.label}</StatusChip> : "—"}</td>
+                                        <td className={TD}>{`${p.chatCount7d}회`}</td>
+                                        <td className={TD}><StatusChip tone={status.tone} className="text-micro">{status.label}</StatusChip></td>
                                         <td className={cn(TD, "text-right")}>
                                             <Link href={`/dashboard/patients/${p.id}`}
                                                 className={cn(buttonVariants({ variant: "outline" }), "h-[30px] rounded-r8 border-border-input px-3 text-caption font-bold")}>

@@ -10,7 +10,7 @@ export type RequestContactStatus = "sent" | "available" | "declined" | "no_respo
 
 /**
  * GET /doctor/care-requests?tab= 1건 (HospitalCareRequestDTO)
- * [API 없음] 환자 나이·성별, '신규 환자' 여부, 요청 방식(nearby/direct)은 응답에 없다
+ * 연결 전 환자 나이·성별은 이번 범위가 아니다
  */
 export interface CareRequestDTO {
     requestId: number;
@@ -26,6 +26,8 @@ export interface CareRequestDTO {
     expiresAt: string;                // 응답 마감 (sentAt + 제한 시간, 기본 60초)
     respondedAt: string | null;
     patient: PatientBriefDTO | null;  // 우리 병원과 연결되기 전에는 null
+    requestMode: "nearby" | "direct"; // 근처 병원 / 병원 지정(직접 요청)
+    isNewPatient: boolean | null;     // 연결 후에만: 우리 병원 진료 완료 0회면 true. 연결 전 null (결정-50)
 }
 
 /** GET·POST /care-requests/{id}/messages 1건 (RequestMessageDTO) */

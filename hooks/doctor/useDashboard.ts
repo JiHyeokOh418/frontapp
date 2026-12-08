@@ -10,10 +10,10 @@ export const dashboardKeys = {
 export const useDashboardSummary = (date: string) =>
     useQuery({ queryKey: dashboardKeys.summary(date), queryFn: () => getDashboardSummaryApi(date) })
 
-// [API 없음] mock
+// 사이드바 의사 정보: GET /doctor/me
 export const useDoctorProfile = () =>
     useQuery({ queryKey: ["doctor", "profile"], queryFn: getDoctorProfileApi })
 
-// [API 없음] mock
+// 의사 메인 통계: GET /doctor/dashboard/stats
 export const useDashboardStats = () =>
     useQuery({ queryKey: ["doctor", "dashboard", "stats"], queryFn: getDashboardStatsApi })

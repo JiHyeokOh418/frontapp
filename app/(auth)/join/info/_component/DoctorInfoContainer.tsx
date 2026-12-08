@@ -2,16 +2,17 @@
 
 import { ReactNode, useEffect } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useForm, useWatch } from "react-hook-form"
 import { ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useMe } from "@/hooks/auth/useMe"
 import { useConsentPolicies } from "@/hooks/auth/useConsent"
-import { useSubmitDoctorJoin } from "@/hooks/doctor/useVerification"
+import { useMyVerification, useSubmitDoctorJoin } from "@/hooks/doctor/useVerification"
+import { apiErrorMessage } from "@/lib/doctor"
 import { UserResponseDTO } from "@/types/auth/auth.type"
 import { ConsentPolicyDTO } from "@/types/consent/consent.type"
-import { DoctorJoinFormDTO } from "@/types/doctor/verification.type"
+import { DoctorJoinFormDTO, VerificationDTO } from "@/types/doctor/verification.type"
 import JoinStepper from "../../../_component/JoinStepper"
 import { SOCIAL, SocialIcon } from "../../../_component/SocialButtons"
 import HospitalSearch from "./HospitalSearch"
@@ -46,9 +47,14 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 // D-03 회원가입 2: 내 정보·동의 항목을 받아온 뒤 폼을 그린다 (폼 기본값에 이름이 필요)
+// ?edit=1 (가입 대기 '신청 내용 수정'): 승인 대기 중인 신청 값을 채워 열고 PUT 으로 저장한다
 export default function DoctorInfoContainer() {
+    const edit = useSearchParams().get("edit") === "1"
     const { data: me, isError: meError } = useMe()
     const { data: policies, isError: policyError } = useConsentPolicies()
+    const { data: mine } = useMyVerification()
+    const editing = edit && mine?.verification?.status === "pending" ? mine.verification : undefined
+    const ready = me && policies && (!edit || mine)
 
     return (
         <>
@@ -58,14 +64,14 @@ export default function DoctorInfoContainer() {
                 <p className="mt-1 text-caption text-text-sub">입력한 정보와 면허증은 의사 확인에만 사용돼요.</p>
 
                 {(meError || policyError) && <p className={cn(ERROR, "mt-6")}>정보를 불러오지 못했어요. 다시 로그인해 주세요.</p>}
-                {!meError && !policyError && (!me || !policies) && <p className={cn(HINT, "mt-6")}>불러오는 중...</p>}
-                {me && policies && <DoctorInfoForm me={me} policies={policies} />}
+                {!meError && !policyError && !ready && <p className={cn(HINT, "mt-6")}>불러오는 중...</p>}
+                {ready && <DoctorInfoForm me={me} policies={policies} editing={editing} />}
             </section>
         </>
     )
 }
 
-function DoctorInfoForm({ me, policies }: { me: UserResponseDTO; policies: ConsentPolicyDTO[] }) {
+function DoctorInfoForm({ me, policies, editing }: { me: UserResponseDTO; policies: ConsentPolicyDTO[]; editing?: VerificationDTO }) {
     const router = useRouter()
     const submit = useSubmitDoctorJoin()
 
@@ -85,21 +91,22 @@ function DoctorInfoForm({ me, policies }: { me: UserResponseDTO; policies: Conse
         mode: "onChange",
         defaultValues: {
             name: me.name ?? "",
-            hospitalId: null,
-            specialty: SPECIALTIES[0],
-            licenseNumber: "",
+            hospitalId: editing?.hospitalId ?? null,
+            specialty: editing?.specialty ?? SPECIALTIES[0],
+            licenseNumber: editing?.licenseNumber ?? "",
             licenseIssuedAt: "",
             licenseFile: null,
-            consents: {},
-            licenseConsent: false
+            // 수정이면 신청할 때 이미 동의했다
+            consents: editing ? Object.fromEntries(requiredPolicies.map((policy) => [policy.consentType, true])) : {},
+            licenseConsent: !!editing
         }
     })
 
     // 입력창이 따로 없는 값(병원·파일)은 register 만 하고 setValue 로 채운다
     useEffect(() => {
         register("hospitalId", { required: true })
-        register("licenseFile", { required: true })
-    }, [register])
+        register("licenseFile", { required: !editing?.licenseFileUrl })   // 수정: 새 파일이 없으면 제출한 파일 그대로
+    }, [register, editing])
 
     const licenseFile = useWatch({ control, name: "licenseFile" })
 
@@ -108,7 +115,8 @@ function DoctorInfoForm({ me, policies }: { me: UserResponseDTO; policies: Conse
             {
                 name: form.name.trim(),
                 consentTypes: requiredPolicies.map((policy) => policy.consentType),
-                licenseFile: form.licenseFile as File,   // 폼 검사(required)를 통과했으므로 있다
+                licenseFile: form.licenseFile,
+                editing,
                 verification: {
                     hospitalId: form.hospitalId as number,
                     licenseNumber: form.licenseNumber,
@@ -154,6 +162,7 @@ function DoctorInfoForm({ me, policies }: { me: UserResponseDTO; policies: Conse
 
             <Field label="소속 병원">
                 <HospitalSearch
+                    initialName={editing?.hospitalName ?? ""}
                     inputClassName={cn(INPUT, "pr-9")}
                     onSelect={(hospital) => setValue("hospitalId", hospital?.hospitalId ?? null, { shouldValidate: true })}
                 />
@@ -200,7 +209,7 @@ function DoctorInfoForm({ me, policies }: { me: UserResponseDTO; policies: Conse
                         max={today()}
                         className={INPUT}
                         {...register("licenseIssuedAt", {
-                            required: true,
+                            required: !editing,   // 서버에 저장하지 않는 값이라 수정에서는 채울 수 없다
                             validate: (value) => value <= today()
                         })}
                     />
@@ -218,6 +227,7 @@ function DoctorInfoForm({ me, policies }: { me: UserResponseDTO; policies: Conse
                     file={licenseFile}
                     onChange={(file) => setValue("licenseFile", file, { shouldValidate: true })}
                 />
+                {editing?.licenseFileUrl && <p className={HINT}>새 파일을 고르지 않으면 제출한 면허증을 그대로 써요.</p>}
             </Field>
 
             <p className="rounded-r8 bg-brand-soft px-3.5 py-3 text-caption text-text-body">
@@ -226,11 +236,11 @@ function DoctorInfoForm({ me, policies }: { me: UserResponseDTO; policies: Conse
 
             <ConsentChecklist items={consentItems} register={register} control={control} setValue={setValue} />
 
-            {submit.isError && <p className={ERROR}>{submit.error.message}</p>}
+            {submit.isError && <p className={ERROR}>{apiErrorMessage(submit.error)}</p>}
 
             <div className="flex gap-2">
                 <Link
-                    href="/join"
+                    href={editing ? "/join/pending" : "/join"}
                     className="flex h-11 w-28 items-center justify-center rounded-r8 border border-border-input bg-white text-body-m-bold text-text-strong"
                 >
                     이전
@@ -240,7 +250,7 @@ function DoctorInfoForm({ me, policies }: { me: UserResponseDTO; policies: Conse
                     disabled={!isValid || submit.isPending}
                     className="h-11 flex-1 rounded-r8 bg-brand text-body-m-bold text-white disabled:cursor-not-allowed disabled:bg-bar-empty disabled:text-text-weak"
                 >
-                    {submit.step === "upload" ? "파일 올리는 중..." : submit.isPending ? "신청 중..." : "가입 신청"}
+                    {submit.step === "upload" ? "파일 올리는 중..." : submit.isPending ? (editing ? "저장 중..." : "신청 중...") : editing ? "수정 저장" : "가입 신청"}
                 </button>
             </div>
         </form>

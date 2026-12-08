@@ -9,7 +9,7 @@ import { RiskActionCreateDTO, RiskStatus } from "@/types/doctor/risk.type"
 
 const riskKeys = { all: ["doctor", "risk"] as const }
 
-export const useRiskEvents = (status: RiskStatus = "open") =>
+export const useRiskEvents = (status: RiskStatus | "all" = "open") =>
     useQuery({ queryKey: [...riskKeys.all, "list", status], queryFn: () => getRiskEventsApi(status) })
 
 export const usePatientRiskEvents = (patientId: number, days = 30) =>

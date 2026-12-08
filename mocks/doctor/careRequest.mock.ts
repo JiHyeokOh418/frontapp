@@ -7,7 +7,7 @@ export const kstAfter = (seconds: number) =>
     new Date(Date.now() + seconds * 1000 + 9 * 3600 * 1000).toISOString().slice(0, 19) + "+09:00"
 
 const base = {
-    sido: "서울특별시", sigungu: "강남구", respondedAt: null, patient: null,
+    sido: "서울특별시", sigungu: "강남구", respondedAt: null, patient: null, requestMode: "nearby", isNewPatient: null,
 } satisfies Partial<CareRequestDTO>
 
 export const careRequests: CareRequestDTO[] = [
@@ -19,13 +19,13 @@ export const careRequests: CareRequestDTO[] = [
     {
         ...base, requestId: 124, requestCode: "R-000124", requestType: "treatment", preferredTime: "평일 저녁",
         memo: null, requestStatus: "contacting", contactStatus: "sent",
-        sentAt: kstAfter(-50), expiresAt: kstAfter(10),               // 곧 만료되는 요청 (만료 처리 확인용)
+        sentAt: kstAfter(-50), expiresAt: kstAfter(10), requestMode: "direct", // 곧 만료되는 요청 (만료 처리 확인용)
     },
     {
         ...base, requestId: 120, requestCode: "R-000120", requestType: "treatment", preferredTime: "평일 오후",
         memo: "요즘 잠을 거의 못 자서 상담받고 싶어요.", requestStatus: "connected", contactStatus: "available",
         sentAt: kstAfter(-3600), expiresAt: kstAfter(-3540), respondedAt: kstAfter(-3570),
-        patient: { id: 43, name: "오세훈" },
+        patient: { id: 43, name: "오세훈" }, isNewPatient: true,
     },
     {
         ...base, requestId: 118, requestCode: "R-000118", requestType: "consult", preferredTime: "토요일 오전",

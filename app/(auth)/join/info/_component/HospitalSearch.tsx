@@ -6,8 +6,11 @@ import { useHospitalSearch } from "@/hooks/doctor/useVerification"
 import { HospitalDTO } from "@/types/doctor/verification.type"
 
 // 소속 병원 검색: 입력하고 300ms 뒤 검색 → 목록에서 골라야 hospitalId 가 채워진다
-export default function HospitalSearch({ inputClassName, onSelect }: { inputClassName: string; onSelect: (hospital: HospitalDTO | null) => void }) {
-    const [text, setText] = useState("")
+// initialName: 수정할 때 이미 고른 병원 이름
+export default function HospitalSearch({ inputClassName, onSelect, initialName = "" }: {
+    inputClassName: string; onSelect: (hospital: HospitalDTO | null) => void; initialName?: string
+}) {
+    const [text, setText] = useState(initialName)
     const [query, setQuery] = useState("")
     const [open, setOpen] = useState(false)
     const { data: hospitals = [], isFetching } = useHospitalSearch(query)

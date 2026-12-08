@@ -37,3 +37,10 @@ export interface MemoCreateDTO {
 
 /** PUT /doctor/memos/{id} (MemoUpdateDTO): 보낸 값만 수정 */
 export type MemoUpdateDTO = Partial<MemoCreateDTO>;
+
+/** GET /doctor/memos/summary 1건 (MemoSummaryDTO): 담당 환자별 내 메모 수. 메모가 없는 환자는 오지 않는다 */
+export interface MemoSummaryDTO {
+    patientId: number;
+    count: number;
+    lastWrittenAt: string;   // 마지막 작성 시각 (KST)
+}
