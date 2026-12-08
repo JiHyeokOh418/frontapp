@@ -4,12 +4,12 @@ import { doctorRequest } from "./request"
 import { patientSchedules } from "@/mocks/doctor/schedule.mock"
 import { DoctorScheduleCreateDTO, DoctorScheduleDTO, DoctorScheduleUpdateDTO } from "@/types/doctor/schedule.type"
 
-// 조회: GET /doctor/patients/{patientId}/schedules?month= (month 가 없으면 서버 기준 범위)
+// 조회: GET /doctor/patients/{patientId}/schedules?month= (한 달씩)
 // 환자 개인 일정(personal)·진료 예약 일정(appointment)은 오지 않는다 → [API 없음]
-export const getPatientSchedulesApi = async (patientId: number, month?: string): Promise<DoctorScheduleDTO[]> => {
+export const getPatientSchedulesApi = async (patientId: number, month: string): Promise<DoctorScheduleDTO[]> => {
     if (USE_MOCK) {
         return mockResponse(patientSchedules
-            .filter((s) => s.patientId === patientId && (!month || s.startAt.startsWith(month)))
+            .filter((s) => s.patientId === patientId && s.startAt.startsWith(month))
             .sort((a, b) => a.startAt.localeCompare(b.startAt)))
     }
     return doctorRequest<DoctorScheduleDTO[]>(`/patients/${patientId}/schedules`, { query: { month } })

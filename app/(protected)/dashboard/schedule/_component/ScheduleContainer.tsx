@@ -9,7 +9,7 @@ import Skeleton from "@/components/doctor/Skeleton"
 import { AppointmentStatusChip } from "@/components/doctor/StatusChip"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { addDays, apiErrorMessage, formatKoreanDate, formatTime, useToday, weekday } from "@/lib/doctor"
+import { addDays, apiErrorMessage, formatKoreanDate, formatTime, shiftMonth, useToday, weekday } from "@/lib/doctor"
 import { useAppointment, useAppointments, useAppointmentsInRange } from "@/hooks/doctor/useAppointment"
 import { DoctorAppointmentDTO } from "@/types/doctor/appointment.type"
 import AppointmentDetailDialog from "./AppointmentDetailDialog"
@@ -22,11 +22,6 @@ const MONTH_CHIPS = 3   // 월 달력 칸에 보이는 예약 수 (넘으면 '+N
 
 type View = "month" | "week"
 const VIEW_LABEL: Record<View, string> = { month: "월", week: "주" }
-
-const shiftMonth = (month: string, diff: number) => {
-    const d = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7) - 1 + diff, 1))
-    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`
-}
 
 /** 달력 칸: 그 달 1일이 든 주의 일요일부터, 말일이 든 주의 토요일까지 */
 const monthCells = (month: string) => {

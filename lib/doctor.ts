@@ -69,6 +69,12 @@ export const addDays = (date: string, days: number) => {
     return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`
 }
 
+/** "2026-12" 에서 diff 달 이동 → "2027-01" */
+export const shiftMonth = (month: string, diff: number) => {
+    const t = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7) - 1 + diff, 1))
+    return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}`
+}
+
 /** 두 시각 사이 분 */
 export const minutesBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 60000)
 
