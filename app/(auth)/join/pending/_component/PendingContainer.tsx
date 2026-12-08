@@ -106,10 +106,9 @@ export default function PendingContainer() {
                         )}
 
                         <div className="mt-4 flex w-full gap-2">
-                            {view !== "relogin" && (
-                                // [API 없음] 신청 수정·재신청 API가 없다. 대기 중에 다시 신청하면 409
-                                <Link href="/join/info" className={BUTTON}>제출 정보 수정</Link>
-                            )}
+                            {/* 대기 중: PUT /doctor/verifications/me 로 수정 / 반려: 새로 신청 */}
+                            {view === "pending" && <Link href="/join/info?edit=1" className={BUTTON}>신청 내용 수정</Link>}
+                            {view === "rejected" && <Link href="/join/info" className={BUTTON}>제출 정보 수정</Link>}
                             <button type="button" onClick={onLogout} disabled={logout.isPending} className={cn(BUTTON, view === "relogin" && "border-brand bg-brand text-white")}>
                                 로그아웃
                             </button>

@@ -6,7 +6,7 @@ import { useDashboardStats } from "@/hooks/doctor/useDashboard"
 
 const BAR_MAX = 96 // 가장 많은 연령대 막대 높이 (디자인 px)
 
-// [API 없음] 담당 환자 연령대: 가장 많은 연령대만 진한 색
+// 담당 환자 연령대 (GET /doctor/dashboard/stats): 가장 많은 연령대만 진한 색
 export default function AgeChartCard() {
     const { data: stats } = useDashboardStats()
     const groups = stats?.ageGroups ?? []

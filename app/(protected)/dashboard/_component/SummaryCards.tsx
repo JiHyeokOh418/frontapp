@@ -39,7 +39,7 @@ function KpiCard({ label, headline, total, unit, legend, part, bar, text }: KpiP
     )
 }
 
-// 요약 4칸: 담당 환자 [API 없음] · 오늘 예약 · 위험 감지 알림(7일) · PHQ-9 변화 [API 없음]
+// 요약 4칸: 담당 환자 · 오늘 예약 · 위험 감지 알림(7일) · PHQ-9 변화 (GET /doctor/dashboard/stats + summary)
 export default function SummaryCards({ today }: { today: string }) {
     const { data: summary } = useDashboardSummary(today)
     const { data: stats } = useDashboardStats()
@@ -55,13 +55,13 @@ export default function SummaryCards({ today }: { today: string }) {
                 label="오늘 예약" unit="건" legend={["완료", "예정"]}
                 total={summary?.todayCount} part={summary?.completedCount} bar="bg-safe" text="text-safe"
             />
-            {/* 7일 전체 건수는 [API 없음], 미확인은 summary.openRiskCount */}
+            {/* 7일 전체 건수는 stats.riskEventCount7d, 미확인은 summary.openRiskCount */}
             <KpiCard
                 label="위험 감지 알림(7일)" unit="건" legend={["미확인", "확인함"]}
                 total={stats?.riskEventCount7d} part={summary?.openRiskCount} bar="bg-risk-high" text="text-risk-high"
             />
             <KpiCard
-                label="PHQ-9 변화(지난 진료 대비)" unit="명 호전" legend={["호전", "악화·유지"]}
+                label="PHQ-9 변화(직전 검사 대비)" unit="명 호전" legend={["호전", "악화·유지"]}
                 total={stats ? stats.phq9Change.improved + stats.phq9Change.notImproved : undefined}
                 headline={stats?.phq9Change.improved}
                 part={stats?.phq9Change.improved} bar="bg-chart-orange" text="text-chart-orange"

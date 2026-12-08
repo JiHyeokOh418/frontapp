@@ -7,9 +7,9 @@ import { RiskActionCreateDTO, RiskEventDetailDTO, RiskEventDTO, RiskStatus } fro
 
 const byNewest = (a: RiskEventDTO, b: RiskEventDTO) => b.createdAt.localeCompare(a.createdAt)
 
-// 위험 감지 알림: GET /doctor/risk-events?status=
-export const getRiskEventsApi = async (status: RiskStatus = "open"): Promise<RiskEventDTO[]> => {
-    if (USE_MOCK) return mockResponse(riskEvents.filter((e) => e.status === status).sort(byNewest))
+// 위험 감지 알림: GET /doctor/risk-events?status= (all = 전체 상태 한 번에)
+export const getRiskEventsApi = async (status: RiskStatus | "all" = "open"): Promise<RiskEventDTO[]> => {
+    if (USE_MOCK) return mockResponse(riskEvents.filter((e) => status === "all" || e.status === status).sort(byNewest))
     return doctorRequest<RiskEventDTO[]>("/risk-events", { query: { status } })
 }
 

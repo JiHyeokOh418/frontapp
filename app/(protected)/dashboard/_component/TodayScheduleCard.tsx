@@ -5,7 +5,7 @@ import { AppointmentStatusChip } from "@/components/doctor/StatusChip"
 import Link from "next/link"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { ageOf, formatTime, GENDER_LABEL } from "@/lib/doctor"
+import { formatTime, genderAge } from "@/lib/doctor"
 import { useAppointments } from "@/hooks/doctor/useAppointment"
 import { useDashboardSummary } from "@/hooks/doctor/useDashboard"
 
@@ -25,8 +25,7 @@ export default function TodayScheduleCard({ today }: { today: string }) {
             <div className="flex flex-col gap-[3px]">
                 {appointments.map((a) => {
                     const now = a.status === "in_progress"
-                    const age = ageOf(a.patient.birthDate, today)
-                    const who = [a.patient.gender && GENDER_LABEL[a.patient.gender], age !== null && `${age}세`].filter(Boolean).join("·")
+                    const who = genderAge(a.patient, today)
                     const sub = [a.visitType && VISIT_LABEL[a.visitType], a.kind === "psych_test" && "심리검사", a.roomName]
                         .filter(Boolean).join("·")
                     return (

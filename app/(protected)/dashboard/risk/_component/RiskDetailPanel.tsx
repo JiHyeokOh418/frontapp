@@ -10,7 +10,7 @@ import RiskBadge from "@/components/doctor/RiskBadge"
 import Skeleton from "@/components/doctor/Skeleton"
 import { Button } from "@/components/ui/button"
 import {
-    apiErrorMessage, chatHistoryHref, formatDateTime, formatTime, RISK_ACTION_LABEL, RISK_ORIGIN_LABEL, RISK_STATUS_LABEL
+    apiErrorMessage, chatHistoryHref, formatDateTime, formatTime, genderAge, RISK_ACTION_LABEL, RISK_ORIGIN_LABEL, RISK_STATUS_LABEL, useToday
 } from "@/lib/doctor"
 import { useAddRiskAction, useReviewRiskEvent, useRiskEventDetail } from "@/hooks/doctor/useRisk"
 
@@ -18,8 +18,8 @@ const SECTION = "text-caption font-bold text-text-sub"
 
 // 위험 알림 상세 패널 (목록에서 고른 1건). 처리: 확인함 = review / 보류 = actions(hold) / 상급 대응 요청 = actions(escalate)
 // 가능한 상태는 환자 상세 '위험 감지' 탭과 같다 (보류: 미확인만, 확인함: 미확인·보류, 상급 대응: 이미 요청한 건 제외)
-// [API 없음] 환자 성별·나이는 응답에 없어 넣지 않는다
 export default function RiskDetailPanel({ eventId, onClose }: { eventId: number; onClose: () => void }) {
+    const today = useToday()
     const { data: detail, isPending, isError, error } = useRiskEventDetail(eventId)
     const review = useReviewRiskEvent()
     const action = useAddRiskAction()
@@ -67,6 +67,7 @@ export default function RiskDetailPanel({ eventId, onClose }: { eventId: number;
             <div className="flex items-center gap-2.5">
                 <Avatar name={detail.patient.name} className="size-9 text-caption" />
                 <h2 className="text-title text-text-strong">{detail.patient.name}</h2>
+                <span className="text-caption text-text-weak">{genderAge(detail.patient, today)}</span>
                 <RiskBadge grade={detail.level} />
                 <span className="rounded-r6 bg-tag-bg px-2 py-0.5 text-micro text-text-sub">{RISK_STATUS_LABEL[status]}</span>
                 {closeButton}

@@ -71,6 +71,21 @@ export const applyVerificationApi = async (body: VerificationCreateDTO): Promise
     }
 }
 
+// 승인 대기 중인 신청 수정: PUT /doctor/verifications/me (본문은 신청과 같음. 종류 변경 400, 대기 아님 409)
+// 오류 문구는 화면에서 apiErrorMessage 로 고른다
+export const updateVerificationApi = async (body: VerificationCreateDTO): Promise<VerificationDTO> => {
+    if (USE_MOCK) {
+        const current = myVerification.verification
+        if (current?.status !== "pending") throw new Error("doctorRequest PUT /doctor/verifications/me 409")
+        Object.assign(current, {
+            hospitalId: body.hospitalId, hospitalName: hospitals.find((h) => h.hospitalId === body.hospitalId)?.name ?? null,
+            licenseNumber: body.licenseNumber, specialty: body.specialty, licenseFileUrl: body.licenseFileUrl,
+        })
+        return mockResponse(current)
+    }
+    return doctorRequest<VerificationDTO>("/verifications/me", { method: "PUT", body })
+}
+
 // 내 신청 상태: GET /doctor/verifications/me
 export const getMyVerificationApi = async (): Promise<MyVerificationDTO> => {
     if (USE_MOCK) return mockResponse(myVerification)
