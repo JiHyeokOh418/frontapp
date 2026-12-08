@@ -85,7 +85,7 @@ function DoctorInfoForm({ me, policies, editing }: { me: UserResponseDTO; polici
     const {
         register, handleSubmit, setValue, control,
         formState: {
-            errors, isValid
+            errors
         }
     } = useForm<DoctorJoinFormDTO>({
         mode: "onChange",
@@ -166,6 +166,7 @@ function DoctorInfoForm({ me, policies, editing }: { me: UserResponseDTO; polici
                     inputClassName={cn(INPUT, "pr-9")}
                     onSelect={(hospital) => setValue("hospitalId", hospital?.hospitalId ?? null, { shouldValidate: true })}
                 />
+                {errors.hospitalId && <p className={ERROR}>병원을 검색해서 목록에서 선택해 주세요.</p>}
                 <p className={HINT}>검색 결과에서 근무하는 병원을 선택해 주세요.</p>
             </Field>
 
@@ -227,6 +228,7 @@ function DoctorInfoForm({ me, policies, editing }: { me: UserResponseDTO; polici
                     file={licenseFile}
                     onChange={(file) => setValue("licenseFile", file, { shouldValidate: true })}
                 />
+                {errors.licenseFile && <p className={ERROR}>면허증 파일을 올려 주세요.</p>}
                 {editing?.licenseFileUrl && <p className={HINT}>새 파일을 고르지 않으면 제출한 면허증을 그대로 써요.</p>}
             </Field>
 
@@ -235,6 +237,7 @@ function DoctorInfoForm({ me, policies, editing }: { me: UserResponseDTO; polici
             </p>
 
             <ConsentChecklist items={consentItems} register={register} control={control} setValue={setValue} />
+            {(errors.consents || errors.licenseConsent) && <p className={ERROR}>필수 동의 항목에 모두 동의해 주세요.</p>}
 
             {submit.isError && <p className={ERROR}>{apiErrorMessage(submit.error)}</p>}
 
@@ -247,7 +250,7 @@ function DoctorInfoForm({ me, policies, editing }: { me: UserResponseDTO; polici
                 </Link>
                 <button
                     type="submit"
-                    disabled={!isValid || submit.isPending}
+                    disabled={submit.isPending}   // 누르면 handleSubmit 이 검사해서 빠진 칸의 오류를 보여 준다
                     className="h-11 flex-1 rounded-r8 bg-brand text-body-m-bold text-white disabled:cursor-not-allowed disabled:bg-bar-empty disabled:text-text-weak"
                 >
                     {submit.step === "upload" ? "파일 올리는 중..." : submit.isPending ? (editing ? "저장 중..." : "신청 중...") : editing ? "수정 저장" : "가입 신청"}
