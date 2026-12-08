@@ -19,7 +19,7 @@ export default function PatientLayout({ children }: LayoutProps<"/dashboard/pati
                     <PatientTabs />
                 </ClientOnly>
             </Suspense>
-            <section className="min-w-0 rounded-r14 bg-white p-[18px]">{children}</section>
+            <section className="page-enter min-w-0 rounded-r14 bg-white p-[18px]">{children}</section>
         </div>
     );
 }

@@ -28,14 +28,14 @@ export const getAppointmentsApi = async (date: string): Promise<DoctorAppointmen
     return doctorRequest<DoctorAppointmentDTO[]>("/appointments", { query: { date } })
 }
 
-// 한 달 예약 (일정 관리 달력 칩, 취소 포함): GET /doctor/appointments?month=
-export const getMonthAppointmentsApi = async (month: string): Promise<DoctorAppointmentDTO[]> => {
+// 기간 예약 (일정 관리 월·주 달력, 취소 포함, 최대 42일): GET /doctor/appointments/range?start=&end=
+export const getAppointmentsInRangeApi = async (start: string, end: string): Promise<DoctorAppointmentDTO[]> => {
     if (USE_MOCK) {
         return mockResponse(allMock()
-            .filter((a) => a.scheduledAt.startsWith(month))
+            .filter((a) => a.scheduledAt.slice(0, 10) >= start && a.scheduledAt.slice(0, 10) <= end)
             .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt)))
     }
-    return doctorRequest<DoctorAppointmentDTO[]>("/appointments", { query: { month } })
+    return doctorRequest<DoctorAppointmentDTO[]>("/appointments/range", { query: { start, end } })
 }
 
 // 진료실 목록 (내 병원의 사용 중인 방): GET /doctor/rooms
@@ -83,7 +83,7 @@ const findMock = (appointmentId: number): AppointmentDetailDTO => {
     return Object.assign(found, { tests: null, patientNote: null, completedAt: null, changes: [], ...found })
 }
 
-// 예약 1건 (변경 이력 포함): GET /doctor/appointments/{appointmentId}
+// 예약 1건 상세 (일정 관리 예약 상세 팝업): GET /doctor/appointments/{appointmentId}
 export const getAppointmentApi = async (appointmentId: number): Promise<AppointmentDetailDTO> => {
     if (USE_MOCK) return mockResponse(findMock(appointmentId))
     return doctorRequest<AppointmentDetailDTO>(`/appointments/${appointmentId}`)
@@ -98,11 +98,12 @@ export const createAppointmentApi = async (body: AppointmentCreateDTO): Promise<
             appointmentId: Date.now(),
             scheduledAt: body.scheduledAt,
             endAt: body.endAt ?? null,
-            patient: { id: body.patientId, name: patient?.name ?? null, gender: patient?.gender, birthDate: patient?.birthDate },
+            patient: { id: body.patientId, name: patient!.name, gender: patient!.gender, birthDate: patient!.birthDate },
             visitType: hasVisit ? "return" : "first",   // 임의결정 D-26
             kind: body.kind ?? "treatment",
             contactMethod: body.contactMethod ?? "phone", // 임의결정 D-29
             roomId: body.roomId ?? null,
+            roomName: rooms.find((r) => r.id === body.roomId)?.name ?? null,
             status: "booked",
             tests: body.tests ?? null,
             patientNote: null,

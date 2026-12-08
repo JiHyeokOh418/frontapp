@@ -129,7 +129,7 @@ function AccountMenu({ name, sub }: { name: string | null; sub: string | null })
     return (
         <div ref={ref} className="relative mt-auto">
             {open && (
-                <div role="menu" aria-label="계정 메뉴" className="absolute inset-x-0 bottom-full mb-1.5 rounded-r12 border border-line bg-white p-1">
+                <div role="menu" aria-label="계정 메뉴" className="absolute inset-x-0 bottom-full mb-1.5 origin-bottom rounded-r12 border border-line bg-white p-1">
                     {/* [화면 없음] 내 정보 화면이 아직 없다 */}
                     <span role="menuitem" aria-disabled="true" title="준비 중"
                         className="flex h-[34px] cursor-not-allowed items-center gap-2 rounded-r8 px-2.5 text-body-l text-text-weak">

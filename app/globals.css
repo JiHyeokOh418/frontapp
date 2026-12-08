@@ -133,4 +133,53 @@ button {
   }
 }
 
+/*
+ * 의사 웹 움직임 (iOS 느낌) — app/(protected)/layout.tsx 의 .doctor-motion 안에서만 적용
+ * - 누르면 살짝 작아지고(0.97) 놓으면 스프링처럼 돌아온다
+ * - 색·배경·테두리 바뀜은 iOS 곡선으로 부드럽게
+ * - .page-stagger(본문): 새 화면의 첫 단계 블록이 위에서부터 차례로 떠오르며 나타난다
+ * - .page-enter(환자 상세 탭 칸): 새 탭 내용이 떠오르며 나타난다
+ * - 팝업(<dialog>)·메뉴는 작게 시작해 커지며 나타난다
+ * - 움직임 줄이기 설정이면 모두 끈다
+ */
+@layer base {
+  .doctor-motion :is(button, a, [role="tab"], [role="menuitem"]) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+    transition-duration: 220ms;
+    transition-timing-function: var(--ease-ios);
+  }
+  .doctor-motion :is(button, a):not(:disabled, [aria-disabled="true"]):active {
+    scale: 0.97;
+    transition-duration: 90ms;
+  }
+
+  .doctor-motion .page-enter > * {
+    animation: var(--animate-ios-rise);
+  }
+  .doctor-motion .page-stagger > * > * {
+    animation: var(--animate-ios-rise);
+    animation-delay: 240ms;
+  }
+  .doctor-motion .page-stagger > * > :nth-child(1) { animation-delay: 0ms; }
+  .doctor-motion .page-stagger > * > :nth-child(2) { animation-delay: 60ms; }
+  .doctor-motion .page-stagger > * > :nth-child(3) { animation-delay: 120ms; }
+  .doctor-motion .page-stagger > * > :nth-child(4) { animation-delay: 180ms; }
+
+  .doctor-motion :is(dialog[open], [role="menu"]) {
+    animation: var(--animate-ios-pop);
+  }
+  .doctor-motion dialog[open]::backdrop {
+    animation: var(--animate-ios-fade);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .doctor-motion *,
+    .doctor-motion *::backdrop {
+      animation: none !important;
+      transition: none !important;
+      scale: none !important;
+    }
+  }
+}
+
 /* 팀 커스텀 토큰(색·글자·반경 등)은 styles/tailwind/tailwind.theme.css 에서 관리 */

@@ -6,7 +6,8 @@ import EmptyState from "@/components/doctor/EmptyState"
 import Skeleton from "@/components/doctor/Skeleton"
 import { ConfirmDialog } from "@/app/admin/(console)/_component/Dialog"
 import { cn } from "@/lib/utils"
-import { apiErrorMessage, formatTime, weekday } from "@/lib/doctor"
+import { adminButton } from "@/app/admin/_component/buttonStyles"
+import { apiErrorMessage, formatTime, shiftMonth, weekday } from "@/lib/doctor"
 import { useDeletePatientSchedule, usePatientSchedules } from "@/hooks/doctor/useSchedule"
 import { DoctorScheduleDTO, DoctorScheduleType } from "@/types/doctor/schedule.type"
 import PatientEventFormDialog, { SCHEDULE_TYPE_LABEL } from "./PatientEventFormDialog"
@@ -25,8 +26,10 @@ const formatRange = (s: DoctorScheduleDTO) => {
 
 // D5 '환자 캘린더 일정': 여기서 넣은 상담·안내·검사 일정이 환자 앱 캘린더에 보인다
 // [API 없음] 환자가 직접 넣은 개인 일정·진료 예약 일정은 조회되지 않아 '개인 일정(읽기 전용)' 줄은 없다
-export default function PatientScheduleCard({ patientId }: { patientId: number }) {
-    const { data, isPending, isError, error } = usePatientSchedules(patientId)
+// 한 달씩 본다 (GET /doctor/patients/{id}/schedules?month=). ‹ › 로 달을 옮긴다
+export default function PatientScheduleCard({ patientId, today }: { patientId: number; today: string }) {
+    const [month, setMonth] = useState(today.slice(0, 7))
+    const { data, isPending, isError, error } = usePatientSchedules(patientId, month)
     const remove = useDeletePatientSchedule()
     const [form, setForm] = useState<{ schedule?: DoctorScheduleDTO } | null>(null)
     const [deleting, setDeleting] = useState<DoctorScheduleDTO | null>(null)
@@ -40,6 +43,14 @@ export default function PatientScheduleCard({ patientId }: { patientId: number }
                 </div>
                 <Button size="md" onClick={() => setForm({})}>+ 일정 추가</Button>
             </div>
+            <div className="flex items-center gap-2">
+                <button type="button" aria-label="이전 달" onClick={() => setMonth(shiftMonth(month, -1))} className={adminButton("secondary", "sm", "w-[30px] px-0")}>‹</button>
+                <h3 className="min-w-[88px] text-center text-body-m-bold text-text-strong">{+month.slice(0, 4)}년 {+month.slice(5, 7)}월</h3>
+                <button type="button" aria-label="다음 달" onClick={() => setMonth(shiftMonth(month, 1))} className={adminButton("secondary", "sm", "w-[30px] px-0")}>›</button>
+                {month !== today.slice(0, 7) && (
+                    <button type="button" onClick={() => setMonth(today.slice(0, 7))} className={adminButton("secondary", "sm")}>이번 달</button>
+                )}
+            </div>
 
             {isPending && (
                 <div aria-label="불러오는 중" aria-busy="true">
@@ -52,7 +63,7 @@ export default function PatientScheduleCard({ patientId }: { patientId: number }
             )}
             {isError && <p role="alert" className="py-4 text-caption text-risk-high">{apiErrorMessage(error)}</p>}
             {data?.length === 0 && (
-                <EmptyState className="py-10" title="환자 캘린더에 넣은 일정이 없습니다." description="+ 일정 추가로 상담·검사·안내 일정을 보낼 수 있습니다." />
+                <EmptyState className="py-10" title="이 달에 넣은 일정이 없습니다." description="+ 일정 추가로 상담·검사·안내 일정을 보낼 수 있습니다." />
             )}
 
             <ul>

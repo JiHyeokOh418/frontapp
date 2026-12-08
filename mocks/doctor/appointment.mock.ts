@@ -14,6 +14,7 @@ const today = (
     kind: "treatment",
     contactMethod: "phone",
     roomId: null,
+    roomName: null,
     status: "waiting",
     ...extra,
 })
@@ -36,11 +37,12 @@ const history = (
     appointmentId,
     scheduledAt: `${at}:00+09:00`,
     endAt: null,
-    patient: { id: 1, name: "김민준" },
+    patient: { id: 1, name: "김민준", gender: "male", birthDate: "2003-01-15" },
     visitType,
     kind,
     contactMethod: "phone",
     roomId: null,
+    roomName: null,
     status,
     tests: kind === "psych_test" ? ["phq9", "gad7", "isi"] : null,
     patientNote: null,
@@ -59,14 +61,21 @@ export const patientAppointments: AppointmentDetailDTO[] = [
     history(807, "2026-08-21T11:00", "first", "completed"),
 ]
 
+// GET /doctor/rooms
+export const rooms: RoomDTO[] = [
+    { id: 1, name: "진료실 1", roomType: "consult" },
+    { id: 2, name: "검사실", roomType: "exam" },
+]
+
 // 일정 관리(D1) 달력용 11월 다른 날 예약 (12-07 디자인 예시 이름·종류를 11월로 옮김)
 const other = (
     appointmentId: number, at: string, patientId: number, name: string,
     kind: "treatment" | "psych_test", status: AppointmentDetailDTO["status"], roomId: number
 ): AppointmentDetailDTO => ({
     ...history(appointmentId, at, "return", status, kind),
-    patient: { id: patientId, name },
+    patient: { id: patientId, name, gender: null, birthDate: null },
     roomId,
+    roomName: rooms.find((r) => r.id === roomId)!.name,
 })
 
 export const monthAppointments: AppointmentDetailDTO[] = [
@@ -75,10 +84,4 @@ export const monthAppointments: AppointmentDetailDTO[] = [
     other(813, "2026-11-26T14:00", 4, "최도윤", "psych_test", "completed", 2),
     other(814, "2026-11-30T09:00", 2, "이서연", "treatment", "booked", 1),
     other(815, "2026-11-30T14:00", 4, "최도윤", "psych_test", "booked", 2),
-]
-
-// GET /doctor/rooms
-export const rooms: RoomDTO[] = [
-    { id: 1, name: "진료실 1", roomType: "consult" },
-    { id: 2, name: "검사실", roomType: "exam" },
 ]
