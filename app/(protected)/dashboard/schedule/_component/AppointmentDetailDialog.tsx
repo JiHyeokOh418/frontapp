@@ -16,14 +16,14 @@ import { AppointmentStatus, AppointmentStatusUpdate, DoctorAppointmentDTO } from
 const VISIT_LABEL = { first: "초진", return: "재진" } as const
 
 // 상태 바꾸기: 서버 전이 규칙 (backapp doctor_service.py) 그대로. 지금 상태에서 갈 수 있는 것만 버튼으로
-// 팝업 맨 아래 줄에 둔다: 다음 진행 단계(진료 시작·진료 완료)는 오른쪽 끝 강조 버튼, 노쇼는 왼쪽 끝
+// 버튼 배치: 진행(대기로·진료 시작·진료 완료)은 맨 아래 줄 오른쪽, 마지막 단계가 강조 버튼(가장 자주 누름)
+// 예약 관리(일정 변경·노쇼·예약 취소)는 정보 아래 작은 버튼으로 떼어 두어 진행 버튼과 헷갈리지 않게 한다
 const NEXT: Partial<Record<AppointmentStatus, { to: AppointmentStatusUpdate; label: string }[]>> = {
-    booked: [{ to: "no_show", label: "노쇼" }, { to: "waiting", label: "대기로" }, { to: "in_progress", label: "진료 시작" }],
-    waiting: [{ to: "no_show", label: "노쇼" }, { to: "in_progress", label: "진료 시작" }],
+    booked: [{ to: "waiting", label: "대기로" }, { to: "in_progress", label: "진료 시작" }],
+    waiting: [{ to: "in_progress", label: "진료 시작" }],
     in_progress: [{ to: "completed", label: "진료 완료" }],
 }
-const MAIN_STEP: AppointmentStatusUpdate[] = ["in_progress", "completed"]
-const CHANGEABLE: AppointmentStatus[] = ["booked", "waiting"]   // 일정 변경·취소 가능
+const CHANGEABLE: AppointmentStatus[] = ["booked", "waiting"]   // 일정 변경·노쇼·취소 가능
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
     return (
@@ -61,10 +61,10 @@ export default function AppointmentDetailDialog({ appointment, onReschedule, onC
                 pending={pending}
                 error={status.error ? apiErrorMessage(status.error) : null}
                 onClose={onClose}
-                footer={NEXT[a.status]?.map((n) => (
+                footer={NEXT[a.status]?.map((n, i, steps) => (
                     <button key={n.to} type="button" disabled={pending}
                         onClick={() => status.mutate({ appointmentId: a.appointmentId, status: n.to })}
-                        className={adminButton(MAIN_STEP.includes(n.to) ? "primary" : "secondary", "md", n.to === "no_show" ? "order-first mr-auto" : undefined)}>
+                        className={adminButton(i === steps.length - 1 ? "primary" : "secondary")}>
                         {n.label}
                     </button>
                 ))}
@@ -95,15 +95,21 @@ export default function AppointmentDetailDialog({ appointment, onReschedule, onC
                     )}
                 </dl>
 
-                <div className="flex gap-2">
-                    <button type="button" disabled={!changeable || pending} onClick={onReschedule} className={adminButton("secondary", "sm", "flex-1")}>
-                        일정 변경
-                    </button>
-                    <button type="button" disabled={!changeable || pending} onClick={() => { cancel.reset(); setConfirmCancel(true) }}
-                        className={adminButton("secondary", "sm", "flex-1 text-risk-high")}>
-                        예약 취소
-                    </button>
-                </div>
+                {changeable && (
+                    <div className="flex gap-2">
+                        <button type="button" disabled={pending} onClick={onReschedule} className={adminButton("secondary", "sm")}>
+                            일정 변경
+                        </button>
+                        <button type="button" disabled={pending} onClick={() => status.mutate({ appointmentId: a.appointmentId, status: "no_show" })}
+                            className={adminButton("secondary", "sm", "ml-auto")}>
+                            노쇼
+                        </button>
+                        <button type="button" disabled={pending} onClick={() => { cancel.reset(); setConfirmCancel(true) }}
+                            className={adminButton("secondary", "sm", "text-risk-high")}>
+                            예약 취소
+                        </button>
+                    </div>
+                )}
             </FormDialog>
 
             {confirmCancel && (
