@@ -11,15 +11,15 @@ import PillTabs from "@/components/doctor/PillTabs"
 import Skeleton from "@/components/doctor/Skeleton"
 import { MemoCard, MemoComposer } from "@/components/doctor/MemoParts"
 import { cn } from "@/lib/utils"
-import { apiErrorMessage } from "@/lib/doctor"
+import { apiErrorMessage, formatMD } from "@/lib/doctor"
 import { usePatients } from "@/hooks/doctor/usePatient"
-import { usePatientMemos } from "@/hooks/doctor/useDoctorMemo"
+import { useMemoSummary, usePatientMemos } from "@/hooks/doctor/useDoctorMemo"
 import { MemoCategory } from "@/types/doctor/memo.type"
 
 type CategoryTab = "all" | MemoCategory
 
 // D3 메모: 왼쪽 담당 환자 → 오른쪽 그 환자의 메모
-// [API 없음] 환자별 메모 개수·마지막 작성일을 한 번에 주는 API가 없어 왼쪽 줄에는 표시하지 않는다 (환자마다 따로 부르지 않음)
+// 왼쪽 줄의 메모 수·마지막 작성일은 GET /doctor/memos/summary 1번 (환자마다 따로 부르지 않음)
 export default function MemoPageContainer() {
     const router = useRouter()
     const pathname = usePathname()
@@ -58,6 +58,7 @@ export default function MemoPageContainer() {
 
 function PatientPicker({ selectedId, onSelect }: { selectedId: number | null; onSelect: (id: number) => void }) {
     const { data: patients, isPending, isError, error } = usePatients()
+    const { data: summary } = useMemoSummary()
     const [q, setQ] = useState("")
     const keyword = q.trim()
     const rows = (patients ?? []).filter((p) => !keyword || p.name?.includes(keyword))
@@ -86,6 +87,7 @@ function PatientPicker({ selectedId, onSelect }: { selectedId: number | null; on
             <ul className="flex flex-col gap-0.5">
                 {rows.map((p) => {
                     const selected = p.id === selectedId
+                    const memo = summary?.find((s) => s.patientId === p.id)
                     return (
                         <li key={p.id}>
                             <button
@@ -93,8 +95,13 @@ function PatientPicker({ selectedId, onSelect }: { selectedId: number | null; on
                                 className={cn("flex w-full items-center gap-2.5 rounded-r10 px-2 py-[9px] text-left", selected ? "bg-brand-soft" : "hover:bg-page")}
                             >
                                 <Avatar name={p.name} className={cn("size-8 text-caption-s", selected && "bg-white")} />
-                                <span className={cn("truncate text-body-l", selected ? "font-bold text-brand-strong" : "font-semibold text-text-strong")}>
-                                    {p.name}
+                                <span className="min-w-0">
+                                    <span className={cn("block truncate text-body-l", selected ? "font-bold text-brand-strong" : "font-semibold text-text-strong")}>
+                                        {p.name}
+                                    </span>
+                                    <span className="block text-micro text-text-weak">
+                                        {memo ? `메모 ${memo.count} · ${formatMD(memo.lastWrittenAt)}` : "메모 없음"}
+                                    </span>
                                 </span>
                             </button>
                         </li>
