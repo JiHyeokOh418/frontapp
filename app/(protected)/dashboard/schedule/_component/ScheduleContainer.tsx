@@ -67,8 +67,11 @@ const dayNumberClass = (isToday: boolean) => cn(
     isToday ? "bg-brand font-bold text-white" : "text-text-strong"
 )
 
-/** 고른 날짜: 칸 안쪽 파란 테두리 (오늘은 파란 원·칸 색으로 이미 보이므로 넣지 않는다) */
+/** 고른 날짜: 칸 안쪽 파란 테두리 (오늘은 아래 연한 테두리를 쓴다) */
 const SELECTED = "ring-2 ring-inset ring-brand"
+
+/** 오늘 칸: 연한 파란 배경과 연한 파란 테두리 */
+const TODAY_CELL = "bg-brand-soft/40 ring-1 ring-inset ring-brand-tint"
 
 type Dialog =
     | { type: "create" }
@@ -194,7 +197,7 @@ function MonthCalendar({ month, today, selected, onSelect, onCreate }: {
                                 className={cn(
                                     "flex min-h-28 min-w-0 flex-col items-stretch gap-1 border-b border-line p-1.5 text-left",
                                     i % 7 !== 6 && "border-r border-r-tag-bg",
-                                    isToday ? "bg-brand-soft/40" : !inMonth && "bg-surface-sub/70",
+                                    isToday ? TODAY_CELL : !inMonth && "bg-surface-sub/70",
                                     isSelected && !isToday ? SELECTED : "hover:bg-surface-sub"
                                 )}
                             >
@@ -241,7 +244,7 @@ function WeekCalendar({ days, today, selected, onSelect, onOpen }: {
                         <div key={d} className={cn(
                             "flex min-h-[420px] min-w-0 flex-col",
                             i % 7 !== 6 && "border-r border-r-tag-bg",
-                            isToday && "bg-brand-soft/40",
+                            isToday && TODAY_CELL,
                             isSelected && !isToday && SELECTED
                         )}>
                             <button type="button" onClick={() => onSelect(d)} aria-pressed={isSelected}
