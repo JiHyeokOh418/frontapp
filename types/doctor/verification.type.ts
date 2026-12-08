@@ -11,6 +11,7 @@ export interface HospitalDTO {
     address: string | null;
     sido: string | null;
     sigungu: string | null;
+    hasOwner: boolean;            // 대표 의사(오너)가 이미 있는 병원 → 오너 신청 불가
 }
 
 /** POST /doctor/verifications, PUT /doctor/verifications/me (DoctorVerificationCreateDTO) */
@@ -57,6 +58,7 @@ export interface VerificationDTO {
 export interface MyVerificationDTO {
     verification: VerificationDTO | null;
     reloginRequired: boolean;     // 승인됐지만 토큰 role 이 아직 patient → 다시 로그인
+    hospitalHasOwner: boolean;    // 신청한 병원에 대표 의사(오너)가 있는지
 }
 
 /**
@@ -70,6 +72,8 @@ export interface DoctorJoinFormDTO {
     licenseNumber: string;
     licenseIssuedAt: string;
     licenseFile: File | null;
+    requestType: "doctor" | "owner";   // 일반 의사 / 병원 대표(오너). 수정에서는 바꿀 수 없다
+    employmentFile: File | null;       // 오너 신청일 때만 재직증명서
     consents: Partial<Record<ConsentType, boolean>>;
     licenseConsent: boolean;
 }

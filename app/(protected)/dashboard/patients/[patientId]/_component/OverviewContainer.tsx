@@ -17,7 +17,7 @@ const RISK_BOX: Record<RiskLevel, { box: string; text: string }> = {
     low: { box: "bg-brand-soft", text: "text-brand-strong" },
 }
 
-// 개요 탭: PHQ-9 경과 · 최근 위험 감지 · AI 상담 요약(7일, [API 없음]) · 고정 메모 (3열, 1280 실측 329px씩)
+// 개요 탭: PHQ-9 경과 · 최근 위험 감지 · AI 상담 요약(7일, GET /doctor/patients/{id}/chat-sessions) · 고정 메모 (3열, 1280 실측 329px씩)
 export default function OverviewContainer() {
     const patientId = usePatientId()
     const { data: phq9 } = useAssessments(patientId, "phq9", 3)

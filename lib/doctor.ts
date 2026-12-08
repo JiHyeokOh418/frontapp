@@ -104,6 +104,13 @@ export const RISK_ORIGIN_LABEL: Record<RiskOrigin, string> = {
     chat: "AI 상담", assessment: "자가검사", trend: "추세", inactive: "미접속"
 }
 
+/** risk_events.category 값 → 화면 표기 (F6 판단·위험 감지 배치). 모르는 값은 원래 값 그대로 [가정: 한글 표기] */
+export const RISK_CATEGORY_LABEL: Record<string, string> = {
+    suicidal_method: "자살 방법 언급", suicidal_ideation: "자살 생각", hopelessness: "절망감", distress: "고통 호소",
+    classifier: "모델 판단", assessment_jump: "자가검사 급상승", rising: "위험 추세 상승",
+    medium_3days: "주의 3일 연속", inactive_7days: "7일 미접속",
+}
+
 export const RISK_STATUS_LABEL: Record<RiskStatus, string> = {
     open: "확인 대기", reviewed: "확인 완료", on_hold: "보류", escalated: "위기 대응"
 }

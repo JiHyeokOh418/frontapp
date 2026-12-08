@@ -6,7 +6,7 @@ import ChatBubble from "@/components/doctor/ChatBubble"
 import RiskBadge from "@/components/doctor/RiskBadge"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { chatHistoryHref, formatMDTime, formatTime, RISK_ACTION_LABEL, RISK_ORIGIN_LABEL, RISK_STATUS_LABEL, usePatientId } from "@/lib/doctor"
+import { chatHistoryHref, formatMDTime, formatTime, RISK_ACTION_LABEL, RISK_CATEGORY_LABEL, RISK_ORIGIN_LABEL, RISK_STATUS_LABEL, usePatientId } from "@/lib/doctor"
 import { useAddRiskAction, usePatientRiskEvents, useReviewRiskEvent, useRiskEventDetail } from "@/hooks/doctor/useRisk"
 import { RiskStatus } from "@/types/doctor/risk.type"
 
@@ -53,7 +53,7 @@ export default function RiskContainer() {
 
             <div className="mt-3 grid grid-cols-4 gap-2.5">
                 <Info label="출처" value={RISK_ORIGIN_LABEL[detail.origin]} />
-                <Info label="감지 유형" value={detail.category ?? "—"} />
+                <Info label="감지 유형" value={detail.category ? RISK_CATEGORY_LABEL[detail.category] ?? detail.category : "—"} />
                 <Info label="모델 점수" value={detail.score?.toFixed(2) ?? "—"} />
                 <Info label="감지 시각" value={formatMDTime(detail.createdAt)} />
             </div>

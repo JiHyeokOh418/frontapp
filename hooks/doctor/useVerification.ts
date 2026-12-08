@@ -30,6 +30,7 @@ interface DoctorJoinRequest {
     name: string
     consentTypes: ConsentType[]          // /consents/me 로 보낼 필수 동의
     licenseFile: File | null             // 수정에서 새 파일을 고르지 않으면 null (제출한 파일을 그대로 쓴다)
+    employmentFile: File | null          // 오너 신청의 재직증명서. 없으면 null
     verification: Omit<VerificationCreateDTO, "licenseFileUrl">   // licenseFileUrl 은 업로드로 받은 fileKey 로 채운다
     editing?: VerificationDTO            // 있으면 승인 대기 신청 수정 (PUT). 신청 종류·재직증명서는 원래 값 그대로
 }
@@ -43,10 +44,11 @@ export const useSubmitDoctorJoin = () => {
     // 업로드는 됐는데 신청이 실패해 다시 누르면, 같은 파일은 받은 키를 다시 쓴다 (고아 파일 줄이기)
     // 같은 파일인지는 name·size·lastModified 로 본다 (지웠다가 같은 파일을 다시 골라도 재사용)
     const uploaded = useRef<{ file: File; fileKey: string } | null>(null)
+    const uploadedEmployment = useRef<{ file: File; fileKey: string } | null>(null)   // 재직증명서도 같은 방식
     const isSameFile = (a: File, b: File) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified
 
     const mutation = useMutation({
-        mutationFn: async ({ name, consentTypes, licenseFile, verification, editing }: DoctorJoinRequest) => {
+        mutationFn: async ({ name, consentTypes, licenseFile, employmentFile, verification, editing }: DoctorJoinRequest) => {
             await updateMeApi({ name })
             if (consentTypes.length > 0) {
                 await updateMyConsentsApi({ items: consentTypes.map((consentType) => ({ consentType, agreed: true })) })
@@ -56,12 +58,19 @@ export const useSubmitDoctorJoin = () => {
                 const { fileKey } = await uploadVerificationFileApi(licenseFile, "license")
                 uploaded.current = { file: licenseFile, fileKey }
             }
+            if (employmentFile && (!uploadedEmployment.current || !isSameFile(uploadedEmployment.current.file, employmentFile))) {
+                setStep("upload")
+                const { fileKey } = await uploadVerificationFileApi(employmentFile, "employment")
+                uploadedEmployment.current = { file: employmentFile, fileKey }
+            }
+            const employmentFileUrl = employmentFile ? uploadedEmployment.current?.fileKey : undefined
             setStep("apply")
             // 폼 검사로 새 파일이나 제출한 파일 키 중 하나는 있다
             const licenseFileUrl = (licenseFile ? uploaded.current?.fileKey : editing?.licenseFileUrl) as string
-            if (!editing) return applyVerificationApi({ ...verification, licenseFileUrl })
+            if (!editing) return applyVerificationApi({ ...verification, licenseFileUrl, employmentFileUrl })
             return updateVerificationApi({
-                ...verification, licenseFileUrl, requestType: editing.requestType, employmentFileUrl: editing.employmentFileUrl,
+                ...verification, licenseFileUrl, requestType: editing.requestType,
+                employmentFileUrl: employmentFileUrl ?? editing.employmentFileUrl,
             })
         },
         onSuccess: () => {

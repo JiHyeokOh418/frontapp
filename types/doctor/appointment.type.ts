@@ -14,7 +14,7 @@ export interface DoctorAppointmentDTO {
     kind: "treatment" | "psych_test";
     contactMethod: "phone" | "chat";
     roomId: number | null;
-    roomName?: string | null;          // [API 없음] rooms.name (GET /doctor/rooms 는 명세 표에 없음)
+    roomName?: string | null;          // 백엔드 응답에 없음. 화면에서 /doctor/rooms 로 찾는다 (mock 전용 값)
     status: AppointmentStatus;
 }
 
