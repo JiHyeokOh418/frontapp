@@ -16,18 +16,6 @@ export const getConsentPoliciesApi = async (): Promise<ConsentPolicyDTO[]> => {
     return datas.data ?? []
 }
 
-// 내 동의 상태: GET /consents/me
-export const getMyConsentsApi = async (): Promise<MyConsentsDTO> => {
-    if (USE_MOCK) return mockResponse(myConsents)
-    const response = await backendFetch("/consents/me", { method: "GET" })
-
-    if (!response.ok) {
-        throw new Error(`getMyConsentsApi ${response.status}`)
-    }
-    const datas: ApiResponseDTO<MyConsentsDTO> = await response.json()
-    return datas.data as MyConsentsDTO
-}
-
 // 동의 저장: POST /consents/me (항목마다 consentType·agreed 를 따로 보낸다)
 export const updateMyConsentsApi = async (body: ConsentUpdateDTO): Promise<MyConsentsDTO> => {
     if (USE_MOCK) {

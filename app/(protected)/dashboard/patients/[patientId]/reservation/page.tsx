@@ -1,6 +1,6 @@
-import { Suspense } from "react";
-import ClientOnly from "@/app/(protected)/_component/ClientOnly";
-import ReservationContainer from "./_component/ReservationContainer";
+import { Suspense } from "react"
+import ClientOnly from "@/app/(protected)/_component/ClientOnly"
+import ReservationContainer from "./_component/ReservationContainer"
 
 // ③ 환자 상세 – 예약 일정 탭 (디자인: PatientSchedule.dc.html, 이전 Figma: Doctor_DetailReservation)
 // 사용 API: D-15 ~ D-19
@@ -13,5 +13,5 @@ export default function page() {
                 <ReservationContainer />
             </ClientOnly>
         </Suspense>
-    );
+    )
 }

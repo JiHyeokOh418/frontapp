@@ -1,6 +1,6 @@
-import { Suspense } from "react";
-import ClientOnly from "@/app/(protected)/_component/ClientOnly";
-import MemoContainer from "./_component/MemoContainer";
+import { Suspense } from "react"
+import ClientOnly from "@/app/(protected)/_component/ClientOnly"
+import MemoContainer from "./_component/MemoContainer"
 
 // ③ 환자 상세 – 메모 탭 (디자인: PatientMemo.dc.html, 이전 Figma: Doctor_DetailMemo)
 // 사용 API: D-20 ~ D-23
@@ -12,5 +12,5 @@ export default function page() {
                 <MemoContainer />
             </ClientOnly>
         </Suspense>
-    );
+    )
 }

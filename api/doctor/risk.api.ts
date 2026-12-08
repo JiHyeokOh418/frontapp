@@ -1,7 +1,7 @@
 // 위험 감지 (D-9 ~ D-12). 상태 전이는 임의결정 D-07·D-08 (11-24 ERD: on_hold, hold)
 import { mockResponse, USE_MOCK } from "@/api/client"
 import { doctorRequest } from "./request"
-import { addDays, MOCK_TODAY } from "@/lib/doctor"
+import { addDays, MOCK_TODAY, mockNow } from "@/lib/doctor"
 import { riskEvents } from "@/mocks/doctor/risk.mock"
 import { RiskActionCreateDTO, RiskEventDetailDTO, RiskEventDTO, RiskStatus } from "@/types/doctor/risk.type"
 
@@ -35,8 +35,6 @@ export const getRiskEventDetailApi = async (eventId: number): Promise<RiskEventD
     if (USE_MOCK) return mockResponse(findMock(eventId))
     return doctorRequest<RiskEventDetailDTO>(`/risk-events/${eventId}`)
 }
-
-const mockNow = () => `${MOCK_TODAY}T${new Date().toTimeString().slice(0, 5)}:00+09:00`
 
 // 임의결정 D-08 상태 전이 (mock 에서만 검사. 서버는 409)
 const NEXT_STATUS: Record<"review" | RiskActionCreateDTO["action"], { from: RiskStatus[]; to?: RiskStatus }> = {

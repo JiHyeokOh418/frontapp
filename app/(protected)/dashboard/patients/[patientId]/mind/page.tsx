@@ -1,6 +1,6 @@
-import { Suspense } from "react";
-import ClientOnly from "@/app/(protected)/_component/ClientOnly";
-import MindContainer from "./_component/MindContainer";
+import { Suspense } from "react"
+import ClientOnly from "@/app/(protected)/_component/ClientOnly"
+import MindContainer from "./_component/MindContainer"
 
 // ③ 환자 상세 – 감정 그래프 탭 (디자인: PatientMood.dc.html, 이전 Figma: Doctor_detailmind)
 // 사용 API: D-8
@@ -12,5 +12,5 @@ export default function page() {
                 <MindContainer />
             </ClientOnly>
         </Suspense>
-    );
+    )
 }

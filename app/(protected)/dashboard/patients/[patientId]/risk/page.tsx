@@ -1,6 +1,6 @@
-import { Suspense } from "react";
-import ClientOnly from "@/app/(protected)/_component/ClientOnly";
-import RiskContainer from "./_component/RiskContainer";
+import { Suspense } from "react"
+import ClientOnly from "@/app/(protected)/_component/ClientOnly"
+import RiskContainer from "./_component/RiskContainer"
 
 // ③ 환자 상세 – 위험 감지 탭 (디자인: PatientRisk.dc.html, 이전 Figma: Doctor_detailRisk)
 // 사용 API: D-9 ~ D-12
@@ -12,5 +12,5 @@ export default function page() {
                 <RiskContainer />
             </ClientOnly>
         </Suspense>
-    );
+    )
 }

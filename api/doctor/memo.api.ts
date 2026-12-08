@@ -1,7 +1,7 @@
 // 관리 메모 (D-20 ~ D-23)
 import { mockResponse, USE_MOCK } from "@/api/client"
 import { doctorRequest } from "./request"
-import { MOCK_TODAY } from "@/lib/doctor"
+import { mockNow } from "@/lib/doctor"
 import { memos } from "@/mocks/doctor/memo.mock"
 import { patients } from "@/mocks/doctor/patient.mock"
 import { MemoCreateDTO, MemoDTO, MemoListDTO, MemoSummaryDTO, MemoUpdateDTO } from "@/types/doctor/memo.type"
@@ -32,8 +32,6 @@ export const getMemoSummaryApi = async (): Promise<MemoSummaryDTO[]> => {
     }
     return doctorRequest<MemoSummaryDTO[]>("/memos/summary")
 }
-
-const mockNow = () => `${MOCK_TODAY}T${new Date().toTimeString().slice(0, 5)}:00+09:00`
 
 // 메모 추가: POST /doctor/patients/{patientId}/memos
 export const createMemoApi = async (patientId: number, body: MemoCreateDTO): Promise<MemoDTO> => {

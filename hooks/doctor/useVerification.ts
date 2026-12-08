@@ -9,7 +9,6 @@ import { updateMyConsentsApi } from "@/api/consent/consent.api"
 import { ConsentType } from "@/types/consent/consent.type"
 import { VerificationCreateDTO, VerificationDTO } from "@/types/doctor/verification.type"
 import { meKeys } from "@/hooks/auth/useMe"
-import { consentKeys } from "@/hooks/auth/useConsent"
 
 const verificationKeys = {
     hospitals: ["doctor", "hospitals"] as const,
@@ -66,7 +65,6 @@ export const useSubmitDoctorJoin = () => {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: meKeys.all })
-            queryClient.invalidateQueries({ queryKey: consentKeys.me })
             queryClient.invalidateQueries({ queryKey: verificationKeys.me })
         },
         onSettled: () => setStep(null),
