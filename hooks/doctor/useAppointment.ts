@@ -1,8 +1,8 @@
 // 진료 예약 훅. 보내기 성공 → 예약 목록과 메인 요약을 다시 조회
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
-    cancelAppointmentApi, createAppointmentApi, getAppointmentsApi, getCalendarApi, getPatientAppointmentsApi,
-    getRoomsApi, rescheduleAppointmentApi, updateAppointmentStatusApi
+    cancelAppointmentApi, createAppointmentApi, getAppointmentApi, getAppointmentsApi, getAppointmentsInRangeApi,
+    getPatientAppointmentsApi, getRoomsApi, rescheduleAppointmentApi, updateAppointmentStatusApi
 } from "@/api/doctor/appointment.api"
 import { dashboardKeys } from "./useDashboard"
 import { invalidatePatientProfiles } from "./usePatient"
@@ -19,9 +19,13 @@ export const usePatientAppointments = (patientId: number, month?: string) =>
         queryFn: () => getPatientAppointmentsApi(patientId, month),
     })
 
-// 월 캘린더 건수 (예약 키 아래에 두어 예약을 바꾸면 함께 다시 조회)
-export const useDoctorCalendar = (month: string) =>
-    useQuery({ queryKey: [...appointmentKeys.all, "calendar", month], queryFn: () => getCalendarApi(month) })
+// 기간 예약 (일정 관리 월·주 달력). 예약 키 아래에 두어 예약을 바꾸면 함께 다시 조회
+export const useAppointmentsInRange = (start: string, end: string) =>
+    useQuery({ queryKey: [...appointmentKeys.all, "range", start, end], queryFn: () => getAppointmentsInRangeApi(start, end) })
+
+// 예약 1건 상세 (예약 상세 팝업)
+export const useAppointment = (appointmentId: number) =>
+    useQuery({ queryKey: [...appointmentKeys.all, "detail", appointmentId], queryFn: () => getAppointmentApi(appointmentId) })
 
 // 진료실은 자주 바뀌지 않는다 (기본 staleTime 5분)
 export const useRooms = () => useQuery({ queryKey: ["doctor", "rooms"], queryFn: getRoomsApi })

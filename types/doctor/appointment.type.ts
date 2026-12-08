@@ -4,20 +4,20 @@ import { Gender, PatientBriefDTO } from "./patient.type";
 /** appointments.status */
 export type AppointmentStatus = "booked" | "completed" | "cancelled" | "no_show" | "waiting" | "in_progress";
 
-/** GET /doctor/appointments?date= 1건 (DoctorAppointmentResponseDTO) */
+/** GET /doctor/appointments?date=, GET /doctor/appointments/range 1건 (DoctorAppointmentResponseDTO) */
 export interface DoctorAppointmentDTO {
     appointmentId: number;
     scheduledAt: string;
     endAt: string | null;
-    patient: PatientBriefDTO & {
-        gender?: Gender | null;        // [API 없음] 디자인 '남·23세'
-        birthDate?: string | null;     // [API 없음]
+    patient: PatientBriefDTO & {      // DoctorAppointmentPatientDTO
+        gender: Gender | null;        // 디자인 '남·23세'
+        birthDate: string | null;
     };
     visitType: "first" | "return" | null;
     kind: "treatment" | "psych_test";
     contactMethod: "phone" | "chat";
     roomId: number | null;
-    roomName?: string | null;          // [API 없음] rooms.name (GET /doctor/rooms 는 명세 표에 없음)
+    roomName: string | null;          // 진료실 이름 (진료실이 없으면 null)
     status: AppointmentStatus;
 }
 
@@ -33,7 +33,7 @@ export interface AppointmentChangeDTO {
     createdAt: string;
 }
 
-/** 예약 1건 상세 (AppointmentDetailResponseDTO) */
+/** 예약 1건 상세 (AppointmentDetailResponseDTO): GET /doctor/appointments/{id} */
 export interface AppointmentDetailDTO extends DoctorAppointmentDTO {
     tests: string[] | null;
     patientNote: string | null;
@@ -85,10 +85,4 @@ export interface RoomDTO {
     id: number;
     name: string;
     roomType: "consult" | "exam";
-}
-
-/** GET /doctor/calendar?month= (CalendarResponseDTO): 예약이 있는 날만, 취소 제외 건수 */
-export interface CalendarDTO {
-    month: string;
-    days: { date: string; treatmentCount: number; psychTestCount: number }[];
 }

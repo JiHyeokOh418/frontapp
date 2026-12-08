@@ -7,7 +7,7 @@ import { monthAppointments, patientAppointments, rooms, todayAppointments } from
 import { patients } from "@/mocks/doctor/patient.mock"
 import {
     AppointmentCreateDTO, AppointmentDetailDTO, AppointmentRescheduleDTO, AppointmentStatusUpdate,
-    CalendarDTO, DoctorAppointmentDTO, PatientAppointmentsDTO, RoomDTO
+    DoctorAppointmentDTO, PatientAppointmentsDTO, RoomDTO
 } from "@/types/doctor/appointment.type"
 
 // mock: 화면별로 나뉜 배열을 합친다 (같은 예약이 두 배열에 있으면 하나만)
@@ -28,22 +28,14 @@ export const getAppointmentsApi = async (date: string): Promise<DoctorAppointmen
     return doctorRequest<DoctorAppointmentDTO[]>("/appointments", { query: { date } })
 }
 
-// 월 캘린더 (날짜별 진료·심리검사 건수, 취소 제외): GET /doctor/calendar?month=
-export const getCalendarApi = async (month: string): Promise<CalendarDTO> => {
+// 기간 예약 (일정 관리 월·주 달력, 취소 포함, 최대 42일): GET /doctor/appointments/range?start=&end=
+export const getAppointmentsInRangeApi = async (start: string, end: string): Promise<DoctorAppointmentDTO[]> => {
     if (USE_MOCK) {
-        const days = new Map<string, CalendarDTO["days"][number]>()
-        allMock()
-            .filter((a) => a.scheduledAt.startsWith(month) && a.status !== "cancelled")
-            .forEach((a) => {
-                const date = a.scheduledAt.slice(0, 10)
-                const day = days.get(date) ?? { date, treatmentCount: 0, psychTestCount: 0 }
-                if (a.kind === "treatment") day.treatmentCount += 1
-                else day.psychTestCount += 1
-                days.set(date, day)
-            })
-        return mockResponse({ month, days: [...days.values()].sort((a, b) => a.date.localeCompare(b.date)) })
+        return mockResponse(allMock()
+            .filter((a) => a.scheduledAt.slice(0, 10) >= start && a.scheduledAt.slice(0, 10) <= end)
+            .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt)))
     }
-    return doctorRequest<CalendarDTO>("/calendar", { query: { month } })
+    return doctorRequest<DoctorAppointmentDTO[]>("/appointments/range", { query: { start, end } })
 }
 
 // 진료실 목록 (내 병원의 사용 중인 방): GET /doctor/rooms
@@ -91,6 +83,12 @@ const findMock = (appointmentId: number): AppointmentDetailDTO => {
     return Object.assign(found, { tests: null, patientNote: null, completedAt: null, changes: [], ...found })
 }
 
+// 예약 1건 상세 (일정 관리 예약 상세 팝업): GET /doctor/appointments/{appointmentId}
+export const getAppointmentApi = async (appointmentId: number): Promise<AppointmentDetailDTO> => {
+    if (USE_MOCK) return mockResponse(findMock(appointmentId))
+    return doctorRequest<AppointmentDetailDTO>(`/appointments/${appointmentId}`)
+}
+
 // 예약 추가: POST /doctor/appointments
 export const createAppointmentApi = async (body: AppointmentCreateDTO): Promise<AppointmentDetailDTO> => {
     if (USE_MOCK) {
@@ -100,11 +98,12 @@ export const createAppointmentApi = async (body: AppointmentCreateDTO): Promise<
             appointmentId: Date.now(),
             scheduledAt: body.scheduledAt,
             endAt: body.endAt ?? null,
-            patient: { id: body.patientId, name: patient?.name ?? null, gender: patient?.gender, birthDate: patient?.birthDate },
+            patient: { id: body.patientId, name: patient!.name, gender: patient!.gender, birthDate: patient!.birthDate },
             visitType: hasVisit ? "return" : "first",   // 임의결정 D-26
             kind: body.kind ?? "treatment",
             contactMethod: body.contactMethod ?? "phone", // 임의결정 D-29
             roomId: body.roomId ?? null,
+            roomName: rooms.find((r) => r.id === body.roomId)?.name ?? null,
             status: "booked",
             tests: body.tests ?? null,
             patientNote: null,

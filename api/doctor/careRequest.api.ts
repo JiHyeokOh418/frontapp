@@ -2,7 +2,7 @@
 import { mockResponse, USE_MOCK } from "@/api/client"
 import { backendRequest, doctorRequest } from "./request"
 import { careRequests, kstAfter, requestMessages } from "@/mocks/doctor/careRequest.mock"
-import { patientAppointments } from "@/mocks/doctor/appointment.mock"
+import { patientAppointments, rooms } from "@/mocks/doctor/appointment.mock"
 import { AppointmentDetailDTO } from "@/types/doctor/appointment.type"
 import {
     CareAppointmentCreateDTO, CareRequestDTO, CareRequestTab, RequestMessageDTO
@@ -80,8 +80,9 @@ export const confirmCareAppointmentApi = async (requestId: number, body: CareApp
         target.requestStatus = "booked"
         const created: AppointmentDetailDTO = {
             appointmentId: Date.now(), scheduledAt: body.scheduledAt, endAt: body.endAt ?? null,
-            patient: target.patient, visitType: null, kind: body.kind ?? "treatment", contactMethod: body.contactMethod,
-            roomId: body.roomId ?? null, status: "booked", tests: null, patientNote: null, completedAt: null, changes: [],
+            patient: { ...target.patient, gender: null, birthDate: null }, visitType: null, kind: body.kind ?? "treatment",
+            contactMethod: body.contactMethod, roomId: body.roomId ?? null, roomName: rooms.find((r) => r.id === body.roomId)?.name ?? null,
+            status: "booked", tests: null, patientNote: null, completedAt: null, changes: [],
         }
         patientAppointments.push(created)
         return mockResponse(created)
