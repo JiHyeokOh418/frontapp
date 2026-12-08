@@ -109,12 +109,16 @@ function DoctorInfoForm({ me, policies, editing }: { me: UserResponseDTO; polici
     useEffect(() => {
         register("hospitalId", { required: true })
         register("licenseFile", { required: !editing?.licenseFileUrl })   // 수정: 새 파일이 없으면 제출한 파일 그대로
-        register("employmentFile", { validate: (file, form) => form.requestType !== "owner" || !!file || !!editing?.employmentFileUrl })
+        register("employmentFile", {
+            validate: (file, form) => (editing?.requestType ?? form.requestType) !== "owner" || !!file || !!editing?.employmentFileUrl
+        })
     }, [register, editing])
 
     const licenseFile = useWatch({ control, name: "licenseFile" })
     const employmentFile = useWatch({ control, name: "employmentFile" })
-    const requestType = useWatch({ control, name: "requestType" })
+    // 수정에서는 라디오가 비활성이라 폼 값이 비므로 원래 신청 종류로 본다
+    const watchedType = useWatch({ control, name: "requestType" })
+    const requestType = editing?.requestType ?? watchedType
 
     const onSelectHospital = (hospital: HospitalDTO | null) => {
         setValue("hospitalId", hospital?.hospitalId ?? null, { shouldValidate: true })
