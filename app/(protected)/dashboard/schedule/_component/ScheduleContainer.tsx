@@ -47,12 +47,24 @@ const groupByDate = (items: DoctorAppointmentDTO[]) => {
     return byDate
 }
 
-/** 예약 칩 색: 진료 / 심리검사 / 취소(회색·취소선) */
+/**
+ * 예약 칩: 왼쪽 색 막대로 종류(진료 / 심리검사 / 취소)를 나누고 글자는 진하게 (구글 캘린더식 이벤트 칩)
+ * 취소는 회색 막대·흐린 글자·취소선
+ */
 const chipClass = (a: DoctorAppointmentDTO) => cn(
-    "truncate rounded-r6 px-1.5 py-0.5 text-left text-caption-s",
-    a.status === "cancelled" ? "bg-tag-bg text-text-weak line-through"
-        : a.kind === "psych_test" ? "bg-exam-bg text-exam-text" : "bg-brand-soft text-brand-strong"
+    "truncate rounded-r6 border-l-[3px] px-1.5 py-0.5 text-left text-caption",
+    a.status === "cancelled" ? "border-line-strong bg-tag-bg text-text-weak line-through"
+        : a.kind === "psych_test" ? "border-exam-text bg-exam-bg text-text-strong" : "border-brand bg-brand-soft text-text-strong"
 )
+
+/** 날짜 숫자: 오늘은 채운 파란 원 (고른 날짜의 파란 테두리와 겹치지 않게 모양을 나눈다) */
+const dayNumberClass = (isToday: boolean) => cn(
+    "flex size-7 shrink-0 items-center justify-center rounded-full",
+    isToday ? "bg-brand font-bold text-white" : "text-text-strong"
+)
+
+/** 고른 날짜: 칸 안쪽 파란 테두리 */
+const SELECTED = "ring-2 ring-inset ring-brand"
 
 type Dialog =
     | { type: "create" }
@@ -112,9 +124,11 @@ export default function ScheduleContainer() {
                         ? <MonthCalendar month={month} today={today} selected={date} onSelect={go} onCreate={() => setDialog({ type: "create" })} />
                         : <WeekCalendar days={week} today={today} selected={date} onSelect={go} onOpen={openDetail} />}
                     <div className="flex gap-3.5 text-caption text-text-sub">
-                        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] border border-brand-tint bg-brand-soft" />진료</span>
-                        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] border border-exam-text/30 bg-exam-bg" />심리검사</span>
-                        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] border border-line-strong bg-tag-bg" />취소</span>
+                        <span className="flex items-center gap-1.5"><span className="h-3 w-2.5 rounded-[3px] border-l-[3px] border-brand bg-brand-soft" />진료</span>
+                        <span className="flex items-center gap-1.5"><span className="h-3 w-2.5 rounded-[3px] border-l-[3px] border-exam-text bg-exam-bg" />심리검사</span>
+                        <span className="flex items-center gap-1.5"><span className="h-3 w-2.5 rounded-[3px] border-l-[3px] border-line-strong bg-tag-bg" />취소</span>
+                        <span className="flex items-center gap-1.5"><span className="size-3 rounded-full bg-brand" />오늘</span>
+                        <span className="flex items-center gap-1.5"><span className="size-3 rounded-[3px] ring-2 ring-inset ring-brand" />고른 날짜</span>
                     </div>
                 </Card>
 
@@ -169,31 +183,31 @@ function MonthCalendar({ month, today, selected, onSelect, onCreate }: {
                         const active = items.filter((a) => a.status !== "cancelled").length
                         const inMonth = d.startsWith(month)
                         const isSelected = d === selected
+                        const isToday = d === today
                         return (
                             <button
                                 key={d} type="button" onClick={() => onSelect(d)} aria-pressed={isSelected}
-                                aria-label={`${formatKoreanDate(d)}${active ? ` 예약 ${active}건` : " 예약 없음"}`}
+                                aria-current={isToday ? "date" : undefined}
+                                aria-label={`${formatKoreanDate(d)}${isToday ? " 오늘" : ""}${active ? ` 예약 ${active}건` : " 예약 없음"}`}
                                 className={cn(
                                     "flex min-h-28 min-w-0 flex-col items-stretch gap-1 border-b border-line p-1.5 text-left",
                                     i % 7 !== 6 && "border-r border-r-tag-bg",
-                                    isSelected ? "bg-brand-soft/60" : "hover:bg-surface-sub"
+                                    isToday ? "bg-brand-soft/40" : !inMonth && "bg-surface-sub/70",
+                                    isSelected ? SELECTED : "hover:bg-surface-sub"
                                 )}
                             >
-                                <span className={cn(
-                                    "flex h-6 items-center text-caption",
-                                    d === today ? "w-6 justify-center rounded-full bg-brand font-bold text-white"
-                                        : inMonth ? "pl-1 text-text-body" : "pl-1 text-text-weak/70"
-                                )}>
-                                    {+d.slice(8, 10)}
+                                <span className={cn("flex items-center gap-1 text-caption", !inMonth && "opacity-50")}>
+                                    <span className={dayNumberClass(isToday)}>{+d.slice(8, 10)}</span>
+                                    {isToday && <span className="text-caption-s font-bold text-brand-strong">오늘</span>}
                                 </span>
                                 {isPending && inMonth && +d.slice(8, 10) % 3 === 1 && <Skeleton className="h-4 rounded-r6" />}
                                 {items.slice(0, MONTH_CHIPS).map((a) => (
                                     <span key={a.appointmentId} aria-hidden="true" className={chipClass(a)}>
-                                        {formatTime(a.scheduledAt)} {a.patient.name}
+                                        <span className="font-semibold tabular-nums">{formatTime(a.scheduledAt)}</span> {a.patient.name}
                                     </span>
                                 ))}
                                 {items.length > MONTH_CHIPS && (
-                                    <span aria-hidden="true" className="pl-1 text-caption-s text-text-sub">+{items.length - MONTH_CHIPS}건</span>
+                                    <span aria-hidden="true" className="pl-1 text-caption font-semibold text-text-sub">+{items.length - MONTH_CHIPS}건 더</span>
                                 )}
                             </button>
                         )
@@ -219,17 +233,19 @@ function WeekCalendar({ days, today, selected, onSelect, onOpen }: {
                 {days.map((d, i) => {
                     const items = byDate.get(d) ?? []
                     const isSelected = d === selected
+                    const isToday = d === today
                     return (
-                        <div key={d} className={cn("flex min-h-[420px] min-w-0 flex-col", i % 7 !== 6 && "border-r border-r-tag-bg", isSelected && "bg-brand-soft/60")}>
-                            <button type="button" onClick={() => onSelect(d)} aria-pressed={isSelected} aria-label={formatKoreanDate(d)}
+                        <div key={d} className={cn(
+                            "flex min-h-[420px] min-w-0 flex-col",
+                            i % 7 !== 6 && "border-r border-r-tag-bg",
+                            isToday && "bg-brand-soft/40",
+                            isSelected && SELECTED
+                        )}>
+                            <button type="button" onClick={() => onSelect(d)} aria-pressed={isSelected}
+                                aria-current={isToday ? "date" : undefined} aria-label={`${formatKoreanDate(d)}${isToday ? " 오늘" : ""}`}
                                 className="flex flex-col items-center gap-0.5 border-b border-line py-2 hover:bg-surface-sub">
-                                <span className="text-caption text-text-weak">{WEEK[i]}</span>
-                                <span className={cn(
-                                    "flex size-7 items-center justify-center rounded-full text-body-m-bold",
-                                    d === today ? "bg-brand text-white" : "text-text-strong"
-                                )}>
-                                    {+d.slice(8, 10)}
-                                </span>
+                                <span className={cn("text-caption", isToday ? "font-bold text-brand-strong" : "text-text-weak")}>{WEEK[i]}{isToday && " · 오늘"}</span>
+                                <span className={cn(dayNumberClass(isToday), "text-body-m-bold")}>{+d.slice(8, 10)}</span>
                             </button>
                             <ul className="flex flex-col gap-1 p-1.5">
                                 {isPending && <li><Skeleton className="h-9 rounded-r6" /></li>}
@@ -238,7 +254,7 @@ function WeekCalendar({ days, today, selected, onSelect, onOpen }: {
                                         <button type="button" onClick={() => onOpen(a.appointmentId)}
                                             aria-label={`${formatTime(a.scheduledAt)} ${a.patient.name ?? ""} 예약 상세`}
                                             className={cn(chipClass(a), "flex w-full flex-col py-1 hover:opacity-80")}>
-                                            <span className="font-semibold">{formatTime(a.scheduledAt)}</span>
+                                            <span className="font-semibold tabular-nums">{formatTime(a.scheduledAt)}</span>
                                             <span className="truncate">{a.patient.name}</span>
                                         </button>
                                     </li>
