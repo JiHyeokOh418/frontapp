@@ -56,9 +56,11 @@ export const applyVerificationApi = async (body: VerificationCreateDTO): Promise
             id: Date.now(), userId: me.id, userName: me.name, userEmail: me.email,
             hospitalId: body.hospitalId, hospitalName: hospitals.find((h) => h.hospitalId === body.hospitalId)?.name ?? null,
             licenseNumber: body.licenseNumber, specialty: body.specialty, licenseFileUrl: body.licenseFileUrl,
+            requestType: body.requestType ?? "doctor", employmentFileUrl: body.employmentFileUrl ?? null,
             status: "pending", rejectReason: null, reviewedAt: null, createdAt: new Date().toISOString(),
         }
         myVerification.verification = created
+        myVerification.hospitalHasOwner = hospitals.find((h) => h.hospitalId === body.hospitalId)?.hasOwner ?? false
         return mockResponse(created)
     }
     try {
@@ -66,7 +68,8 @@ export const applyVerificationApi = async (body: VerificationCreateDTO): Promise
     } catch (error) {
         const { message, cause } = error as Error
         const status = message.split(" ").pop() ?? ""
-        const serverMessage = status === "400" && typeof cause === "string" ? cause : undefined
+        // 400·409 는 원인이 여럿(409: 이미 신청함 / 이미 오너가 있는 병원)이라 서버 문구를 먼저 쓴다
+        const serverMessage = (status === "400" || status === "409") && typeof cause === "string" ? cause : undefined
         throw new Error(serverMessage ?? APPLY_ERROR[status] ?? "가입 신청에 실패했어요. 잠시 후 다시 시도해 주세요.")
     }
 }
@@ -80,6 +83,7 @@ export const updateVerificationApi = async (body: VerificationCreateDTO): Promis
         Object.assign(current, {
             hospitalId: body.hospitalId, hospitalName: hospitals.find((h) => h.hospitalId === body.hospitalId)?.name ?? null,
             licenseNumber: body.licenseNumber, specialty: body.specialty, licenseFileUrl: body.licenseFileUrl,
+            requestType: body.requestType ?? "doctor", employmentFileUrl: body.employmentFileUrl ?? null,
         })
         return mockResponse(current)
     }

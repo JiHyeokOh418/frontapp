@@ -1,6 +1,6 @@
 "use client"
 
-import { ReactNode, useEffect } from "react"
+import { ReactNode, useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useForm, useWatch } from "react-hook-form"
@@ -12,7 +12,7 @@ import { useMyVerification, useSubmitDoctorJoin } from "@/hooks/doctor/useVerifi
 import { apiErrorMessage } from "@/lib/doctor"
 import { UserResponseDTO } from "@/types/auth/auth.type"
 import { ConsentPolicyDTO } from "@/types/consent/consent.type"
-import { DoctorJoinFormDTO, VerificationDTO } from "@/types/doctor/verification.type"
+import { DoctorJoinFormDTO, HospitalDTO, VerificationDTO } from "@/types/doctor/verification.type"
 import JoinStepper from "../../../_component/JoinStepper"
 import { SOCIAL, SocialIcon } from "../../../_component/SocialButtons"
 import HospitalSearch from "./HospitalSearch"
@@ -82,8 +82,9 @@ function DoctorInfoForm({ me, policies, editing }: { me: UserResponseDTO; polici
         { name: "licenseConsent", title: "의사 확인을 위한 면허 정보 수집·이용" },
     ]
 
+    const [hospitalHasOwner, setHospitalHasOwner] = useState(false)   // 고른 병원에 오너가 있으면 오너 신청 불가
     const {
-        register, handleSubmit, setValue, control,
+        register, handleSubmit, setValue, getValues, control,
         formState: {
             errors
         }
@@ -96,6 +97,8 @@ function DoctorInfoForm({ me, policies, editing }: { me: UserResponseDTO; polici
             licenseNumber: editing?.licenseNumber ?? "",
             licenseIssuedAt: "",
             licenseFile: null,
+            requestType: editing?.requestType ?? "doctor",
+            employmentFile: null,
             // 수정이면 신청할 때 이미 동의했다
             consents: editing ? Object.fromEntries(requiredPolicies.map((policy) => [policy.consentType, true])) : {},
             licenseConsent: !!editing
@@ -106,9 +109,18 @@ function DoctorInfoForm({ me, policies, editing }: { me: UserResponseDTO; polici
     useEffect(() => {
         register("hospitalId", { required: true })
         register("licenseFile", { required: !editing?.licenseFileUrl })   // 수정: 새 파일이 없으면 제출한 파일 그대로
+        register("employmentFile", { validate: (file, form) => form.requestType !== "owner" || !!file || !!editing?.employmentFileUrl })
     }, [register, editing])
 
     const licenseFile = useWatch({ control, name: "licenseFile" })
+    const employmentFile = useWatch({ control, name: "employmentFile" })
+    const requestType = useWatch({ control, name: "requestType" })
+
+    const onSelectHospital = (hospital: HospitalDTO | null) => {
+        setValue("hospitalId", hospital?.hospitalId ?? null, { shouldValidate: true })
+        setHospitalHasOwner(!!hospital?.hasOwner)
+        if (hospital?.hasOwner && getValues("requestType") === "owner") setValue("requestType", "doctor")
+    }
 
     const onSubmit = (form: DoctorJoinFormDTO) => {
         submit.mutate(
@@ -116,12 +128,15 @@ function DoctorInfoForm({ me, policies, editing }: { me: UserResponseDTO; polici
                 name: form.name.trim(),
                 consentTypes: requiredPolicies.map((policy) => policy.consentType),
                 licenseFile: form.licenseFile,
+                // 수정에서는 라디오가 비활성이라 원래 신청 종류로 본다
+                employmentFile: (editing?.requestType ?? form.requestType) === "owner" ? form.employmentFile : null,
                 editing,
                 verification: {
                     hospitalId: form.hospitalId as number,
                     licenseNumber: form.licenseNumber,
                     specialty: form.specialty,
-                    licenseConsent: form.licenseConsent
+                    licenseConsent: form.licenseConsent,
+                    requestType: form.requestType
                 }
                 // [API 없음] 면허 발급일(licenseIssuedAt)은 백엔드 DTO에 없어 보내지 않는다
             },
@@ -164,10 +179,25 @@ function DoctorInfoForm({ me, policies, editing }: { me: UserResponseDTO; polici
                 <HospitalSearch
                     initialName={editing?.hospitalName ?? ""}
                     inputClassName={cn(INPUT, "pr-9")}
-                    onSelect={(hospital) => setValue("hospitalId", hospital?.hospitalId ?? null, { shouldValidate: true })}
+                    onSelect={onSelectHospital}
                 />
                 {errors.hospitalId && <p className={ERROR}>병원을 검색해서 목록에서 선택해 주세요.</p>}
                 <p className={HINT}>검색 결과에서 근무하는 병원을 선택해 주세요.</p>
+            </Field>
+
+            {/* 신청 종류: 오너가 있는 병원은 오너 신청 불가, 수정에서는 바꿀 수 없다 (결정 사항) */}
+            <Field label="신청 종류">
+                <div role="radiogroup" aria-label="신청 종류" className="flex gap-4 text-body-l text-text-strong">
+                    {([["doctor", "일반 의사로 가입"], ["owner", "병원 대표(오너)로 가입"]] as const).map(([value, text]) => (
+                        <label key={value} className="flex cursor-pointer items-center gap-2 has-disabled:cursor-not-allowed has-disabled:text-text-weak">
+                            <input type="radio" value={value} className="accent-brand" {...register("requestType")}
+                                disabled={!!editing || (value === "owner" && hospitalHasOwner)} />
+                            {text}
+                        </label>
+                    ))}
+                </div>
+                {hospitalHasOwner && !editing && <p className={HINT}>이미 대표 의사가 있는 병원이에요.</p>}
+                {editing && <p className={HINT}>신청 종류는 수정할 수 없어요.</p>}
             </Field>
 
             <Field label="진료 분야">
@@ -231,6 +261,18 @@ function DoctorInfoForm({ me, policies, editing }: { me: UserResponseDTO; polici
                 {errors.licenseFile && <p className={ERROR}>면허증 파일을 올려 주세요.</p>}
                 {editing?.licenseFileUrl && <p className={HINT}>새 파일을 고르지 않으면 제출한 면허증을 그대로 써요.</p>}
             </Field>
+
+            {requestType === "owner" && (
+                <Field label="재직증명서 파일">
+                    <LicenseFileField
+                        label="재직증명서"
+                        file={employmentFile}
+                        onChange={(file) => setValue("employmentFile", file, { shouldValidate: true })}
+                    />
+                    {errors.employmentFile && <p className={ERROR}>재직증명서 파일을 올려 주세요.</p>}
+                    {editing?.employmentFileUrl && <p className={HINT}>새 파일을 고르지 않으면 제출한 재직증명서를 그대로 써요.</p>}
+                </Field>
+            )}
 
             <p className="rounded-r8 bg-brand-soft px-3.5 py-3 text-caption text-text-body">
                 면허증의 이름 · 면허번호 · 발급일이 입력한 내용과 같아야 확인이 빨라요. 글자가 잘 보이게 찍어 주세요.
