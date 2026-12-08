@@ -61,11 +61,19 @@ const chipClass = (a: DoctorAppointmentDTO) => cn(
 /** 심리검사 표시 아이콘: 색만으로 종류를 나누지 않게 함께 붙인다 */
 const ExamIcon = () => <ClipboardList size={11} strokeWidth={2.4} aria-hidden="true" className="mr-0.5 inline shrink-0 align-[-1px]" />
 
-/** 날짜 숫자: 오늘은 채운 파란 원 (고른 날짜의 파란 테두리와 모양을 나눈다) */
+/** 날짜 숫자: 오늘은 잉크색 원에 은은한 그림자 (진료 칩, 고른 날짜의 파란 테두리와 색·모양을 나눈다) */
 const dayNumberClass = (isToday: boolean) => cn(
     "flex size-7 shrink-0 items-center justify-center rounded-full tabular-nums",
-    isToday ? "bg-brand font-bold text-white" : "text-text-strong"
+    isToday
+        ? "bg-today font-bold text-white shadow-[0_2px_8px_rgb(26_29_36/0.3)]"
+        : "text-text-strong"
 )
+
+/** 오늘 칸: 위쪽 가는 잉크색 선과 아래로 옅어지는 회색 배경 */
+const TODAY_CELL = "relative bg-linear-to-b from-tag-bg to-transparent before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-today"
+
+/** '오늘' 글자: 작고 자간을 벌린 잉크색 글자 */
+const TODAY_LABEL = "text-caption-s font-semibold tracking-[0.08em] text-today"
 
 /** 고른 날짜: 칸 안쪽 파란 테두리 */
 const SELECTED = "ring-2 ring-inset ring-brand"
@@ -194,12 +202,13 @@ function MonthCalendar({ month, today, selected, onSelect, onCreate }: {
                                 className={cn(
                                     "flex min-h-28 min-w-0 flex-col items-stretch gap-1 border-b border-line p-1.5 text-left",
                                     i % 7 !== 6 && "border-r border-r-tag-bg",
-                                    !inMonth && "bg-surface-sub/70",
+                                    isToday ? TODAY_CELL : !inMonth && "bg-surface-sub/70",
                                     isSelected ? SELECTED : "hover:bg-surface-sub"
                                 )}
                             >
                                 <span className={cn("flex items-center gap-1 text-caption", !inMonth && "opacity-50")}>
                                     <span className={dayNumberClass(isToday)}>{+d.slice(8, 10)}</span>
+                                    {isToday && <span className={cn(TODAY_LABEL, "ml-auto pr-1")}>오늘</span>}
                                 </span>
                                 {isPending && inMonth && +d.slice(8, 10) % 3 === 1 && <Skeleton className="h-4 rounded-r6" />}
                                 {items.slice(0, MONTH_CHIPS).map((a) => (
@@ -240,13 +249,15 @@ function WeekCalendar({ days, today, selected, onSelect, onOpen }: {
                         <div key={d} className={cn(
                             "flex min-h-[420px] min-w-0 flex-col",
                             i % 7 !== 6 && "border-r border-r-tag-bg",
+                            isToday && TODAY_CELL,
                             isSelected && SELECTED
                         )}>
                             <button type="button" onClick={() => onSelect(d)} aria-pressed={isSelected}
                                 aria-current={isToday ? "date" : undefined} aria-label={`${formatKoreanDate(d)}${isToday ? " 오늘" : ""}`}
                                 className="flex flex-col items-center gap-0.5 border-b border-line py-2 hover:bg-surface-sub">
-                                <span className={cn("text-caption", isToday ? "font-semibold text-brand-strong" : "text-text-weak")}>{WEEK[i]}</span>
+                                <span className={cn("text-caption", isToday ? "font-semibold text-today" : "text-text-weak")}>{WEEK[i]}</span>
                                 <span className={cn(dayNumberClass(isToday), "text-body-m-bold")}>{+d.slice(8, 10)}</span>
+                                {isToday && <span className={TODAY_LABEL}>오늘</span>}
                             </button>
                             <ul className="flex flex-col gap-1 p-1.5">
                                 {isPending && <li><Skeleton className="h-9 rounded-r6" /></li>}
