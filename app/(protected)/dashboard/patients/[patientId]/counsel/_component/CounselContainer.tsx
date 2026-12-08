@@ -10,21 +10,26 @@ import { chatHistoryHref, formatMDWeekTime, sessionDuration, usePatientId } from
 import { useChatSessionDetail, useChatSessions } from "@/hooks/doctor/useChat"
 
 // AI 상담 탭: 왼쪽 상담 목록(1) : 오른쪽 상세(3) — 1280 실측 250 / 749
+const PAGE_SIZE = 4
+
 export default function CounselContainer() {
     const patientId = usePatientId()
-    const { data: page } = useChatSessions(patientId, { limit: 4 })
-    const sessions = page?.items ?? []
+    const [page, setPage] = useState(0)
+    const { data } = useChatSessions(patientId, { offset: page * PAGE_SIZE, limit: PAGE_SIZE })
+    const sessions = data?.items ?? []
+    const totalPages = data?.totalPages ?? 1
     const [picked, setPicked] = useState<number>()
+    const goPage = (p: number) => { setPage(p); setPicked(undefined) }
     const selectedId = picked ?? sessions[0]?.id
     const { data: detail } = useChatSessionDetail(selectedId)
 
-    if (page && sessions.length === 0) return <p className="text-caption text-text-weak">AI 상담 기록이 없습니다.</p>
+    if (data && sessions.length === 0) return <p className="text-caption text-text-weak">AI 상담 기록이 없습니다.</p>
 
     return (
         <div className="grid grid-cols-[1fr_3fr] gap-4">
             <div className="flex min-w-0 flex-col gap-2">
-                {/* '최근 7일 N회' = 디자인 문구. 백엔드 목록은 기간 필터 없이 전체 건수(totalCount)를 준다 */}
-                <div className="text-caption-s text-text-sub">상담 목록 · 최근 7일 {page?.totalCount ?? 0}회</div>
+                {/* 전체 건수(totalCount). 기간 필터 없음 */}
+                <div className="text-caption-s text-text-sub">상담 목록 · 전체 {data?.totalCount ?? 0}회</div>
                 {sessions.map((s) => {
                     const active = s.id === selectedId
                     return (
@@ -46,6 +51,14 @@ export default function CounselContainer() {
                         </button>
                     )
                 })}
+                {/* 오래된 상담으로 넘기기: GET .../chat-sessions?offset= (4개씩, 최신순) */}
+                {totalPages > 1 && (
+                    <div className="flex items-center justify-between text-caption-s text-text-sub">
+                        <button type="button" disabled={page === 0} onClick={() => goPage(page - 1)} className={cn(buttonVariants({ variant: "outline", size: "md" }), "border-border-input")}>‹ 최근</button>
+                        <span>{page + 1} / {totalPages}</span>
+                        <button type="button" disabled={page + 1 >= totalPages} onClick={() => goPage(page + 1)} className={cn(buttonVariants({ variant: "outline", size: "md" }), "border-border-input")}>이전 상담 ›</button>
+                    </div>
+                )}
             </div>
 
             <div className="flex min-w-0 flex-col gap-3">
