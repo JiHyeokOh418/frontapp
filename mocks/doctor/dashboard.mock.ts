@@ -10,7 +10,7 @@ export const doctorProfile: DoctorProfileDTO = {
 // 오늘 예약 9건 · 완료 2 (미확인 위험 알림 수는 risk.mock 에서 센다)
 export const todayCounts = { todayCount: 9, completedCount: 2, waitingCount: 5 }
 
-// [API 없음] 디자인에만 있는 통계
+// GET /doctor/dashboard/stats (디자인 샘플 값)
 export const dashboardStats: DashboardStatsDTO = {
     patientCount: { active: 36, ended: 6 },
     riskEventCount7d: 5,

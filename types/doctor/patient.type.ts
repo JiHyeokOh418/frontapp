@@ -1,6 +1,5 @@
 // 의사 웹 - 환자 (목록·헤더·척도·사전 문진·감정 리포트)
 // 필드 기준: realrealERD-snapshot_2026-11-24.json + backapp feat/doctor-main doctor_schema.py (camelCase)
-// [API 없음] = 디자인에는 있지만 응답에 없는 값 (mock으로만 채움, 실제 서버 응답에서는 undefined)
 // [ERD에 없음] = ERD 칼럼으로도 만들 수 없는 값
 
 /** risk_events.level */
