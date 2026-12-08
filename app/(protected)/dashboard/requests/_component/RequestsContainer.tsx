@@ -53,7 +53,7 @@ export default function RequestsContainer() {
                     ]}
                 />
                 <button type="button" onClick={() => { pending.refetch(); current.refetch() }} disabled={current.isFetching}
-                    className="text-caption text-brand-strong hover:underline disabled:opacity-50">
+                    className={adminButton("secondary", "sm")}>
                     새로고침
                 </button>
             </div>
