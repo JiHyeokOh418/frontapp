@@ -29,7 +29,7 @@ const LEVEL_ORDER: Record<RiskLevel, number> = { high: 0, medium: 1, low: 2 }
 const SUB_CHIP = "rounded-r6 border border-line-strong px-2 py-0.5 text-micro text-text-sub"
 
 // D2 위험 알림: 담당 환자 전체의 위험 감지를 한곳에서 보고 처리한다
-// [API 없음] 요약 숫자·검색·위험도/출처 필터·페이지 API가 없어 받은 목록으로 화면에서 계산한다
+// 목록은 GET /doctor/risk-events?status=all 1번. 요약 숫자·탭 건수·검색·위험도/출처 필터·페이지는 받은 목록으로 화면에서 계산한다
 // [API 없음] 실시간 갱신 없음 (화면을 열 때·처리한 뒤에 다시 조회)
 export default function RiskListContainer() {
     const today = useToday()
@@ -54,20 +54,12 @@ export default function RiskListContainer() {
         router.replace(`${pathname}?${query}`, { scroll: false })
     }
 
-    // ponytail: 목록 API가 상태 1개씩만 받아 4번 부른다 (건수·'전체' 탭용). 상태 여러 개·건수 API가 생기면 한 번으로 줄인다
-    const queries: Record<RiskStatus, ReturnType<typeof useRiskEvents>> = {
-        open: useRiskEvents("open"),
-        on_hold: useRiskEvents("on_hold"),
-        reviewed: useRiskEvents("reviewed"),
-        escalated: useRiskEvents("escalated"),
-    }
-    const used = tab === "all" ? Object.values(queries) : [queries[tab]]
-    const isPending = used.some((x) => x.isPending)
-    const error = used.find((x) => x.isError)?.error
-    const open = queries.open.data ?? []
+    // ponytail: 전체 상태를 한 번에 받아 화면에서 나눈다. 건수가 수천 건이 되면 서버 페이지·필터로 바꾼다
+    const { data: all = [], isPending, error } = useRiskEvents("all")
+    const byStatus = (s: RiskStatus) => all.filter((e) => e.status === s)
+    const open = byStatus("open")
 
-    const rows = used
-        .flatMap((x) => x.data ?? [])
+    const rows = (tab === "all" ? all : byStatus(tab))
         .filter((e) => (!level || e.level === level) && (!origin || e.origin === origin) && (!q.trim() || e.patient.name?.includes(q.trim())))
         .sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || b.createdAt.localeCompare(a.createdAt))  // 서버 정렬과 같게
     const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
@@ -89,7 +81,7 @@ export default function RiskListContainer() {
                 {summary.map(([label, value, hint]) => (
                     <Card key={label} className="flex flex-col gap-1.5 rounded-r16 border border-line px-5 py-[18px]">
                         <span className="text-caption text-text-sub">{label}</span>
-                        {queries.open.isPending
+                        {isPending
                             ? <Skeleton className="h-[30px] w-14 rounded-r6" />
                             : <span className="text-display text-text-strong">{value}<span className="ml-0.5 text-body-l font-medium text-text-sub">건</span></span>}
                         <span className="text-caption text-text-weak">{hint}</span>
@@ -103,7 +95,7 @@ export default function RiskListContainer() {
                         label="처리 상태" value={tab} onChange={(t) => setQuery({ status: t === "open" ? null : t })}
                         options={[
                             { value: "open", label: `미확인 ${open.length}` },
-                            { value: "on_hold", label: `보류 ${queries.on_hold.data?.length ?? 0}` },
+                            { value: "on_hold", label: `보류 ${byStatus("on_hold").length}` },
                             { value: "reviewed", label: "확인함" },
                             { value: "all", label: "전체" },
                         ]}
