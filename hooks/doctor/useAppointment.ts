@@ -1,8 +1,8 @@
 // 진료 예약 훅. 보내기 성공 → 예약 목록과 메인 요약을 다시 조회
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
-    cancelAppointmentApi, createAppointmentApi, getAppointmentApi, getAppointmentsApi, getMonthAppointmentsApi, getPatientAppointmentsApi,
-    getRoomsApi, rescheduleAppointmentApi, updateAppointmentStatusApi
+    cancelAppointmentApi, createAppointmentApi, getAppointmentApi, getAppointmentsApi, getAppointmentsInRangeApi,
+    getPatientAppointmentsApi, getRoomsApi, rescheduleAppointmentApi, updateAppointmentStatusApi
 } from "@/api/doctor/appointment.api"
 import { dashboardKeys } from "./useDashboard"
 import { invalidatePatientProfiles } from "./usePatient"
@@ -19,11 +19,11 @@ export const usePatientAppointments = (patientId: number, month?: string) =>
         queryFn: () => getPatientAppointmentsApi(patientId, month),
     })
 
-// 한 달 예약 (취소 포함. 예약 키 아래에 두어 예약을 바꾸면 함께 다시 조회)
-export const useMonthAppointments = (month: string) =>
-    useQuery({ queryKey: [...appointmentKeys.all, "month", month], queryFn: () => getMonthAppointmentsApi(month) })
+// 기간 예약 (일정 관리 월·주 달력). 예약 키 아래에 두어 예약을 바꾸면 함께 다시 조회
+export const useAppointmentsInRange = (start: string, end: string) =>
+    useQuery({ queryKey: [...appointmentKeys.all, "range", start, end], queryFn: () => getAppointmentsInRangeApi(start, end) })
 
-// 예약 1건 (예약 상세 팝업)
+// 예약 1건 상세 (예약 상세 팝업)
 export const useAppointment = (appointmentId: number) =>
     useQuery({ queryKey: [...appointmentKeys.all, "detail", appointmentId], queryFn: () => getAppointmentApi(appointmentId) })
 

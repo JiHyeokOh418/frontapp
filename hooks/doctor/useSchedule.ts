@@ -7,8 +7,8 @@ import { DoctorScheduleCreateDTO, DoctorScheduleUpdateDTO } from "@/types/doctor
 
 const scheduleKeys = { all: ["doctor", "schedules"] as const }
 
-export const usePatientSchedules = (patientId: number) =>
-    useQuery({ queryKey: [...scheduleKeys.all, patientId], queryFn: () => getPatientSchedulesApi(patientId) })
+export const usePatientSchedules = (patientId: number, month: string) =>
+    useQuery({ queryKey: [...scheduleKeys.all, patientId, month], queryFn: () => getPatientSchedulesApi(patientId, month) })
 
 const useInvalidateSchedules = () => {
     const queryClient = useQueryClient()
