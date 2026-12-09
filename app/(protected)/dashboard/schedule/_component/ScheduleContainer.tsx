@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { ClipboardList } from "lucide-react"
 import Avatar from "@/components/doctor/Avatar"
@@ -13,6 +14,8 @@ import { cn } from "@/lib/utils"
 import { addDays, apiErrorMessage, formatKoreanDate, formatTime, genderAge, shiftMonth, useToday, weekday } from "@/lib/doctor"
 import { useAppointment, useAppointments, useAppointmentsInRange } from "@/hooks/doctor/useAppointment"
 import { DoctorAppointmentDTO } from "@/types/doctor/appointment.type"
+import { AdminDialog } from "@/app/admin/(console)/_component/Dialog"
+import { adminButton } from "@/app/admin/_component/buttonStyles"
 import AppointmentDetailDialog from "./AppointmentDetailDialog"
 import AppointmentFormDialog from "./AppointmentFormDialog"
 
@@ -140,7 +143,20 @@ export default function ScheduleContainer() {
                 <DayList date={date} onOpen={openDetail} onCreate={() => setDialog({ type: "create" })} />
             </div>
 
-            {dialog?.type === "create" && <AppointmentFormDialog mode="create" date={date < today ? today : date} onClose={() => setDialog(null)} />}
+            {/* 환자 진료 예약은 진료 요청(새 환자)·환자 상세(담당 환자)에서만 등록한다 (12-09 결정 D6) */}
+            {dialog?.type === "create" && (
+                <AdminDialog
+                    title="환자 예약은 다른 화면에서 등록해요"
+                    description="새 환자는 진료 요청 화면에서 예약을 확정하고, 담당 환자는 환자 상세에서 예약을 추가해요."
+                    pending={false}
+                    onClose={() => setDialog(null)}
+                    // 이동할 때 닫는다: 떠난 화면이 숨겨진 채 남아 열린 모달이 다음 화면 클릭을 막는다
+                    footer={<>
+                        <Link href="/dashboard/requests?tab=connected" onClick={() => setDialog(null)} className={adminButton("secondary")}>진료 요청 화면</Link>
+                        <Link href="/dashboard/patients" onClick={() => setDialog(null)} className={adminButton("primary")}>환자 목록</Link>
+                    </>}
+                />
+            )}
             {dialog?.type === "reschedule" && <AppointmentFormDialog mode="reschedule" appointment={dialog.appointment} onClose={() => setDialog(null)} />}
             {dialog?.type === "detail" && <DetailOpener id={dialog.id} setDialog={setDialog} />}
         </div>
