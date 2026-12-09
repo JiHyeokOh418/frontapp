@@ -32,6 +32,25 @@ export const careRequests: CareRequestDTO[] = [
         memo: null, requestStatus: "expired", contactStatus: "no_response",
         sentAt: kstAfter(-86400), expiresAt: kstAfter(-86340),
     },
+    // 종료 탭 칩 확인용 (12-09 결정 D1): 진료 완료 / 다른 병원과 연결 / 연결 후 24시간 만료
+    {
+        ...base, requestId: 117, requestCode: "R-000117", requestType: "treatment", preferredTime: "평일 오전",
+        memo: null, requestStatus: "booked", contactStatus: "available",
+        sentAt: kstAfter(-5 * 86400), expiresAt: kstAfter(-5 * 86400 + 60), respondedAt: kstAfter(-5 * 86400 + 30),
+        patient: { id: 45, name: "한지민" }, isNewPatient: false,
+        appointment: { appointmentId: 9117, scheduledAt: kstAfter(-3 * 86400), endAt: null, contactMethod: "phone", status: "completed", createdAt: kstAfter(-5 * 86400 + 600) },
+    },
+    {
+        ...base, requestId: 116, requestCode: "R-000116", requestType: "consult", preferredTime: null,
+        memo: null, requestStatus: "connected", contactStatus: "no_response",
+        sentAt: kstAfter(-2 * 86400), expiresAt: kstAfter(-2 * 86400 + 60),
+    },
+    {
+        ...base, requestId: 115, requestCode: "R-000115", requestType: "treatment", preferredTime: "주말",
+        memo: null, requestStatus: "expired", contactStatus: "available",
+        sentAt: kstAfter(-3 * 86400), expiresAt: kstAfter(-3 * 86400 + 60), respondedAt: kstAfter(-3 * 86400 + 20),
+        patient: { id: 46, name: "문서윤" }, isNewPatient: true,
+    },
 ]
 
 export const requestMessages: (RequestMessageDTO & { requestId: number })[] = [

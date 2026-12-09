@@ -14,7 +14,7 @@ import { useRooms } from "@/hooks/doctor/useAppointment"
 import {
     useConfirmCareAppointment, useRequestMessages, useRespondCareRequest, useSendRequestMessage
 } from "@/hooks/doctor/useCareRequest"
-import { CareRequestDTO } from "@/types/doctor/careRequest.type"
+import { CareRequestDTO, CareRequestTab } from "@/types/doctor/careRequest.type"
 
 const TYPE_LABEL = { consult: "상담", treatment: "진료" } as const
 const MODE_LABEL = { nearby: "근처 병원", direct: "직접 요청" } as const
@@ -99,29 +99,36 @@ function DeadlineChip({ left, className }: { left: number; className?: string })
     )
 }
 
-/** 종료된 요청의 [칩, 안내 문구]: 어려움 응답 / 환자 취소 / 만료 */
+/** 종료된 요청의 [칩, 안내 문구]: 위에서 먼저 맞는 것 (12-09 결정 D1) */
 const closedStatus = (request: CareRequestDTO) =>
     request.contactStatus === "declined" ? ["어려움으로 응답함", "어려움으로 응답해 요청이 종료됐습니다."]
         : request.requestStatus === "cancelled" ? ["취소됨", "환자가 요청을 취소했습니다."]
-            : ["만료됨", "응답 마감이 지나 요청이 종료됐습니다."]
+            : (request.requestStatus === "connected" || request.requestStatus === "booked") && !request.patient
+                ? ["다른 병원과 연결", "다른 병원이 먼저 연결해 요청이 종료됐습니다."]
+                : request.appointment?.status === "completed" ? ["진료 완료", "진료를 마친 요청입니다."]
+                    : request.appointment?.status === "cancelled" ? ["예약 취소", "예약이 취소된 요청입니다."]
+                        : request.appointment?.status === "no_show" ? ["미방문", "환자가 예약에 오지 않았습니다."]
+                            : request.requestStatus === "expired" && request.contactStatus === "available"
+                                ? ["만료됨", "연결 후 24시간 안에 예약이 확정되지 않아 종료됐습니다."]
+                                : ["만료됨", "응답 마감이 지나 요청이 종료됐습니다."]
 
 /** 목록 줄의 남은 시간 칩 (1초마다 줄어든다) */
 function ListDeadline({ expiresAt }: { expiresAt: string }) {
     return <DeadlineChip left={useSecondsLeft(expiresAt)} />
 }
 
-/** 목록 오른쪽 상태: 응답 대기 탭은 남은 시간, 그 밖은 상태 칩 */
-function ListStatus({ request, pending }: { request: CareRequestDTO; pending: boolean }) {
-    if (pending) return <ListDeadline expiresAt={request.expiresAt} />
+/** 목록 오른쪽 상태: 응답 대기 탭은 남은 시간, 종료 탭은 종료 칩, 연결됨 탭은 예약 확정·예약 전 */
+function ListStatus({ request, tab }: { request: CareRequestDTO; tab: CareRequestTab }) {
+    if (tab === "pending") return <ListDeadline expiresAt={request.expiresAt} />
+    if (tab === "closed") return <StatusChip tone="wait" className="rounded-full bg-line text-micro">{closedStatus(request)[0]}</StatusChip>
     if (request.requestStatus === "booked") return <StatusChip tone="done" className="rounded-full text-micro">예약 확정</StatusChip>
     // connected = 예약 전 (탭 이름 '연결됨'과 겹쳐 확정된 것처럼 읽혀서 바꿈, 12-09 사용자 피드백)
-    if (request.requestStatus === "connected") return <StatusChip tone="plan" className="rounded-full text-micro">예약 전</StatusChip>
-    return <StatusChip tone="wait" className="rounded-full bg-line text-micro">{closedStatus(request)[0]}</StatusChip>
+    return <StatusChip tone="plan" className="rounded-full text-micro">예약 전</StatusChip>
 }
 
 // 받은편지함 목록 1줄: 이름(요청 번호) · 종류·희망 시간대 · 상태. 누르면 오른쪽 상세에 연다
-export function RequestListItem({ request, pending, selected, onSelect }: {
-    request: CareRequestDTO; pending: boolean; selected: boolean; onSelect: () => void
+export function RequestListItem({ request, tab, selected, onSelect }: {
+    request: CareRequestDTO; tab: CareRequestTab; selected: boolean; onSelect: () => void
 }) {
     return (
         <button type="button" onClick={onSelect} aria-current={selected || undefined}
@@ -136,7 +143,7 @@ export function RequestListItem({ request, pending, selected, onSelect }: {
                     {[TYPE_LABEL[request.requestType], request.preferredTime].filter(Boolean).join(" · ")}
                 </span>
             </span>
-            <ListStatus request={request} pending={pending} />
+            <ListStatus request={request} tab={tab} />
         </button>
     )
 }
@@ -307,7 +314,7 @@ export function BookedCard({ request }: { request: CareRequestDTO }) {
     )
 }
 
-// 종료: 만료·어려움 응답·환자 취소. 회색 카드, 버튼 없음
+// 종료: 만료·어려움 응답·환자 취소·다른 병원 연결·진료 완료·예약 취소·미방문. 회색 카드, 버튼 없음
 export function ClosedCard({ request }: { request: CareRequestDTO }) {
     const [badge, message] = closedStatus(request)
     return (

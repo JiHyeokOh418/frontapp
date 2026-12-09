@@ -78,7 +78,7 @@ export default function RequestsContainer() {
                         {current.isError && <p role="alert" className="py-4 text-caption text-risk-high">{apiErrorMessage(current.error)}</p>}
                         {rows?.length === 0 && <EmptyState className="py-16" title={EMPTY[tab][0]} description={EMPTY[tab][1]} />}
                         {rows?.map((r) => (
-                            <RequestListItem key={r.requestId} request={r} pending={tab === "pending"}
+                            <RequestListItem key={r.requestId} request={r} tab={tab}
                                 selected={r.requestId === selected?.requestId} onSelect={() => go(tab, r.requestId)} />
                         ))}
                     </div>
