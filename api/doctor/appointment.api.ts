@@ -1,7 +1,7 @@
 // 진료 예약 (D-15 ~ D-19)
 import { mockResponse, USE_MOCK } from "@/api/client"
 import { doctorRequest } from "./request"
-import { MOCK_TODAY } from "@/lib/doctor"
+import { MOCK_TODAY, mockNow } from "@/lib/doctor"
 import { todayCounts } from "@/mocks/doctor/dashboard.mock"
 import { monthAppointments, patientAppointments, rooms, todayAppointments } from "@/mocks/doctor/appointment.mock"
 import { patients } from "@/mocks/doctor/patient.mock"
@@ -73,8 +73,6 @@ export const getPatientAppointmentsApi = async (patientId: number, month?: strin
     }
     return doctorRequest<PatientAppointmentsDTO>(`/patients/${patientId}/appointments`, { query: { month } })
 }
-
-const mockNow = () => `${MOCK_TODAY}T${new Date().toTimeString().slice(0, 5)}:00+09:00`
 
 // mock 예약 찾기. 메인 배열의 예약은 상세 필드가 없어 빈 값으로 채운다 (같은 객체를 바꿔 모든 화면에 반영)
 const findMock = (appointmentId: number): AppointmentDetailDTO => {

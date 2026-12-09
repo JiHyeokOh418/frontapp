@@ -12,6 +12,9 @@ import { RiskEventActionDTO, RiskOrigin, RiskStatus } from "@/types/doctor/risk.
 /** mock 모드의 '오늘' = 디자인 날짜 */
 export const MOCK_TODAY = "2026-11-27"
 
+/** mock 모드의 지금 시각 (MOCK_TODAY + 지금 시:분, KST) */
+export const mockNow = () => `${MOCK_TODAY}T${new Date().toTimeString().slice(0, 5)}:00+09:00`
+
 /** 오늘 날짜 (YYYY-MM-DD, KST). 실제 모드는 현재 시각을 읽으므로 Suspense 안에서 쓴다 */
 export const useToday = (): string => {
     if (USE_MOCK) return MOCK_TODAY

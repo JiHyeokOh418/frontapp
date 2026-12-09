@@ -1,9 +1,9 @@
 "use client"
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ReactNode, useState } from "react";
-import { setSessionExpiredHandler } from "@/api/client";
-import useAuthStore from "@/stores/useAuthStore";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { ReactNode, useState } from "react"
+import { setSessionExpiredHandler } from "@/api/client"
+import useAuthStore from "@/stores/useAuthStore"
 
 // 예전 버전이 localStorage 에 남긴 로그인 정보(auth-store)를 지운다
 if (typeof window !== "undefined") localStorage.removeItem("auth-store")
@@ -46,5 +46,5 @@ export default function ReactQueryProvider({children}: ReactQueryProviderProps) 
         <QueryClientProvider client={queryClient}>
             {children}
         </QueryClientProvider>
-    );
+    )
 }

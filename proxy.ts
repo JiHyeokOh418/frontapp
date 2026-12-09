@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
-import { NextRequest } from "next/server";
+import { NextResponse } from "next/server"
+import { NextRequest } from "next/server"
 
 // Next 16: middleware.ts → proxy.ts (함수 이름도 proxy)
 // 서버에서는 HttpOnly 쿠키를 읽을 수 있으므로 refresh_token 유무로 주소를 막는다.
@@ -9,7 +9,7 @@ export function proxy(request: NextRequest) {
     if (process.env.NEXT_PUBLIC_USE_MOCK === "true") return NextResponse.next()
 
     const refreshToken = request.cookies.get("refresh_token")
-    const { pathname } = request.nextUrl;
+    const { pathname } = request.nextUrl
 
     // [로그인 전용 경로 차단]
     if(!refreshToken && (

@@ -1,4 +1,4 @@
-import localFont from 'next/font/local'
+import localFont from "next/font/local"
 
 // 의사 웹 기본 서체: Pretendard → Noto Sans KR (디자인 '마인드브릿지 의사 페이지' 기준)
 // - 디자인에서 쓰는 굵기 400 · 500 · 600 · 700 만 불러온다

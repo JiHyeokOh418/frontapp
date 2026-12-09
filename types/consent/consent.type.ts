@@ -11,31 +11,31 @@ export type ConsentType =
     | "location"
     | "nearby_hospital_sharing"
     | "overseas_transfer"
-    | "doctor_license";   // 의사 승인 신청 body 의 licenseConsent 로만 받는다 (/consents/me 로 보내면 400)
+    | "doctor_license"   // 의사 승인 신청 body 의 licenseConsent 로만 받는다 (/consents/me 로 보내면 400)
 
 /** GET /consents/policies (ConsentPolicyResponseDTO). isRequired 는 로그인 사용자의 role 기준 */
 export interface ConsentPolicyDTO {
-    consentType: ConsentType;
-    title: string;
-    isSensitive: boolean;
-    isRequired: boolean;
-    version: string;
+    consentType: ConsentType
+    title: string
+    isSensitive: boolean
+    isRequired: boolean
+    version: string
 }
 
 /** 내 동의 상태 1개 (ConsentStatusResponseDTO) */
 export interface ConsentStatusDTO extends ConsentPolicyDTO {
-    agreed: boolean;
-    agreedVersion: string | null;
-    updatedAt: string | null;
+    agreed: boolean
+    agreedVersion: string | null
+    updatedAt: string | null
 }
 
 /** GET·POST /consents/me (MyConsentsResponseDTO) */
 export interface MyConsentsDTO {
-    requiredCompleted: boolean;
-    items: ConsentStatusDTO[];
+    requiredCompleted: boolean
+    items: ConsentStatusDTO[]
 }
 
 /** POST /consents/me (ConsentUpdateRequestDTO): 보낸 항목만 바뀐다 */
 export interface ConsentUpdateDTO {
-    items: { consentType: ConsentType; agreed: boolean }[];
+    items: { consentType: ConsentType; agreed: boolean }[]
 }

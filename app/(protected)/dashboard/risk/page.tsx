@@ -1,6 +1,6 @@
-import { Suspense } from "react";
-import ClientOnly from "@/app/(protected)/_component/ClientOnly";
-import RiskListContainer from "./_component/RiskListContainer";
+import { Suspense } from "react"
+import ClientOnly from "@/app/(protected)/_component/ClientOnly"
+import RiskListContainer from "./_component/RiskListContainer"
 
 // D2 위험 알림 목록 + 상세 패널 (디자인: 마인드브릿지 의사 웹 미구현 화면 / Risk.dc.html. 화면-23)
 // 사용 API: GET /doctor/risk-events?status=, GET /doctor/risk-events/{id},
@@ -13,5 +13,5 @@ export default function page() {
                 <RiskListContainer />
             </ClientOnly>
         </Suspense>
-    );
+    )
 }

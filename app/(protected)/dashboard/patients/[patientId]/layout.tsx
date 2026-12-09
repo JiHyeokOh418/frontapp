@@ -1,9 +1,9 @@
-import { Suspense } from "react";
-import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
-import ClientOnly from "@/app/(protected)/_component/ClientOnly";
-import PatientHeader from "./_component/PatientHeader";
-import PatientTabs from "./_component/PatientTabs";
+import { Suspense } from "react"
+import Link from "next/link"
+import { ChevronLeft } from "lucide-react"
+import ClientOnly from "@/app/(protected)/_component/ClientOnly"
+import PatientHeader from "./_component/PatientHeader"
+import PatientTabs from "./_component/PatientTabs"
 
 // ③ 환자 상세 공통: 환자 목록 링크 · 환자 헤더 · 탭 (탭 내용만 하위 페이지로 바뀐다)
 // 헤더·탭은 [patientId]·현재 주소를 읽으므로 Suspense 안에 둔다 (cacheComponents)
@@ -21,5 +21,5 @@ export default function PatientLayout({ children }: LayoutProps<"/dashboard/pati
             </Suspense>
             <section className="page-enter min-w-0 rounded-r14 bg-white p-[18px]">{children}</section>
         </div>
-    );
+    )
 }

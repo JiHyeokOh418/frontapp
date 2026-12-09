@@ -1,6 +1,6 @@
-import { Suspense } from "react";
-import Sidebar from "./_component/Sidebar";
-import ClientOnly from "./_component/ClientOnly";
+import { Suspense } from "react"
+import Sidebar from "./_component/Sidebar"
+import ClientOnly from "./_component/ClientOnly"
 
 // 의사 웹 (로그인 후) 공통 레이아웃: 사이드바 + 본문 (디자인 그대로, 팝업 구조 없음)
 // - 배치는 모니터와 상관없이 같다: 최소 폭 1280px(좁으면 가로 스크롤), 최대 폭 1600px(넓으면 가운데 정렬)
@@ -9,7 +9,7 @@ import ClientOnly from "./_component/ClientOnly";
 // - usePathname·useParams·현재 시각을 쓰므로 cacheComponents 설정에서 Suspense 안에 둔다
 // - 움직임(iOS 느낌)은 .doctor-motion·.page-stagger 로 켠다 (app/globals.css)
 export default function ProtectedLayout({ children }: LayoutProps<"/">) {
-    const sidebarSpace = <div className="w-45 shrink-0" />;
+    const sidebarSpace = <div className="w-45 shrink-0" />
     return (
         <div className="doctor-motion min-h-screen min-w-[1280px] bg-page">
             <div className="mx-auto flex max-w-page gap-4 px-4">
@@ -22,5 +22,5 @@ export default function ProtectedLayout({ children }: LayoutProps<"/">) {
                 <main className="page-stagger min-w-0 flex-1 py-4">{children}</main>
             </div>
         </div>
-    );
+    )
 }

@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ChevronDown, Search } from "lucide-react"
+import { Search } from "lucide-react"
 import Avatar from "@/components/doctor/Avatar"
 import Card from "@/components/doctor/Card"
 import RiskBadge from "@/components/doctor/RiskBadge"
@@ -14,6 +14,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { ageOf, formatMD, formatMDTime, GENDER_LABEL, RISK_GRADE_LABEL, riskGrade, useToday } from "@/lib/doctor"
 import { usePatients } from "@/hooks/doctor/usePatient"
+import { FilterSelect } from "@/app/admin/(console)/_component/ListControls"
 import { CareStatus, RiskGrade } from "@/types/doctor/patient.type"
 
 const PAGE_SIZE = 10
@@ -31,21 +32,6 @@ const COLUMNS = [
 ] as const
 
 const TD = "h-[46px] border-t border-line px-2.5 text-caption whitespace-nowrap"
-
-// 필터 선택 상자 (디자인: '진료 상태 전체 ˅')
-function FilterSelect({ label, value, onChange, options }: {
-    label: string; value: string; onChange: (v: string) => void; options: [string, string][]
-}) {
-    return (
-        <label className="relative flex h-8 items-center gap-1.5 rounded-r8 border border-border-input bg-white pr-7 pl-2.5 text-caption">
-            <span className="text-text-weak">{label}</span>
-            <select value={value} onChange={(e) => onChange(e.target.value)} className="appearance-none bg-transparent font-semibold outline-none">
-                {options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
-            </select>
-            <ChevronDown size={14} strokeWidth={1.7} aria-hidden="true" className="pointer-events-none absolute right-2.5" />
-        </label>
-    )
-}
 
 // F-02 환자 목록: GET /doctor/patients?tab=&date=&q=
 // 위험도 칩·진료 상태·페이지 나누기는 API에 없어 받은 목록을 화면에서 거른다 (디자인 기준)
@@ -115,14 +101,14 @@ export default function PatientListContainer() {
                     </form>
                     <FilterSelect
                         label="진료 상태" value={careStatus}
-                        onChange={(v) => { setCareStatus(v as CareStatus | "all"); setPage(1) }}
-                        options={[["all", "전체"], ...Object.entries(CARE_STATUS).map(([k, v]) => [k, v.label] as [string, string])]}
+                        onChange={(v) => { setCareStatus(v); setPage(1) }}
+                        options={[{ value: "all", label: "전체" }, ...(Object.keys(CARE_STATUS) as CareStatus[]).map((k) => ({ value: k, label: CARE_STATUS[k].label }))]}
                     />
                     {/* 구분: 값 목록이 정해지지 않음 → '전체'만 */}
-                    <FilterSelect label="구분" value="all" onChange={() => {}} options={[["all", "전체"]]} />
+                    <FilterSelect label="구분" value="all" onChange={() => {}} options={[{ value: "all", label: "전체" }]} />
                     {/* 정렬: 서버 정렬(위험도 → 최근 알림 시각, 임의결정 D-01) 그대로 */}
                     <span className="ml-auto">
-                        <FilterSelect label="정렬" value="risk" onChange={() => {}} options={[["risk", "위험도 높은 순"]]} />
+                        <FilterSelect label="정렬" value="risk" onChange={() => {}} options={[{ value: "risk", label: "위험도 높은 순" }]} />
                     </span>
                 </div>
 
