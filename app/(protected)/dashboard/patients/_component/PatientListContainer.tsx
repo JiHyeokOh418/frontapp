@@ -128,7 +128,16 @@ export default function PatientListContainer() {
                                 const age = ageOf(p.birthDate, today)
                                 const status = CARE_STATUS[p.careStatus]
                                 return (
-                                    <tr key={p.id}>
+                                    // 행 어디를 눌러도 상세로 (12-09). 키보드·새 탭은 [상세] 링크가 맡는다
+                                    <tr
+                                        key={p.id}
+                                        onClick={(e) => {
+                                            // 행 안 링크·버튼 클릭, 드래그로 글자 선택한 경우는 무시
+                                            if ((e.target as HTMLElement).closest("a, button") || window.getSelection()?.toString()) return
+                                            router.push(`/dashboard/patients/${p.id}`)
+                                        }}
+                                        className="cursor-pointer hover:bg-surface-sub"
+                                    >
                                         <td className={TD}>
                                             <div className="flex items-center gap-2.5">
                                                 <Avatar name={p.name} />
