@@ -48,7 +48,7 @@ export interface NextAppointmentDTO {
 /** GET /doctor/patients/{id}/appointments?month= (PatientAppointmentsResponseDTO) */
 export interface PatientAppointmentsDTO {
     patient: PatientBriefDTO
-    month: string
+    month: string | null       // month 없으면 전체 기간 (12-09 결정 E1)
     rescheduleCount: number
     cancelCount: number
     noShowCount: number
