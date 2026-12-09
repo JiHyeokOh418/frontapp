@@ -14,7 +14,6 @@ import { useRooms } from "@/hooks/doctor/useAppointment"
 import {
     useConfirmCareAppointment, useRequestMessages, useRespondCareRequest, useSendRequestMessage
 } from "@/hooks/doctor/useCareRequest"
-import { AppointmentDetailDTO } from "@/types/doctor/appointment.type"
 import { CareRequestDTO } from "@/types/doctor/careRequest.type"
 
 const TYPE_LABEL = { consult: "상담", treatment: "진료" } as const
@@ -177,9 +176,7 @@ export function PendingCard({ request, today, onExpire }: { request: CareRequest
 }
 
 // 연결됨(가능으로 응답): 환자와 메시지 + 예약 확정 폼
-export function ConnectedCard({ request, today, onConfirmed }: {
-    request: CareRequestDTO; today: string; onConfirmed: (appointment: AppointmentDetailDTO) => void
-}) {
+export function ConnectedCard({ request, today }: { request: CareRequestDTO; today: string }) {
     return (
         <article className={cn(CARD, "@container border-brand-tint")}>
             <div className="flex items-center gap-2.5">
@@ -189,7 +186,7 @@ export function ConnectedCard({ request, today, onConfirmed }: {
             <RequestInfo request={request} today={today} />
             <div className="grid gap-4 border-t border-line pt-3.5 @2xl:grid-cols-2">
                 <Messages requestId={request.requestId} />
-                <ConfirmForm requestId={request.requestId} today={today} onConfirmed={onConfirmed} />
+                <ConfirmForm requestId={request.requestId} today={today} />
             </div>
         </article>
     )
@@ -240,9 +237,8 @@ function Messages({ requestId }: { requestId: number }) {
 
 // 예약 확정: POST /doctor/care-requests/{id}/appointment
 // 시안의 '초진·재진' 자리는 API 필수값인 연락 방법(전화/채팅)으로 바꿨다 (초진·재진은 API 에 없음)
-function ConfirmForm({ requestId, today, onConfirmed }: {
-    requestId: number; today: string; onConfirmed: (appointment: AppointmentDetailDTO) => void
-}) {
+// 확정하면 목록을 다시 받아 appointment 로 확정 카드를 그린다
+function ConfirmForm({ requestId, today }: { requestId: number; today: string }) {
     const { data: rooms = [] } = useRooms()
     const confirm = useConfirmCareAppointment()
     const [v, setV] = useState({ date: today, time: "", roomId: "", contactMethod: "phone" as keyof typeof CONTACT_LABEL })
@@ -253,7 +249,7 @@ function ConfirmForm({ requestId, today, onConfirmed }: {
         confirm.mutate({
             requestId,
             body: { scheduledAt: toKstIso(v.date, v.time), contactMethod: v.contactMethod, roomId: v.roomId ? Number(v.roomId) : undefined },
-        }, { onSuccess: onConfirmed })
+        })
     }
 
     return (
@@ -280,8 +276,9 @@ function ConfirmForm({ requestId, today, onConfirmed }: {
     )
 }
 
-// 예약 확정됨(booked). 일시·진료실은 방금 확정한 응답이 있을 때만 안다 ([API 없음] 목록 응답에는 예약 정보가 없다)
-export function BookedCard({ request, appointment }: { request: CareRequestDTO; appointment?: AppointmentDetailDTO }) {
+// 예약 확정됨(booked). 일시·연락 방법: 목록의 appointment (12-09 결정 D1). 진료실은 목록 응답에 없다
+export function BookedCard({ request }: { request: CareRequestDTO }) {
+    const { appointment } = request
     const date = appointment?.scheduledAt.slice(0, 10)
     return (
         <article className={cn(CARD, "gap-3 border-line")}>
@@ -296,8 +293,8 @@ export function BookedCard({ request, appointment }: { request: CareRequestDTO; 
                     <>
                         <dt className="text-text-weak">일시</dt>
                         <dd className="text-text-strong">{formatKoreanDate(date)} {formatTime(appointment.scheduledAt)}</dd>
-                        <dt className="text-text-weak">진료실</dt>
-                        <dd className="text-text-strong">{appointment.roomName ?? "—"}</dd>
+                        <dt className="text-text-weak">연락 방법</dt>
+                        <dd className="text-text-strong">{CONTACT_LABEL[appointment.contactMethod]}</dd>
                     </>
                 )}
             </dl>

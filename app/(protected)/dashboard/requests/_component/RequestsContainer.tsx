@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { adminButton } from "@/app/admin/_component/buttonStyles"
 import Card from "@/components/doctor/Card"
@@ -10,7 +9,6 @@ import PillTabs from "@/components/doctor/PillTabs"
 import Skeleton from "@/components/doctor/Skeleton"
 import { apiErrorMessage, useToday } from "@/lib/doctor"
 import { useCareRequests } from "@/hooks/doctor/useCareRequest"
-import { AppointmentDetailDTO } from "@/types/doctor/appointment.type"
 import { CareRequestTab } from "@/types/doctor/careRequest.type"
 import { BookedCard, ClosedCard, ConnectedCard, PendingCard, RequestListItem } from "./RequestCard"
 
@@ -35,8 +33,6 @@ export default function RequestsContainer() {
     const tab = param && TABS.includes(param) ? param : "pending"
     const pending = useCareRequests("pending")          // 탭 숫자용으로 늘 조회
     const current = useCareRequests(tab)
-    // 방금 확정한 예약 (목록 응답에는 예약 일시·진료실이 없다)
-    const [confirmed, setConfirmed] = useState<Record<number, AppointmentDetailDTO>>({})
 
     const go = (nextTab: CareRequestTab, id?: number) =>
         router.replace(`${pathname}?tab=${nextTab}${id ? `&id=${id}` : ""}`, { scroll: false })
@@ -100,11 +96,8 @@ export default function RequestsContainer() {
                     {selected && (
                         tab === "pending" ? <PendingCard key={selected.requestId} request={selected} today={today} onExpire={pending.refetch} />
                             : tab === "closed" ? <ClosedCard request={selected} />
-                                : selected.requestStatus === "booked" ? <BookedCard request={selected} appointment={confirmed[selected.requestId]} />
-                                    : (
-                                        <ConnectedCard key={selected.requestId} request={selected} today={today}
-                                            onConfirmed={(a) => setConfirmed((prev) => ({ ...prev, [selected.requestId]: a }))} />
-                                    )
+                                : selected.requestStatus === "booked" ? <BookedCard request={selected} />
+                                    : <ConnectedCard key={selected.requestId} request={selected} today={today} />
                     )}
                 </div>
             </div>

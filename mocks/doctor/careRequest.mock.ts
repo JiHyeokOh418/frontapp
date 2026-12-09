@@ -7,7 +7,7 @@ export const kstAfter = (seconds: number) =>
     new Date(Date.now() + seconds * 1000 + 9 * 3600 * 1000).toISOString().slice(0, 19) + "+09:00"
 
 const base = {
-    sido: "서울특별시", sigungu: "강남구", respondedAt: null, patient: null, requestMode: "nearby", isNewPatient: null,
+    sido: "서울특별시", sigungu: "강남구", respondedAt: null, patient: null, requestMode: "nearby", isNewPatient: null, appointment: null,
 } satisfies Partial<CareRequestDTO>
 
 export const careRequests: CareRequestDTO[] = [
