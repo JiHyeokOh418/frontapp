@@ -1,11 +1,10 @@
 "use client"
 
 import { FormEvent, useState } from "react"
-import FormDialog, { Field, FIELD, Segment } from "@/components/doctor/FormDialog"
+import FormDialog, { Field, FIELD, Segment, TimeSelect } from "@/components/doctor/FormDialog"
 import { adminButton } from "@/app/admin/_component/buttonStyles"
-import { apiErrorMessage, formatTime, INSTRUMENT_LABEL, toKstIso } from "@/lib/doctor"
+import { apiErrorMessage, formatFullDateTime, formatTime, INSTRUMENT_LABEL, toKstIso, useToday } from "@/lib/doctor"
 import { useCreateAppointment, useRescheduleAppointment, useRooms } from "@/hooks/doctor/useAppointment"
-import { usePatients } from "@/hooks/doctor/usePatient"
 import { DoctorAppointmentDTO } from "@/types/doctor/appointment.type"
 
 type Kind = "treatment" | "psych_test"
@@ -14,39 +13,36 @@ const CONTACT_LABEL = { phone: "전화", chat: "채팅" } as const
 const TESTS = Object.keys(INSTRUMENT_LABEL) as (keyof typeof INSTRUMENT_LABEL)[]
 
 type Props =
-    | { mode: "create"; date: string; onClose: () => void }
+    | { mode: "create"; patientId: number; patientName: string | null; onClose: () => void }
     | { mode: "reschedule"; appointment: DoctorAppointmentDTO; onClose: () => void }
 
 // [디자인 없음] 예약 등록·일정 변경 팝업 (ApptForm.dc.html 이 내보내기에 없음)
 // 등록: POST /doctor/appointments / 변경: PUT /doctor/appointments/{id}
+// 환자 상세 예약 일정 탭에서 연다: 환자는 고정 (12-09 결정 E4)
 // [API 없음] 초진·재진(서버가 정함)과 예약 메모는 등록 DTO 에 없어 입력칸이 없다
 export default function AppointmentFormDialog(props: Props) {
     const editing = props.mode === "reschedule" ? props.appointment : null
+    const today = useToday()
     const initial = {
-        q: "",
-        patientId: "",
         kind: "treatment" as Kind,
         tests: [] as string[],
-        date: editing ? editing.scheduledAt.slice(0, 10) : props.mode === "create" ? props.date : "",
+        date: editing ? editing.scheduledAt.slice(0, 10) : "",
         start: editing ? formatTime(editing.scheduledAt) : "",
-        end: editing?.endAt ? formatTime(editing.endAt) : "",
+        end: "",   // 비우면 서버가 원래 길이로 옮긴다 (채워 두면 늦은 시각으로 옮길 때 순서 오류)
         roomId: "",
         contactMethod: "phone" as keyof typeof CONTACT_LABEL,
         reason: "",
     }
     const [v, setV] = useState(initial)
-    const { data: patients = [] } = usePatients()
     const { data: rooms = [] } = useRooms()
     const create = useCreateAppointment()
     const reschedule = useRescheduleAppointment()
     const mutation = editing ? reschedule : create
     const dirty = JSON.stringify(v) !== JSON.stringify(initial)
 
-    const keyword = v.q.trim()
-    const found = patients.filter((p) => !keyword || p.name?.includes(keyword) || p.chartNo?.includes(keyword))
     const orderError = v.end && v.start && v.end <= v.start ? "끝나는 시각은 시작 시각보다 뒤여야 합니다." : null
     const canSave = !!v.date && !!v.start && !orderError && !mutation.isPending
-        && (editing !== null || (!!v.patientId && (v.kind === "treatment" || v.tests.length > 0)))
+        && (editing !== null || v.kind === "treatment" || v.tests.length > 0)
 
     const onSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault()
@@ -58,9 +54,9 @@ export default function AppointmentFormDialog(props: Props) {
                 { appointmentId: editing.appointmentId, body: { scheduledAt, endAt, reason: v.reason.trim() || undefined } },
                 { onSuccess: props.onClose }
             )
-        } else {
+        } else if (props.mode === "create") {
             create.mutate({
-                patientId: Number(v.patientId), scheduledAt, endAt, kind: v.kind, contactMethod: v.contactMethod,
+                patientId: props.patientId, scheduledAt, endAt, kind: v.kind, contactMethod: v.contactMethod,
                 roomId: v.roomId ? Number(v.roomId) : undefined,
                 tests: v.kind === "psych_test" ? v.tests : undefined,
             }, { onSuccess: props.onClose })
@@ -72,10 +68,15 @@ export default function AppointmentFormDialog(props: Props) {
     return (
         <FormDialog
             title={editing ? "일정 변경" : "예약 등록"}
-            description={editing ? `${editing.patient.name ?? ""} · 예약됨·대기 중인 예약만 바꿀 수 있습니다.` : "담당 환자의 진료·심리검사 예약을 등록합니다."}
+            description={editing
+                ? `${editing.patient.name ?? ""} · 지금 ${formatFullDateTime(editing.scheduledAt)} → 바꿀 일시를 고르세요.`
+                : `${props.mode === "create" ? props.patientName ?? "" : ""} · 진료·심리검사 예약을 등록합니다.`}
             pending={mutation.isPending}
             dirty={dirty}
-            error={orderError ?? (mutation.error ? apiErrorMessage(mutation.error) : null)}
+            // 서버 문구 우선 (409 '진료 요청이 연결된 환자예요…'·'같은 시간에 다른 예약이 있습니다.')
+            error={orderError ?? (mutation.error
+                ? typeof mutation.error.cause === "string" ? mutation.error.cause : apiErrorMessage(mutation.error)
+                : null)}
             onClose={props.onClose}
             footer={
                 <button type="submit" form="appointment-form" disabled={!canSave} className={adminButton("primary")}>
@@ -86,13 +87,6 @@ export default function AppointmentFormDialog(props: Props) {
             <form id="appointment-form" onSubmit={onSubmit} className="flex flex-col gap-3">
                 {!editing && (
                     <>
-                        <Field label="환자" required>
-                            <input type="search" value={v.q} onChange={set("q")} placeholder="이름·차트번호 검색" aria-label="환자 검색" className={FIELD} />
-                            <select value={v.patientId} onChange={set("patientId")} aria-label="환자 선택" className={FIELD}>
-                                <option value="">환자를 고르세요 ({found.length}명)</option>
-                                {found.map((p) => <option key={p.id} value={p.id}>{p.name} {p.chartNo && `· ${p.chartNo}`}</option>)}
-                            </select>
-                        </Field>
                         <div className="grid grid-cols-2 gap-2.5">
                             <Field label="종류" required>
                                 <Segment label="종류" value={v.kind} options={KIND_LABEL} onChange={(kind) => setV({ ...v, kind })} />
@@ -118,14 +112,14 @@ export default function AppointmentFormDialog(props: Props) {
                     </>
                 )}
                 <Field label="날짜" required>
-                    <input type="date" value={v.date} onChange={set("date")} className={FIELD} />
+                    <input type="date" min={today} value={v.date} onChange={set("date")} className={FIELD} />
                 </Field>
                 <div className="grid grid-cols-2 gap-2.5">
                     <Field label="시작 시각" required>
-                        <input type="time" step={300} value={v.start} onChange={set("start")} className={FIELD} />
+                        <TimeSelect label="시작 시각" placeholder="시각 선택" value={v.start} onChange={(start) => setV({ ...v, start })} />
                     </Field>
                     <Field label="종료 시각">
-                        <input type="time" step={300} value={v.end} onChange={set("end")} className={FIELD} />
+                        <TimeSelect label="종료 시각" placeholder={editing ? "원래 길이" : "기본 30분"} value={v.end} onChange={(end) => setV({ ...v, end })} />
                     </Field>
                 </div>
                 {editing ? (

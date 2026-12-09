@@ -55,3 +55,19 @@ export function Segment<T extends string>({ label, value, options, onChange }: {
         </div>
     )
 }
+
+// 30분 단위 09:00~18:00 (12-09 결정 E5) ponytail: 진료 시간 API가 생기면 그 값으로
+const SLOTS = Array.from({ length: 19 }, (_, i) => `${String(9 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`)
+
+/** 시각 고르기. 목록에 없는 기존 값(예: 11:15)은 맨 앞에 넣어 그대로 보인다 */
+export function TimeSelect({ value, onChange, placeholder, label }: {
+    value: string; onChange: (v: string) => void; placeholder: string; label: string
+}) {
+    const options = value && !SLOTS.includes(value) ? [value, ...SLOTS] : SLOTS
+    return (
+        <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className={FIELD}>
+            <option value="">{placeholder}</option>
+            {options.map((t) => <option key={t} value={t}>{t}</option>)}
+        </select>
+    )
+}

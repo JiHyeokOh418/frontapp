@@ -1,26 +1,31 @@
 "use client"
 
 import { FormEvent, useState } from "react"
-import FormDialog, { Field, FIELD } from "@/components/doctor/FormDialog"
+import FormDialog, { Field, FIELD, TimeSelect } from "@/components/doctor/FormDialog"
 import { adminButton } from "@/app/admin/_component/buttonStyles"
-import { apiErrorMessage, fromLocalInput, toLocalInput } from "@/lib/doctor"
+import { apiErrorMessage, formatTime, kstMinusMinutes, toKstIso } from "@/lib/doctor"
 import { useCreatePatientSchedule, useUpdatePatientSchedule } from "@/hooks/doctor/useSchedule"
 import { DoctorScheduleDTO, DoctorScheduleType } from "@/types/doctor/schedule.type"
 
 export const SCHEDULE_TYPE_LABEL: Record<DoctorScheduleType, string> = { counseling: "상담", exam: "검사", notice: "안내" }
+/** 알림 프리셋: 시작 몇 분 전 (12-09 결정 E6). 배열: 객체면 숫자 키가 '없음'보다 앞에 온다 */
+const REMIND_OPTIONS = [["", "없음"], ["30", "30분 전"], ["60", "1시간 전"], ["1440", "하루 전"]]
 
 // [디자인 없음] 환자 캘린더 일정 추가·수정 팝업 (PatientEventForm.dc.html 이 내보내기에 없음)
 // 종류: 상담·안내·검사 (API 가 받는 값만. '진료 예약'은 위 예약 일정 카드의 예약 등록으로 만든다)
 export default function PatientEventFormDialog({ patientId, schedule, onClose }: {
     patientId: number; schedule?: DoctorScheduleDTO; onClose: () => void
 }) {
+    // 기존 알림이 프리셋과 맞으면 그 값, 아니면 'keep' (기존 값 그대로 보낸다)
+    const remindMinutes = schedule?.remindAt ? String((Date.parse(schedule.startAt) - Date.parse(schedule.remindAt)) / 60000) : ""
     const initial = {
         scheduleType: schedule?.scheduleType ?? ("counseling" as DoctorScheduleType),
         title: schedule?.title ?? "",
-        startAt: toLocalInput(schedule?.startAt),
-        endAt: toLocalInput(schedule?.endAt),
+        date: schedule?.startAt.slice(0, 10) ?? "",
+        start: schedule ? formatTime(schedule.startAt) : "",
+        end: schedule?.endAt ? formatTime(schedule.endAt) : "",
         memo: schedule?.memo ?? "",
-        remindAt: toLocalInput(schedule?.remindAt),
+        remind: REMIND_OPTIONS.some(([m]) => m === remindMinutes) ? remindMinutes : "keep",
     }
     const [v, setV] = useState(initial)
     const create = useCreatePatientSchedule()
@@ -28,23 +33,21 @@ export default function PatientEventFormDialog({ patientId, schedule, onClose }:
     const mutation = schedule ? update : create
     const dirty = JSON.stringify(v) !== JSON.stringify(initial)
 
-    // 화면 검사 (서버도 400 으로 막는다): 끝 > 시작, 알림 < 시작
-    const orderError =
-        v.endAt && v.startAt && v.endAt <= v.startAt ? "끝나는 시각은 시작 시각보다 뒤여야 합니다."
-            : v.remindAt && v.startAt && v.remindAt >= v.startAt ? "알림 시각은 시작 시각보다 앞이어야 합니다."
-                : null
-    const canSave = v.title.trim() !== "" && v.startAt !== "" && !orderError && !mutation.isPending
+    // 화면 검사 (서버도 400 으로 막는다): 끝 > 시작. 알림은 프리셋이라 늘 시작보다 앞
+    const orderError = v.end && v.start && v.end <= v.start ? "끝나는 시각은 시작 시각보다 뒤여야 합니다." : null
+    const canSave = v.title.trim() !== "" && v.date !== "" && v.start !== "" && !orderError && !mutation.isPending
 
     const onSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         if (!canSave) return
+        const startAt = toKstIso(v.date, v.start)
         const body = {
             scheduleType: v.scheduleType,
             title: v.title.trim(),
-            startAt: fromLocalInput(v.startAt) as string,
-            endAt: fromLocalInput(v.endAt),
+            startAt,
+            endAt: v.end ? toKstIso(v.date, v.end) : null,   // 종료는 같은 날
             memo: v.memo.trim() || null,
-            remindAt: fromLocalInput(v.remindAt),
+            remindAt: v.remind === "keep" ? schedule?.remindAt ?? null : v.remind ? kstMinusMinutes(startAt, Number(v.remind)) : null,
         }
         if (schedule) update.mutate({ scheduleId: schedule.scheduleId, body }, { onSuccess: onClose })
         else create.mutate({ patientId, body }, { onSuccess: onClose })
@@ -75,19 +78,27 @@ export default function PatientEventFormDialog({ patientId, schedule, onClose }:
                 <Field label="제목" required>
                     <input value={v.title} onChange={set("title")} maxLength={100} placeholder="예: 상담 안내" className={FIELD} />
                 </Field>
+                <Field label="날짜" required>
+                    <input type="date" value={v.date} onChange={set("date")} className={FIELD} />
+                </Field>
                 <div className="grid grid-cols-2 gap-2.5">
                     <Field label="시작" required>
-                        <input type="datetime-local" value={v.startAt} onChange={set("startAt")} className={FIELD} />
+                        <TimeSelect label="시작" placeholder="시각 선택" value={v.start} onChange={(start) => setV({ ...v, start })} />
                     </Field>
                     <Field label="종료">
-                        <input type="datetime-local" value={v.endAt} onChange={set("endAt")} min={v.startAt || undefined} className={FIELD} />
+                        <TimeSelect label="종료" placeholder="없음" value={v.end} onChange={(end) => setV({ ...v, end })} />
                     </Field>
                 </div>
                 <Field label="메모">
                     <input value={v.memo} onChange={set("memo")} maxLength={255} placeholder="환자에게 보일 설명 (선택)" className={FIELD} />
                 </Field>
-                <Field label="알림 시각">
-                    <input type="datetime-local" value={v.remindAt} onChange={set("remindAt")} max={v.startAt || undefined} className={FIELD} />
+                <Field label="알림">
+                    <select value={v.remind} onChange={set("remind")} className={FIELD}>
+                        {REMIND_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                        {v.remind === "keep" && schedule?.remindAt && (
+                            <option value="keep">기존 값 ({+schedule.remindAt.slice(5, 7)}/{+schedule.remindAt.slice(8, 10)} {formatTime(schedule.remindAt)})</option>
+                        )}
+                    </select>
                 </Field>
             </form>
         </FormDialog>
