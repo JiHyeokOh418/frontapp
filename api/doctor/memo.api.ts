@@ -40,7 +40,7 @@ export const createMemoApi = async (patientId: number, body: MemoCreateDTO): Pro
     if (USE_MOCK) {
         const now = mockNow()
         const created: MemoDTO = {
-            id: Date.now(), patientId, doctorId: 137, doctorName: "이은솔", category: body.category,
+            id: Date.now(), patientId, doctorId: 137, doctorName: "이은솔",
             content: body.content.trim(), isPinned: body.isPinned ?? false, isEdited: false, createdAt: now, updatedAt: now,
         }
         memos.push(created)
