@@ -8,7 +8,6 @@ import { USE_MOCK } from "@/api/client"
 import { AppointmentStatus } from "@/types/doctor/appointment.type"
 import { EmotionType, Gender, RiskGrade, RiskLevel } from "@/types/doctor/patient.type"
 import { RiskEventActionDTO, RiskOrigin, RiskStatus } from "@/types/doctor/risk.type"
-import { MemoCategory } from "@/types/doctor/memo.type"
 
 /** mock 모드의 '오늘' = 디자인 날짜 */
 export const MOCK_TODAY = "2026-11-27"
@@ -113,6 +112,13 @@ export const RISK_ORIGIN_LABEL: Record<RiskOrigin, string> = {
     chat: "AI 상담", assessment: "자가검사", trend: "추세", inactive: "미접속"
 }
 
+/** risk_events.category 값 → 화면 표기 (F6 판단·위험 감지 배치). 모르는 값은 원래 값 그대로 [가정: 한글 표기] */
+export const RISK_CATEGORY_LABEL: Record<string, string> = {
+    suicidal_method: "자살 방법 언급", suicidal_ideation: "자살 생각", hopelessness: "절망감", distress: "고통 호소",
+    classifier: "모델 판단", assessment_jump: "자가검사 급상승", rising: "위험 추세 상승",
+    medium_3days: "주의 3일 연속", inactive_7days: "7일 미접속",
+}
+
 export const RISK_STATUS_LABEL: Record<RiskStatus, string> = {
     open: "확인 대기", reviewed: "확인 완료", on_hold: "보류", escalated: "위기 대응"
 }
@@ -126,9 +132,6 @@ export const RISK_ACTION_LABEL: Record<RiskEventActionDTO["action"], string> = {
 export const APPOINTMENT_STATUS_LABEL: Record<AppointmentStatus, string> = {
     booked: "예정", completed: "완료", cancelled: "취소", no_show: "노쇼", waiting: "대기", in_progress: "진료 중"
 }
-
-/** clinic = 진료 (ERD 주석·12-07 디자인 기준. 이전 표기 '처방'에서 바꿈) */
-export const MEMO_CATEGORY_LABEL: Record<MemoCategory, string> = { counsel: "상담", clinic: "진료" }
 
 /** assessment_results.severity 값 → 화면 표기 (AI 권장 값, 임의결정 D-10) */
 export const SEVERITY_LABEL: Record<string, string> = {

@@ -10,7 +10,7 @@ export interface ChatSessionDTO {
     endedAt: string | null
     summaryStatus: string | null
     preview: string | null      // session_summaries.context_summary 앞부분
-    topics: string[] | null     // session_summaries.topics (JSON 형식 미정, 문자열 배열로 가정)
+    topics: string[] | null     // session_summaries.topics (백엔드는 dict | list 가능. 배열일 때만 쓴다)
     hasRisk: boolean
 }
 
@@ -45,7 +45,7 @@ export interface ChatSessionDetailDTO {
     messages: ChatMessageDTO[]
 }
 
-/** 개요 탭 'AI 상담 요약 (최근 7일)' [API 없음]: 여러 세션을 묶은 요약 */
+/** 개요 탭 'AI 상담 요약 (최근 7일)': 상담 목록(chat-sessions)의 preview·topics 를 화면에서 묶은 값 */
 export interface ChatWeeklySummaryDTO {
     points: string[]
     topics: string[]

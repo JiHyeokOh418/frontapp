@@ -15,14 +15,16 @@ const session = (id: number, start: string, minutes: number, preview: string, to
     hasRisk: id === 701,
 })
 
-// 디자인 '상담 목록 · 최근 7일 6회' 중 보이는 4건
+// 상담 6건 (4개씩 페이지: 2페이지에 705·706)
 export const chatSessions: ChatSessionDTO[] = [
     session(701, "2026-11-27T00:48", 24, "새벽에 또 깼는데 내일 회의 생각이 계속 나요.", ["수면", "불안"]),
     session(702, "2026-11-25T23:10", 18, "잠들기 전에 호흡법을 해봤는데 조금 나았어요.", ["수면"]),
     session(703, "2026-11-23T07:55", 12, "아침에 출근 준비하는 게 너무 버거웠어요.", ["직장", "무기력"]),
     session(704, "2026-11-21T15:20", 15, "오후에 산책을 30분 정도 했어요.", ["일상"]),
+    session(705, "2026-11-18T22:40", 20, "요즘 주말에도 일 생각이 떠나질 않아요.", ["직장", "불안"]),
+    session(706, "2026-11-15T21:05", 10, "처음이라 뭘 말해야 할지 모르겠어요.", ["일상"]),
 ]
-export const chatSessionTotal = 6
+export const chatSessionTotal = chatSessions.length
 
 type Message = ChatSessionDetailDTO["messages"][number]
 
@@ -69,7 +71,7 @@ export const chatSessionDetail = (s: ChatSessionDTO): ChatSessionDetailDTO => ({
         })),
 })
 
-// [API 없음] 개요 'AI 상담 요약 (최근 7일)'
+// 개요 'AI 상담 요약 (최근 7일)' (mock 은 계산하지 않고 이 값을 돌려준다)
 export const chatWeeklySummary: ChatWeeklySummaryDTO = {
     points: [
         "새벽 각성과 회의 불안이 반복적으로 나타남",

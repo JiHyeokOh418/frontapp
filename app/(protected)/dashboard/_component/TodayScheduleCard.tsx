@@ -6,7 +6,7 @@ import Link from "next/link"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { formatTime, genderAge } from "@/lib/doctor"
-import { useAppointments } from "@/hooks/doctor/useAppointment"
+import { useAppointments, useRooms } from "@/hooks/doctor/useAppointment"
 import { useDashboardSummary } from "@/hooks/doctor/useDashboard"
 
 const VISIT_LABEL = { first: "초진", return: "재진" } as const
@@ -15,6 +15,7 @@ const VISIT_LABEL = { first: "초진", return: "재진" } as const
 export default function TodayScheduleCard({ today }: { today: string }) {
     const { data: appointments = [] } = useAppointments(today)
     const { data: summary } = useDashboardSummary(today)
+    const { data: rooms = [] } = useRooms()   // 진료실 이름: GET /doctor/rooms 에서 roomId 로 찾는다
 
     return (
         <Card className="flex flex-col">
@@ -26,7 +27,7 @@ export default function TodayScheduleCard({ today }: { today: string }) {
                 {appointments.map((a) => {
                     const now = a.status === "in_progress"
                     const who = genderAge(a.patient, today)
-                    const sub = [a.visitType && VISIT_LABEL[a.visitType], a.kind === "psych_test" && "심리검사", a.roomName]
+                    const sub = [a.visitType && VISIT_LABEL[a.visitType], a.kind === "psych_test" && "심리검사", rooms.find((r) => r.id === a.roomId)?.name ?? a.roomName]
                         .filter(Boolean).join("·")
                     return (
                         <div key={a.appointmentId} className={cn("flex h-11 items-center gap-3 rounded-r8 px-2.5", now && "bg-brand-soft")}>

@@ -32,7 +32,7 @@ export const riskEvents: RiskEventDetailDTO[] = [
         contextJudgement: "구체적인 계획·수단 언급 없음. 이어지는 안전 질문에 아직 답하지 않음.",
         createdAt: "2026-11-27T01:12:00+09:00",
         source: "classifier",
-        category: "자해 표현",
+        category: "suicidal_ideation",   // 실제 값은 영문 코드 (화면은 RISK_CATEGORY_LABEL)
         score: 0.82,
         modelVersion: "kcelectra-f6",
         sessionId: 701,
