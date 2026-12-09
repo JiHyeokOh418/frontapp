@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { useToday } from "@/lib/doctor"
+import { apiErrorMessage, useToday } from "@/lib/doctor"
 import { useCreateAppointment, useRescheduleAppointment } from "@/hooks/doctor/useAppointment"
 
 type Props =
@@ -51,7 +51,8 @@ export default function AppointmentFormButton(props: Props) {
                         <input name="at" type="datetime-local" required min={`${today}T00:00`} step={1800}
                             className="h-8 rounded-r8 border border-border-input px-2 text-caption font-normal" />
                     </label>
-                    {mutation.isError && <p className="text-micro text-risk-high">{mutation.error.message}</p>}
+                    {/* 서버 문구 우선 (409 '진료 요청이 연결된 환자예요…'·'같은 시간에 다른 예약이 있습니다.'), 없으면 상태 코드별 문구 */}
+                    {mutation.isError && <p className="text-micro text-risk-high">{typeof mutation.error.cause === "string" ? mutation.error.cause : apiErrorMessage(mutation.error)}</p>}
                     <div className="flex justify-end gap-2">
                         <Button size="md" variant="outline" type="button" className="border-border-input" onClick={() => setOpen(false)}>취소</Button>
                         <Button size="md" type="submit" disabled={mutation.isPending}>저장</Button>
