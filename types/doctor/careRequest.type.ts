@@ -28,6 +28,15 @@ export interface CareRequestDTO {
     patient: PatientBriefDTO | null;  // 우리 병원과 연결되기 전에는 null
     requestMode: "nearby" | "direct"; // 근처 병원 / 병원 지정(직접 요청)
     isNewPatient: boolean | null;     // 연결 후에만: 우리 병원 진료 완료 0회면 true. 연결 전 null (결정-50)
+    /** 우리 병원과 연결된 뒤에만: 이 요청으로 잡은 가장 최근 예약 (12-09 결정 D1) */
+    appointment: {
+        appointmentId: number;
+        scheduledAt: string;
+        endAt: string | null;
+        contactMethod: "phone" | "chat";
+        status: "booked" | "completed" | "cancelled" | "no_show" | "waiting" | "in_progress";
+        createdAt: string;
+    } | null;
 }
 
 /** GET·POST /care-requests/{id}/messages 1건 (RequestMessageDTO) */
