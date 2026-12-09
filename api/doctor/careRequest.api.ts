@@ -8,9 +8,10 @@ import {
     CareAppointmentCreateDTO, CareRequestDTO, CareRequestTab, RequestMessageDTO
 } from "@/types/doctor/careRequest.type"
 
-// 서버 탭 기준: 응답 대기 = 아직 답하지 않았고 마감 전 / 연결됨 = connected·booked / 종료 = 그 밖
+// 서버 탭 기준: 응답 대기 = 아직 답하지 않았고 마감 전 / 연결됨 = connected·예약 진행 중인 booked / 종료 = 그 밖 (12-09 결정 D1)
 const mockTab = (r: CareRequestDTO): CareRequestTab => {
-    if (r.requestStatus === "connected" || r.requestStatus === "booked") return "connected"
+    if (r.patient && (r.requestStatus === "connected"
+        || (r.requestStatus === "booked" && ["booked", "waiting", "in_progress"].includes(r.appointment?.status ?? "")))) return "connected"
     if (r.contactStatus === "sent" && r.expiresAt > kstAfter(0)) return "pending"
     return "closed"
 }
@@ -86,6 +87,7 @@ export const confirmCareAppointmentApi = async (requestId: number, body: CareApp
             status: "booked", tests: null, patientNote: null, completedAt: null, changes: [],
         }
         patientAppointments.push(created)
+        target.appointment = { appointmentId: created.appointmentId, scheduledAt: created.scheduledAt, endAt: created.endAt, contactMethod: body.contactMethod, status: "booked", createdAt: kstAfter(0) }
         return mockResponse(created)
     }
     return doctorRequest<AppointmentDetailDTO>(`/care-requests/${requestId}/appointment`, { method: "POST", body })

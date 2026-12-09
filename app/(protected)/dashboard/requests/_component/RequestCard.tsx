@@ -14,8 +14,7 @@ import { useRooms } from "@/hooks/doctor/useAppointment"
 import {
     useConfirmCareAppointment, useRequestMessages, useRespondCareRequest, useSendRequestMessage
 } from "@/hooks/doctor/useCareRequest"
-import { AppointmentDetailDTO } from "@/types/doctor/appointment.type"
-import { CareRequestDTO } from "@/types/doctor/careRequest.type"
+import { CareRequestDTO, CareRequestTab } from "@/types/doctor/careRequest.type"
 
 const TYPE_LABEL = { consult: "상담", treatment: "진료" } as const
 const MODE_LABEL = { nearby: "근처 병원", direct: "직접 요청" } as const
@@ -100,28 +99,36 @@ function DeadlineChip({ left, className }: { left: number; className?: string })
     )
 }
 
-/** 종료된 요청의 [칩, 안내 문구]: 어려움 응답 / 환자 취소 / 만료 */
+/** 종료된 요청의 [칩, 안내 문구]: 위에서 먼저 맞는 것 (12-09 결정 D1) */
 const closedStatus = (request: CareRequestDTO) =>
     request.contactStatus === "declined" ? ["어려움으로 응답함", "어려움으로 응답해 요청이 종료됐습니다."]
         : request.requestStatus === "cancelled" ? ["취소됨", "환자가 요청을 취소했습니다."]
-            : ["만료됨", "응답 마감이 지나 요청이 종료됐습니다."]
+            : (request.requestStatus === "connected" || request.requestStatus === "booked") && !request.patient
+                ? ["다른 병원과 연결", "다른 병원이 먼저 연결해 요청이 종료됐습니다."]
+                : request.appointment?.status === "completed" ? ["진료 완료", "진료를 마친 요청입니다."]
+                    : request.appointment?.status === "cancelled" ? ["예약 취소", "예약이 취소된 요청입니다."]
+                        : request.appointment?.status === "no_show" ? ["미방문", "환자가 예약에 오지 않았습니다."]
+                            : request.requestStatus === "expired" && request.contactStatus === "available"
+                                ? ["만료됨", "연결 후 24시간 안에 예약이 확정되지 않아 종료됐습니다."]
+                                : ["만료됨", "응답 마감이 지나 요청이 종료됐습니다."]
 
 /** 목록 줄의 남은 시간 칩 (1초마다 줄어든다) */
 function ListDeadline({ expiresAt }: { expiresAt: string }) {
     return <DeadlineChip left={useSecondsLeft(expiresAt)} />
 }
 
-/** 목록 오른쪽 상태: 응답 대기 탭은 남은 시간, 그 밖은 상태 칩 */
-function ListStatus({ request, pending }: { request: CareRequestDTO; pending: boolean }) {
-    if (pending) return <ListDeadline expiresAt={request.expiresAt} />
+/** 목록 오른쪽 상태: 응답 대기 탭은 남은 시간, 종료 탭은 종료 칩, 연결됨 탭은 예약 확정·예약 전 */
+function ListStatus({ request, tab }: { request: CareRequestDTO; tab: CareRequestTab }) {
+    if (tab === "pending") return <ListDeadline expiresAt={request.expiresAt} />
+    if (tab === "closed") return <StatusChip tone="wait" className="rounded-full bg-line text-micro">{closedStatus(request)[0]}</StatusChip>
     if (request.requestStatus === "booked") return <StatusChip tone="done" className="rounded-full text-micro">예약 확정</StatusChip>
-    if (request.requestStatus === "connected") return <StatusChip tone="plan" className="rounded-full text-micro">연결됨</StatusChip>
-    return <StatusChip tone="wait" className="rounded-full bg-line text-micro">{closedStatus(request)[0]}</StatusChip>
+    // connected = 예약 전 (탭 이름 '연결됨'과 겹쳐 확정된 것처럼 읽혀서 바꿈, 12-09 사용자 피드백)
+    return <StatusChip tone="plan" className="rounded-full text-micro">예약 전</StatusChip>
 }
 
 // 받은편지함 목록 1줄: 이름(요청 번호) · 종류·희망 시간대 · 상태. 누르면 오른쪽 상세에 연다
-export function RequestListItem({ request, pending, selected, onSelect }: {
-    request: CareRequestDTO; pending: boolean; selected: boolean; onSelect: () => void
+export function RequestListItem({ request, tab, selected, onSelect }: {
+    request: CareRequestDTO; tab: CareRequestTab; selected: boolean; onSelect: () => void
 }) {
     return (
         <button type="button" onClick={onSelect} aria-current={selected || undefined}
@@ -136,7 +143,7 @@ export function RequestListItem({ request, pending, selected, onSelect }: {
                     {[TYPE_LABEL[request.requestType], request.preferredTime].filter(Boolean).join(" · ")}
                 </span>
             </span>
-            <ListStatus request={request} pending={pending} />
+            <ListStatus request={request} tab={tab} />
         </button>
     )
 }
@@ -177,9 +184,7 @@ export function PendingCard({ request, today, onExpire }: { request: CareRequest
 }
 
 // 연결됨(가능으로 응답): 환자와 메시지 + 예약 확정 폼
-export function ConnectedCard({ request, today, onConfirmed }: {
-    request: CareRequestDTO; today: string; onConfirmed: (appointment: AppointmentDetailDTO) => void
-}) {
+export function ConnectedCard({ request, today }: { request: CareRequestDTO; today: string }) {
     return (
         <article className={cn(CARD, "@container border-brand-tint")}>
             <div className="flex items-center gap-2.5">
@@ -189,7 +194,7 @@ export function ConnectedCard({ request, today, onConfirmed }: {
             <RequestInfo request={request} today={today} />
             <div className="grid gap-4 border-t border-line pt-3.5 @2xl:grid-cols-2">
                 <Messages requestId={request.requestId} />
-                <ConfirmForm requestId={request.requestId} today={today} onConfirmed={onConfirmed} />
+                <ConfirmForm requestId={request.requestId} today={today} />
             </div>
         </article>
     )
@@ -240,9 +245,8 @@ function Messages({ requestId }: { requestId: number }) {
 
 // 예약 확정: POST /doctor/care-requests/{id}/appointment
 // 시안의 '초진·재진' 자리는 API 필수값인 연락 방법(전화/채팅)으로 바꿨다 (초진·재진은 API 에 없음)
-function ConfirmForm({ requestId, today, onConfirmed }: {
-    requestId: number; today: string; onConfirmed: (appointment: AppointmentDetailDTO) => void
-}) {
+// 확정하면 목록을 다시 받아 appointment 로 확정 카드를 그린다
+function ConfirmForm({ requestId, today }: { requestId: number; today: string }) {
     const { data: rooms = [] } = useRooms()
     const confirm = useConfirmCareAppointment()
     const [v, setV] = useState({ date: today, time: "", roomId: "", contactMethod: "phone" as keyof typeof CONTACT_LABEL })
@@ -253,7 +257,7 @@ function ConfirmForm({ requestId, today, onConfirmed }: {
         confirm.mutate({
             requestId,
             body: { scheduledAt: toKstIso(v.date, v.time), contactMethod: v.contactMethod, roomId: v.roomId ? Number(v.roomId) : undefined },
-        }, { onSuccess: onConfirmed })
+        })
     }
 
     return (
@@ -280,8 +284,9 @@ function ConfirmForm({ requestId, today, onConfirmed }: {
     )
 }
 
-// 예약 확정됨(booked). 일시·진료실은 방금 확정한 응답이 있을 때만 안다 ([API 없음] 목록 응답에는 예약 정보가 없다)
-export function BookedCard({ request, appointment }: { request: CareRequestDTO; appointment?: AppointmentDetailDTO }) {
+// 예약 확정됨(booked). 일시·연락 방법: 목록의 appointment (12-09 결정 D1). 진료실은 목록 응답에 없다
+export function BookedCard({ request }: { request: CareRequestDTO }) {
+    const { appointment } = request
     const date = appointment?.scheduledAt.slice(0, 10)
     return (
         <article className={cn(CARD, "gap-3 border-line")}>
@@ -296,8 +301,8 @@ export function BookedCard({ request, appointment }: { request: CareRequestDTO; 
                     <>
                         <dt className="text-text-weak">일시</dt>
                         <dd className="text-text-strong">{formatKoreanDate(date)} {formatTime(appointment.scheduledAt)}</dd>
-                        <dt className="text-text-weak">진료실</dt>
-                        <dd className="text-text-strong">{appointment.roomName ?? "—"}</dd>
+                        <dt className="text-text-weak">연락 방법</dt>
+                        <dd className="text-text-strong">{CONTACT_LABEL[appointment.contactMethod]}</dd>
                     </>
                 )}
             </dl>
@@ -309,7 +314,7 @@ export function BookedCard({ request, appointment }: { request: CareRequestDTO; 
     )
 }
 
-// 종료: 만료·어려움 응답·환자 취소. 회색 카드, 버튼 없음
+// 종료: 만료·어려움 응답·환자 취소·다른 병원 연결·진료 완료·예약 취소·미방문. 회색 카드, 버튼 없음
 export function ClosedCard({ request }: { request: CareRequestDTO }) {
     const [badge, message] = closedStatus(request)
     return (
