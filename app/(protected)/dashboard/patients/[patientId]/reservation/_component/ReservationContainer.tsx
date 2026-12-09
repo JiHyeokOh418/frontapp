@@ -11,8 +11,7 @@ const VISIT_LABEL = { first: "초진", return: "재진" } as const
 const TH = "h-[34px] bg-surface-sub px-4 text-left text-caption-s font-medium text-text-sub"
 const TD = "h-10 border-t border-line px-4 text-caption"
 
-// 예약 일정 탭: 디자인은 전체 이력(총 N건)을 보여 준다.
-// month 를 보내지 않으면 백엔드는 이번 달만 준다 → 전체 조회가 필요하면 백엔드 확인 필요 (보고 항목)
+// 예약 일정 탭: 전체 이력(총 N건). month 를 보내지 않으면 전체 기간 (12-09 결정 E1)
 export default function ReservationContainer() {
     const patientId = usePatientId()
     const today = useToday()
