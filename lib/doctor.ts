@@ -160,5 +160,6 @@ export const formatKoreanDate = (date: string) => `${+date.slice(5, 7)}월 ${+da
 export const formatDateTime = (iso: string) => `${iso.slice(0, 10)} ${formatTime(iso)}`
 
 /** <input type="datetime-local"> 값 ↔ 서버 KST 시각 */
-export const toLocalInput = (iso: string | null | undefined) => iso?.slice(0, 16) ?? ""
-export const fromLocalInput = (value: string) => (value ? `${value}:00+09:00` : null)
+/** KST 시각에서 minutes 분 앞 KST 시각 (알림 프리셋) */
+export const kstMinusMinutes = (iso: string, minutes: number) =>
+    new Date(Date.parse(iso) - (minutes - 9 * 60) * 60000).toISOString().slice(0, 19) + "+09:00"
