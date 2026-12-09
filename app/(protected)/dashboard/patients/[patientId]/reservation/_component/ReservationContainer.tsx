@@ -1,10 +1,13 @@
 "use client"
 
+import { useState } from "react"
 import { AppointmentStatusChip } from "@/components/doctor/StatusChip"
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { formatFullDateTime, useToday, usePatientId } from "@/lib/doctor"
 import { usePatientAppointments } from "@/hooks/doctor/useAppointment"
-import AppointmentFormButton from "../../_component/AppointmentFormButton"
+import AppointmentFormDialog from "@/app/(protected)/dashboard/schedule/_component/AppointmentFormDialog"
+import { DoctorAppointmentDTO } from "@/types/doctor/appointment.type"
 import PatientScheduleCard from "./PatientScheduleCard"
 
 const VISIT_LABEL = { first: "초진", return: "재진" } as const
@@ -17,9 +20,7 @@ export default function ReservationContainer() {
     const today = useToday()
     const { data } = usePatientAppointments(patientId)
     const items = data?.items ?? []
-    const next = items
-        .filter((a) => a.status === "booked" && a.scheduledAt.slice(0, 10) >= today)
-        .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))[0]
+    const [dialog, setDialog] = useState<{ type: "create" } | { type: "reschedule"; appointment: DoctorAppointmentDTO } | null>(null)
 
     return (
         <div>
@@ -27,9 +28,7 @@ export default function ReservationContainer() {
                 <span className="mr-auto text-body-m-bold">
                     예약 이력 총 {items.length}건 · 예정 {items.filter((a) => a.status === "booked").length}건
                 </span>
-                {/* 일정 변경: 가장 가까운 예정 예약을 바꾼다 */}
-                <AppointmentFormButton mode="reschedule" appointmentId={next?.appointmentId} />
-                <AppointmentFormButton mode="create" patientId={patientId} />
+                <Button size="md" onClick={() => setDialog({ type: "create" })}>예약 추가</Button>
             </div>
             <div className="overflow-hidden rounded-r10 border border-line">
                 <table className="w-full border-collapse">
@@ -38,6 +37,7 @@ export default function ReservationContainer() {
                             <th scope="col" className={cn(TH, "w-[30%]")}>날짜</th>
                             <th scope="col" className={TH}>진료 구분</th>
                             <th scope="col" className={cn(TH, "text-right")}>상태</th>
+                            <th scope="col" className={cn(TH, "w-[90px]")} />
                         </tr>
                     </thead>
                     <tbody>
@@ -48,14 +48,28 @@ export default function ReservationContainer() {
                                     {[a.visitType && VISIT_LABEL[a.visitType], a.kind === "psych_test" && "심리검사"].filter(Boolean).join(" · ")}
                                 </td>
                                 <td className={cn(TD, "text-right")}><AppointmentStatusChip status={a.status} className="text-micro" /></td>
+                                {/* 예정·대기 행만 일정 변경 (12-09 결정 E3). 지난 시각으로의 변경은 서버가 400 */}
+                                <td className={cn(TD, "text-right")}>
+                                    {(a.status === "booked" || a.status === "waiting") && (
+                                        <button type="button" onClick={() => setDialog({ type: "reschedule", appointment: a })}
+                                            className="text-caption text-text-sub hover:text-text-strong">
+                                            일정 변경
+                                        </button>
+                                    )}
+                                </td>
                             </tr>
                         ))}
                         {data && items.length === 0 && (
-                            <tr><td colSpan={3} className={cn(TD, "text-center text-text-weak")}>예약 이력이 없습니다.</td></tr>
+                            <tr><td colSpan={4} className={cn(TD, "text-center text-text-weak")}>예약 이력이 없습니다.</td></tr>
                         )}
                     </tbody>
                 </table>
             </div>
+
+            {dialog?.type === "create" && (
+                <AppointmentFormDialog mode="create" patientId={patientId} patientName={data?.patient.name ?? null} onClose={() => setDialog(null)} />
+            )}
+            {dialog?.type === "reschedule" && <AppointmentFormDialog mode="reschedule" appointment={dialog.appointment} onClose={() => setDialog(null)} />}
 
             {/* D5 (12-07 디자인): 기존 예약 표는 그대로 두고 아래에 환자 캘린더 일정 카드를 붙인다 */}
             <div className="mt-6 border-t border-line pt-5">
