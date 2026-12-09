@@ -45,7 +45,7 @@ export const getRoomsApi = async (): Promise<RoomDTO[]> => {
 }
 
 // 환자별 예약: GET /doctor/patients/{patientId}/appointments?month=
-// 디자인은 전체 이력(총 7건)을 보여 준다. 백엔드는 month 가 없으면 이번 달만 준다 (보고 항목)
+// month 없으면 전체 기간 (12-09 결정 E1)
 export const getPatientAppointmentsApi = async (patientId: number, month?: string): Promise<PatientAppointmentsDTO> => {
     if (USE_MOCK) {
         const mine = [...patientAppointments, ...monthAppointments].filter((a) => a.patient.id === patientId)
@@ -59,7 +59,7 @@ export const getPatientAppointmentsApi = async (patientId: number, month?: strin
             .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))[0]
         return mockResponse({
             patient: { id: patientId, name: patients.find((p) => p.id === patientId)?.name ?? null },
-            month: month ?? MOCK_TODAY.slice(0, 7),
+            month: month ?? null,
             rescheduleCount: items.flatMap((a) => a.changes).filter((c) => c.changeType === "reschedule").length,
             cancelCount: items.filter((a) => a.status === "cancelled").length,
             noShowCount: items.filter((a) => a.status === "no_show").length,
