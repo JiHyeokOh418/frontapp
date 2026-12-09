@@ -11,7 +11,6 @@ import { ageOf, apiErrorMessage, formatDotDate, formatMDTime, GENDER_LABEL, risk
 import { useAssessments, usePatientProfile } from "@/hooks/doctor/usePatient"
 import { usePatientAppointments } from "@/hooks/doctor/useAppointment"
 import { Instrument } from "@/types/doctor/patient.type"
-import AppointmentFormButton from "./AppointmentFormButton"
 
 function Score({ patientId, instrument, label }: { patientId: number; instrument: Instrument; label: string }) {
     const { data } = useAssessments(patientId, instrument)
@@ -33,7 +32,7 @@ function Metric({ label, children }: { label: string; children: React.ReactNode 
     )
 }
 
-// 환자 헤더: 이름·위험도·기본 정보 (환자 1명 조회) / PHQ-9·GAD-7·ISI (assessments) / 다음 예약 (환자별 예약) / 메모 추가·예약 추가
+// 환자 헤더: 이름·위험도·기본 정보 (환자 1명 조회) / PHQ-9·GAD-7·ISI (assessments) / 다음 예약 (환자별 예약) / 메모 추가 (예약 추가는 예약 일정 탭에서만, 12-09 결정 E2)
 export default function PatientHeader() {
     const patientId = usePatientId()
     const today = useToday()
@@ -76,7 +75,6 @@ export default function PatientHeader() {
                         className={cn(buttonVariants({ variant: "outline", size: "md" }), "border-border-input")}>
                         메모 추가
                     </Link>
-                    <AppointmentFormButton mode="create" patientId={patientId} />
                 </div>
             </div>
         </Card>
