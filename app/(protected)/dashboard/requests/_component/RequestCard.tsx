@@ -114,7 +114,8 @@ function ListDeadline({ expiresAt }: { expiresAt: string }) {
 function ListStatus({ request, pending }: { request: CareRequestDTO; pending: boolean }) {
     if (pending) return <ListDeadline expiresAt={request.expiresAt} />
     if (request.requestStatus === "booked") return <StatusChip tone="done" className="rounded-full text-micro">예약 확정</StatusChip>
-    if (request.requestStatus === "connected") return <StatusChip tone="plan" className="rounded-full text-micro">연결됨</StatusChip>
+    // connected = 예약 전 (탭 이름 '연결됨'과 겹쳐 확정된 것처럼 읽혀서 바꿈, 12-09 사용자 피드백)
+    if (request.requestStatus === "connected") return <StatusChip tone="plan" className="rounded-full text-micro">예약 전</StatusChip>
     return <StatusChip tone="wait" className="rounded-full bg-line text-micro">{closedStatus(request)[0]}</StatusChip>
 }
 
