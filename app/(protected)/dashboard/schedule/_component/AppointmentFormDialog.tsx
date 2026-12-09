@@ -1,7 +1,7 @@
 "use client"
 
 import { FormEvent, useState } from "react"
-import FormDialog, { Field, FIELD, Segment } from "@/components/doctor/FormDialog"
+import FormDialog, { Field, FIELD, Segment, TimeSelect } from "@/components/doctor/FormDialog"
 import { adminButton } from "@/app/admin/_component/buttonStyles"
 import { apiErrorMessage, formatTime, INSTRUMENT_LABEL, toKstIso } from "@/lib/doctor"
 import { useCreateAppointment, useRescheduleAppointment, useRooms } from "@/hooks/doctor/useAppointment"
@@ -122,10 +122,10 @@ export default function AppointmentFormDialog(props: Props) {
                 </Field>
                 <div className="grid grid-cols-2 gap-2.5">
                     <Field label="시작 시각" required>
-                        <input type="time" step={300} value={v.start} onChange={set("start")} className={FIELD} />
+                        <TimeSelect label="시작 시각" placeholder="시각 선택" value={v.start} onChange={(start) => setV({ ...v, start })} />
                     </Field>
                     <Field label="종료 시각">
-                        <input type="time" step={300} value={v.end} onChange={set("end")} className={FIELD} />
+                        <TimeSelect label="종료 시각" placeholder={editing ? "원래 길이" : "기본 30분"} value={v.end} onChange={(end) => setV({ ...v, end })} />
                     </Field>
                 </div>
                 {editing ? (
