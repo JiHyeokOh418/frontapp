@@ -8,7 +8,6 @@ import { USE_MOCK } from "@/api/client"
 import { AppointmentStatus } from "@/types/doctor/appointment.type"
 import { EmotionType, Gender, RiskGrade, RiskLevel } from "@/types/doctor/patient.type"
 import { RiskEventActionDTO, RiskOrigin, RiskStatus } from "@/types/doctor/risk.type"
-import { MemoCategory } from "@/types/doctor/memo.type"
 
 /** mock 모드의 '오늘' = 디자인 날짜 */
 export const MOCK_TODAY = "2026-11-27"
@@ -130,9 +129,6 @@ export const RISK_ACTION_LABEL: Record<RiskEventActionDTO["action"], string> = {
 export const APPOINTMENT_STATUS_LABEL: Record<AppointmentStatus, string> = {
     booked: "예정", completed: "완료", cancelled: "취소", no_show: "노쇼", waiting: "대기", in_progress: "진료 중"
 }
-
-/** clinic = 진료 (ERD 주석·12-07 디자인 기준. 이전 표기 '처방'에서 바꿈) */
-export const MEMO_CATEGORY_LABEL: Record<MemoCategory, string> = { counsel: "상담", clinic: "진료" }
 
 /** assessment_results.severity 값 → 화면 표기 (AI 권장 값, 임의결정 D-10) */
 export const SEVERITY_LABEL: Record<string, string> = {

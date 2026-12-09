@@ -7,16 +7,12 @@ import Avatar from "@/components/doctor/Avatar"
 import Card from "@/components/doctor/Card"
 import EmptyState from "@/components/doctor/EmptyState"
 import PageHeader from "@/components/doctor/PageHeader"
-import PillTabs from "@/components/doctor/PillTabs"
 import Skeleton from "@/components/doctor/Skeleton"
 import { MemoCard, MemoComposer } from "@/components/doctor/MemoParts"
 import { cn } from "@/lib/utils"
 import { apiErrorMessage, formatMD } from "@/lib/doctor"
 import { usePatients } from "@/hooks/doctor/usePatient"
 import { useMemoSummary, usePatientMemos } from "@/hooks/doctor/useDoctorMemo"
-import { MemoCategory } from "@/types/doctor/memo.type"
-
-type CategoryTab = "all" | MemoCategory
 
 // D3 메모: 왼쪽 담당 환자 → 오른쪽 그 환자의 메모
 // 왼쪽 줄의 메모 수·마지막 작성일은 GET /doctor/memos/summary 1번 (환자마다 따로 부르지 않음)
@@ -25,9 +21,8 @@ export default function MemoPageContainer() {
     const pathname = usePathname()
     const params = useSearchParams()
     const patientId = Number(params.get("patientId")) || null
-    const category = (params.get("category") ?? "all") as CategoryTab
 
-    // 고른 환자·분류는 주소에 둔다 (새로고침·뒤로 가기에도 유지)
+    // 고른 환자는 주소에 둔다 (새로고침·뒤로 가기에도 유지)
     const setQuery = (next: Record<string, string | null>) => {
         const q = new URLSearchParams(params)
         Object.entries(next).forEach(([k, v]) => (v ? q.set(k, v) : q.delete(k)))
@@ -36,12 +31,12 @@ export default function MemoPageContainer() {
 
     return (
         <div className="flex flex-col gap-4">
-            <PageHeader title="메모" description="환자별 진료·상담 메모를 모아 봅니다." />
+            <PageHeader title="메모" description="환자별 메모를 모아 봅니다." />
             <div className="grid grid-cols-[280px_minmax(0,1fr)] items-start gap-4">
-                <PatientPicker selectedId={patientId} onSelect={(id) => setQuery({ patientId: String(id), category: null })} />
+                <PatientPicker selectedId={patientId} onSelect={(id) => setQuery({ patientId: String(id) })} />
                 <Card className="flex flex-col gap-4 rounded-r16 border border-line">
                     {patientId
-                        ? <PatientMemos patientId={patientId} category={category} onCategory={(c) => setQuery({ category: c === "all" ? null : c })} />
+                        ? <PatientMemos patientId={patientId} />
                         : (
                             <EmptyState
                                 className="py-[120px]"
@@ -112,27 +107,13 @@ function PatientPicker({ selectedId, onSelect }: { selectedId: number | null; on
     )
 }
 
-function PatientMemos({ patientId, category, onCategory }: {
-    patientId: number; category: CategoryTab; onCategory: (c: CategoryTab) => void
-}) {
+function PatientMemos({ patientId }: { patientId: number }) {
     const { data, isPending, isError, error } = usePatientMemos(patientId)
-    const items = data?.items ?? []
-    const count = (c: MemoCategory) => items.filter((m) => m.category === c).length
-    const shown = category === "all" ? items : items.filter((m) => m.category === category)  // 고정 먼저 (서버 정렬)
+    const items = data?.items ?? []  // 고정 먼저, 최신순 (서버 정렬)
 
     return (
         <>
-            <div className="flex items-center justify-between gap-3">
-                <h2 className="text-title text-text-strong">{data?.patient.name ?? ""} 메모</h2>
-                <PillTabs
-                    label="메모 분류" value={category} onChange={onCategory}
-                    options={[
-                        { value: "all", label: `전체 ${items.length}` },
-                        { value: "clinic", label: `진료 ${count("clinic")}` },
-                        { value: "counsel", label: `상담 ${count("counsel")}` },
-                    ]}
-                />
-            </div>
+            <h2 className="text-title text-text-strong">{data?.patient.name ?? ""} 메모 · {items.length}건</h2>
             {/* 환자를 바꾸면 입력 중인 글을 비운다 */}
             <MemoComposer key={patientId} patientId={patientId} />
             {isPending && (
@@ -141,11 +122,11 @@ function PatientMemos({ patientId, category, onCategory }: {
                 </div>
             )}
             {isError && <p role="alert" className="py-6 text-center text-caption text-risk-high">{apiErrorMessage(error)}</p>}
-            {data && shown.length === 0 && (
+            {data && items.length === 0 && (
                 <EmptyState title="아직 메모가 없습니다." description="위 입력칸에 첫 메모를 남겨 보세요." />
             )}
             <div className="flex flex-col gap-2.5">
-                {shown.map((m) => <MemoCard key={m.id} memo={m} />)}
+                {items.map((m) => <MemoCard key={m.id} memo={m} />)}
             </div>
         </>
     )
