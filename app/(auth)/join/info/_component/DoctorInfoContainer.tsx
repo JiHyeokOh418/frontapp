@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { useForm, useWatch } from "react-hook-form"
 import { ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { useMe } from "@/hooks/auth/useMe"
+import { useLogout, useMe } from "@/hooks/auth/useMe"
 import { useConsentPolicies } from "@/hooks/auth/useConsent"
 import { useMyVerification, useSubmitDoctorJoin } from "@/hooks/doctor/useVerification"
 import { apiErrorMessage } from "@/lib/doctor"
@@ -23,6 +23,7 @@ import ConsentChecklist, { ConsentFieldName } from "./ConsentChecklist"
 const SPECIALTIES = ["정신건강의학과", "신경과", "가정의학과", "내과", "소아청소년과", "기타"]
 
 const INPUT = "h-10 w-full rounded-r8 border border-border-input bg-white px-3 text-body-l text-text-strong outline-none placeholder:text-text-weak focus:border-brand"
+const SUB_BUTTON = "flex h-11 w-28 items-center justify-center rounded-r8 border border-border-input bg-white text-body-m-bold text-text-strong disabled:opacity-50"
 const HINT = "text-micro text-text-weak"
 const ERROR = "text-micro text-risk-high"
 
@@ -63,15 +64,29 @@ export default function DoctorInfoContainer() {
                 <h1 className="text-heading-2 text-text-strong">의사 정보와 면허를 입력해 주세요</h1>
                 <p className="mt-1 text-caption text-text-sub">입력한 정보와 면허증은 의사 확인에만 사용돼요.</p>
 
-                {(meError || policyError) && <p className={cn(ERROR, "mt-6")}>정보를 불러오지 못했어요. 다시 로그인해 주세요.</p>}
+                {(meError || policyError) && (
+                    <div className="mt-6 flex flex-col items-start gap-3">
+                        <p className={ERROR}>정보를 불러오지 못했어요. 다시 로그인해 주세요.</p>
+                        <LogoutButton />
+                    </div>
+                )}
                 {!meError && !policyError && !ready && <p className={cn(HINT, "mt-6")}>불러오는 중...</p>}
-                {ready && <DoctorInfoForm me={me} policies={policies} editing={editing} />}
+                {ready && <DoctorInfoForm me={me} policies={policies} editing={editing} applied={!!mine?.verification} />}
             </section>
         </>
     )
 }
 
-function DoctorInfoForm({ me, policies, editing }: { me: UserResponseDTO; policies: ConsentPolicyDTO[]; editing?: VerificationDTO }) {
+// 처음 신청하는 사람은 돌아갈 화면이 없다 (로그인 상태의 /join 은 다시 이 화면으로 온다) → 로그아웃으로 나간다
+function LogoutButton() {
+    const { logout, isPending } = useLogout()
+    return <button type="button" onClick={logout} disabled={isPending} className={SUB_BUTTON}>로그아웃</button>
+}
+
+// applied: 이미 낸 신청이 있다 (수정·반려 후 재신청) → '이전' 은 신청 상태 화면으로
+function DoctorInfoForm({ me, policies, editing, applied }: {
+    me: UserResponseDTO; policies: ConsentPolicyDTO[]; editing?: VerificationDTO; applied: boolean
+}) {
     const router = useRouter()
     const submit = useSubmitDoctorJoin()
 
@@ -288,12 +303,7 @@ function DoctorInfoForm({ me, policies, editing }: { me: UserResponseDTO; polici
             {submit.isError && <p className={ERROR}>{apiErrorMessage(submit.error)}</p>}
 
             <div className="flex gap-2">
-                <Link
-                    href={editing ? "/join/pending" : "/join"}
-                    className="flex h-11 w-28 items-center justify-center rounded-r8 border border-border-input bg-white text-body-m-bold text-text-strong"
-                >
-                    이전
-                </Link>
+                {applied ? <Link href="/join/pending" className={SUB_BUTTON}>이전</Link> : <LogoutButton />}
                 <button
                     type="submit"
                     disabled={submit.isPending}   // 누르면 handleSubmit 이 검사해서 빠진 칸의 오류를 보여 준다

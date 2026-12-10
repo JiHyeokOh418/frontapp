@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
 import {
     Building2, CalendarDays, ChevronUp, FileText, House, LogOut, LucideIcon, TriangleAlert, UserRound, Users
 } from "lucide-react"
@@ -101,9 +101,8 @@ export default function Sidebar() {
 // 맨 아래 의사 영역: 누르면 위로 '내 정보'·'로그아웃' 메뉴. 바깥 클릭·Esc 로 닫힌다
 // 이름: GET /doctor/me → 없으면 GET /users/me 의 name
 function AccountMenu({ name, sub }: { name: string | null; sub: string | null }) {
-    const router = useRouter()
     const { data: me } = useMe()
-    const { mutate: logout, isPending } = useLogout()
+    const { logout, isPending } = useLogout()
     const [open, setOpen] = useState(false)
     const ref = useRef<HTMLDivElement>(null)
     const displayName = name ?? me?.name ?? "의사"
@@ -124,8 +123,6 @@ function AccountMenu({ name, sub }: { name: string | null; sub: string | null })
         }
     }, [open])
 
-    const onLogout = () => logout(undefined, { onSettled: () => router.replace("/login") })
-
     return (
         <div ref={ref} className="relative mt-auto">
             {open && (
@@ -136,7 +133,7 @@ function AccountMenu({ name, sub }: { name: string | null; sub: string | null })
                         <UserRound size={15} strokeWidth={1.7} aria-hidden="true" />
                         내 정보
                     </span>
-                    <button type="button" role="menuitem" onClick={onLogout} disabled={isPending}
+                    <button type="button" role="menuitem" onClick={logout} disabled={isPending}
                         className="flex h-[34px] w-full items-center gap-2 rounded-r8 px-2.5 text-body-l text-risk-high hover:bg-page disabled:cursor-not-allowed">
                         <LogOut size={15} strokeWidth={1.7} aria-hidden="true" />
                         {isPending ? "로그아웃 중..." : "로그아웃"}

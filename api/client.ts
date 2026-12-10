@@ -9,6 +9,9 @@ export const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true"
 // mock 응답: 원본 배열을 화면이 직접 바꾸지 않도록 복사해서 돌려준다
 export const mockResponse = <T>(data: T): Promise<T> => Promise.resolve(structuredClone(data))
 
+// 로그인이 끝났다 (재발급이 401). 서버 오류·네트워크 오류로 재발급하지 못한 경우와 구분한다
+export class SessionExpiredError extends Error {}
+
 // 토큰 재발급: POST /auth/refresh (refresh_token 쿠키로 access_token 을 새로 받는다)
 export const requestRefresh = async (): Promise<ApiResponseDTO> => {
     const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/auth/refresh`, {
@@ -16,6 +19,9 @@ export const requestRefresh = async (): Promise<ApiResponseDTO> => {
         credentials: "include"
     })
 
+    if (response.status === 401) {
+        throw new SessionExpiredError("refreshApi 401")
+    }
     if (!response.ok) {
         throw new Error(`refreshApi ${response.status}`)
     }
@@ -23,7 +29,7 @@ export const requestRefresh = async (): Promise<ApiResponseDTO> => {
     return datas
 }
 
-// 재발급 실패 시 부를 함수 (앱 시작 시 providers/ReactQueryProvider 에서 등록)
+// 로그인이 끝났을 때(재발급 401) 부를 함수 (앱 시작 시 providers/ReactQueryProvider 에서 등록)
 let onSessionExpired: () => void = () => {}
 export const setSessionExpiredHandler = (handler: () => void) => {
     onSessionExpired = handler
@@ -33,7 +39,7 @@ export const setSessionExpiredHandler = (handler: () => void) => {
 let refreshing: Promise<unknown> | null = null
 
 // 백엔드 공통 요청: 401 이면 토큰을 한 번 재발급하고 원래 요청을 한 번 다시 보낸다
-// /auth/refresh·/auth/logout 은 이 함수를 쓰지 않는다 (재발급 무한 반복 방지)
+// /auth/refresh 는 이 함수를 쓰지 않는다 (재발급 무한 반복 방지)
 export const backendFetch = async (path: string, init: RequestInit = {}): Promise<Response> => {
     const send = () => fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}${path}`, { ...init, credentials: "include" })
 
@@ -43,9 +49,10 @@ export const backendFetch = async (path: string, init: RequestInit = {}): Promis
     refreshing ??= requestRefresh().finally(() => { refreshing = null })
     try {
         await refreshing
-    } catch {
-        onSessionExpired()
-        throw new Error(`backendFetch ${path} 토큰 재발급 실패`)
+    } catch (error) {
+        // 서버 오류(500·429·네트워크)면 쿠키가 남아 있어 로그인 화면으로 보내지 않는다 (proxy 가 되돌려 무한 이동이 된다)
+        if (error instanceof SessionExpiredError) onSessionExpired()
+        throw error
     }
     return send()
 }

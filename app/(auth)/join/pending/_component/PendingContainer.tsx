@@ -1,7 +1,6 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { CircleCheck, CircleX, Clock, LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useLogout, useMe } from "@/hooks/auth/useMe"
@@ -39,12 +38,9 @@ const maskLicense = (licenseNumber: string) => `${licenseNumber.slice(0, 2)}****
 
 // D-04 회원가입 3: 승인 대기 (반려·승인 완료도 같은 화면)
 export default function PendingContainer() {
-    const router = useRouter()
     const { data: me } = useMe()
     const { data, isError } = useMyVerification()
-    const logout = useLogout()
-
-    const onLogout = () => logout.mutate(undefined, { onSettled: () => router.push("/login") })
+    const { logout, isPending } = useLogout()
 
     const verification = data?.verification
     const view: View = data?.reloginRequired ? "relogin" : verification?.status === "rejected" ? "rejected" : "pending"
@@ -110,17 +106,18 @@ export default function PendingContainer() {
                                 반려되면 사유를 알려 드려요. 사유를 확인하고 정보를 고쳐 다시 제출할 수 있어요.
                             </p>
                         )}
-
-                        <div className="mt-4 flex w-full gap-2">
-                            {/* 대기 중: PUT /doctor/verifications/me 로 수정 / 반려: 새로 신청 */}
-                            {view === "pending" && <Link href="/join/info?edit=1" className={BUTTON}>신청 내용 수정</Link>}
-                            {view === "rejected" && <Link href="/join/info" className={BUTTON}>제출 정보 수정</Link>}
-                            <button type="button" onClick={onLogout} disabled={logout.isPending} className={cn(BUTTON, view === "relogin" && "border-brand bg-brand text-white")}>
-                                로그아웃
-                            </button>
-                        </div>
                     </>
                 )}
+
+                {/* 로그아웃은 조회에 실패해도 나갈 수 있게 늘 보인다 */}
+                <div className="mt-4 flex w-full gap-2">
+                    {/* 대기 중: PUT /doctor/verifications/me 로 수정 / 반려: 새로 신청 */}
+                    {verification && view === "pending" && <Link href="/join/info?edit=1" className={BUTTON}>신청 내용 수정</Link>}
+                    {verification && view === "rejected" && <Link href="/join/info" className={BUTTON}>제출 정보 수정</Link>}
+                    <button type="button" onClick={logout} disabled={isPending} className={cn(BUTTON, view === "relogin" && "border-brand bg-brand text-white")}>
+                        로그아웃
+                    </button>
+                </div>
             </section>
         </>
     )
