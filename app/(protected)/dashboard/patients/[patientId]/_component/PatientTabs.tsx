@@ -7,7 +7,7 @@ import { usePatientId } from "@/lib/doctor"
 import { usePatientRiskEvents } from "@/hooks/doctor/useRisk"
 
 const TABS = [
-    ["개요", ""], ["AI 상담", "/counsel"], ["감정 그래프", "/mind"], ["설문 결과", "/survey"],
+    ["개요", ""], ["AI 상담", "/counsel"], ["마음 일기", "/diary"], ["감정 그래프", "/mind"], ["설문 결과", "/survey"],
     ["위험 감지", "/risk"], ["예약 일정", "/reservation"], ["메모", "/memo"],
 ] as const
 

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { logoutApi } from "./auth/auth.api"
 import { backendFetch, setSessionExpiredHandler } from "./client"
 
 const BASE = "http://backend.test"
@@ -59,6 +60,29 @@ describe("backendFetch", () => {
         await expect(backendFetch("/users/me")).rejects.toThrow()
         expect(onExpired).toHaveBeenCalledTimes(1)
         expect(calls(fetchMock, "/users/me")).toBe(1)
+    })
+
+    it("서버 오류로 재발급하지 못하면 세션 만료 핸들러를 부르지 않는다", async () => {
+        const onExpired = vi.fn()
+        setSessionExpiredHandler(onExpired)
+        fetchMock
+            .mockResolvedValueOnce(res(401))   // /users/me
+            .mockResolvedValueOnce(res(500))   // /auth/refresh 서버 오류
+
+        await expect(backendFetch("/users/me")).rejects.toThrow()
+        expect(onExpired).not.toHaveBeenCalled()
+    })
+
+    it("로그아웃도 401이면 재발급한 뒤 다시 보낸다", async () => {
+        fetchMock
+            .mockResolvedValueOnce(res(401))   // /auth/logout
+            .mockResolvedValueOnce(res(200))   // /auth/refresh
+            .mockResolvedValueOnce(res(200))   // /auth/logout 재요청
+
+        await logoutApi()
+
+        expect(calls(fetchMock, "/auth/refresh")).toBe(1)
+        expect(calls(fetchMock, "/auth/logout")).toBe(2)
     })
 
     it("401이 아니면 재발급하지 않는다", async () => {

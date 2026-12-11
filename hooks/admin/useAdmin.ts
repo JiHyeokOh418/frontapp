@@ -1,6 +1,5 @@
 // 관리자 확인 훅 + 관리자 쿼리 키
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useRouter } from "next/navigation"
 import { getAdminMeApi } from "@/api/admin/admin.api"
 import { useLogout } from "@/hooks/auth/useMe"
 import { AdminApiError } from "@/api/admin/request"
@@ -23,11 +22,6 @@ export const useInvalidateAdmin = () => {
     return () => queryClient.invalidateQueries({ queryKey: adminKeys.all })
 }
 
-// 관리자 로그아웃: 기존 useLogout(로그인 상태·캐시 초기화) → /admin/login
-// 성공·실패와 상관없이 이동한다 (proxy 는 refresh_token 이 남아 있으면 /admin/login 을 /admin 으로 돌려보낸다)
-export const useAdminLogout = () => {
-    const { mutateAsync, isPending } = useLogout()
-    const router = useRouter()
-    const logout = () => mutateAsync().catch(() => null).finally(() => router.replace("/admin/login"))
-    return { logout, isPending }
-}
+// 관리자 로그아웃: 로그아웃 후 /admin/login
+// (proxy 는 refresh_token 이 남아 있으면 /admin/login 을 /admin 으로 돌려보낸다)
+export const useAdminLogout = () => useLogout("/admin/login")
