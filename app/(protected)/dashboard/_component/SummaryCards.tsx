@@ -1,8 +1,8 @@
 "use client"
 
 import Card from "@/components/doctor/Card"
-import TickBar from "@/components/doctor/TickBar"
 import { useDashboardStats, useDashboardSummary } from "@/hooks/doctor/useDashboard"
+import { cn } from "@/lib/utils"
 
 interface KpiProps {
     label: string
@@ -17,23 +17,43 @@ interface KpiProps {
 
 function KpiCard({ label, headline, total, unit, legend, part, bar, text }: KpiProps) {
     const ready = total !== undefined && part !== undefined
+    // 전체가 0이면 비율을 낼 수 없어 "–" 로 (0으로 나누지 않게)
+    const percent = ready && total > 0 ? Math.round((part / total) * 100) : null
+    const countUnit = unit.split(" ")[0] // "명 호전" → "명"
+
     return (
         <Card>
             <div className="text-caption text-text-sub">{label}</div>
-            <div className="mt-2.5 mb-1.5 flex items-baseline gap-1">
+            <div className="mt-2.5 mb-3 flex items-baseline gap-1">
                 <span className="text-display">{headline ?? total ?? "—"}</span>
                 <span className="text-caption text-text-sub">{unit}</span>
             </div>
-            <div className="flex justify-between text-caption-s text-text-weak">
-                <span>{legend[0]}</span>
-                <span>{legend[1]}</span>
+
+            {/* 강조할 쪽 비율을 크게, 나머지 비율은 작게 (눈금 막대만으로는 비율이 잘 안 보여서) */}
+            <div className="flex items-end justify-between">
+                <div>
+                    <div className="text-caption-s text-text-weak">{legend[0]}</div>
+                    <div className={cn("text-display-s", text)}>{percent === null ? "–" : `${percent}%`}</div>
+                </div>
+                <div className="text-right">
+                    <div className="text-caption-s text-text-weak">{legend[1]}</div>
+                    <div className="text-caption-bold text-text-sub">{percent === null ? "–" : `${100 - percent}%`}</div>
+                </div>
             </div>
-            <div className="mt-1.5 mb-2">
-                <TickBar part={part ?? 0} whole={ready ? total : 0} colorClass={bar} />
+
+            {/* 눈금 막대(TickBar) 대신 매끈한 막대 하나: 강조 비율만큼 카드 색으로 채운다 */}
+            <div
+                className="mt-2 h-2 overflow-hidden rounded-full bg-bar-empty"
+                role="img"
+                aria-label={`${legend[0]} ${percent ?? 0}%, ${legend[1]} ${percent === null ? 0 : 100 - percent}%`}
+            >
+                <div className={cn("h-full rounded-full", bar)} style={{ width: `${percent ?? 0}%` }} />
             </div>
-            <div className="flex justify-between text-caption-bold">
-                <span className={text}>{ready ? part : "—"}</span>
-                <span className="text-text-strong">{ready ? total - part : "—"}</span>
+
+            {/* 실제 수는 막대 아래에 작게 */}
+            <div className="mt-2 flex justify-between text-caption-s text-text-weak">
+                <span>{ready ? `${part}${countUnit}` : "—"}</span>
+                <span>{ready ? `${total - part}${countUnit}` : "—"}</span>
             </div>
         </Card>
     )
