@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
-    Building2, CalendarDays, ChevronUp, FileText, House, LogOut, LucideIcon, TriangleAlert, UserRound, Users
+    Building2, CalendarDays, ChevronUp, FileText, House, LogOut, LucideIcon, TriangleAlert, Users
 } from "lucide-react"
 import Avatar from "@/components/doctor/Avatar"
 import { cn } from "@/lib/utils"
@@ -98,7 +98,7 @@ export default function Sidebar() {
     )
 }
 
-// 맨 아래 의사 영역: 누르면 위로 '내 정보'·'로그아웃' 메뉴. 바깥 클릭·Esc 로 닫힌다
+// 맨 아래 의사 영역: 누르면 위로 '로그아웃' 메뉴. 바깥 클릭·Esc 로 닫힌다
 // 이름: GET /doctor/me → 없으면 GET /users/me 의 name
 function AccountMenu({ name, sub }: { name: string | null; sub: string | null }) {
     const router = useRouter()
@@ -130,12 +130,6 @@ function AccountMenu({ name, sub }: { name: string | null; sub: string | null })
         <div ref={ref} className="relative mt-auto">
             {open && (
                 <div role="menu" aria-label="계정 메뉴" className="absolute inset-x-0 bottom-full mb-1.5 origin-bottom rounded-r12 border border-line bg-white p-1">
-                    {/* [화면 없음] 내 정보 화면이 아직 없다 */}
-                    <span role="menuitem" aria-disabled="true" title="준비 중"
-                        className="flex h-[34px] cursor-not-allowed items-center gap-2 rounded-r8 px-2.5 text-body-l text-text-weak">
-                        <UserRound size={15} strokeWidth={1.7} aria-hidden="true" />
-                        내 정보
-                    </span>
                     <button type="button" role="menuitem" onClick={onLogout} disabled={isPending}
                         className="flex h-[34px] w-full items-center gap-2 rounded-r8 px-2.5 text-body-l text-risk-high hover:bg-page disabled:cursor-not-allowed">
                         <LogOut size={15} strokeWidth={1.7} aria-hidden="true" />
