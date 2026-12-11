@@ -2,9 +2,10 @@
 
 import { FormEvent } from "react"
 import { useRouter } from "next/navigation"
-import { Bell, Search } from "lucide-react"
+import { Search } from "lucide-react"
 import { RequestCheckLink } from "@/components/doctor/PageHeader"
 import { formatDateWeek } from "@/lib/doctor"
+import DoctorNotificationMenu from "./DoctorNotificationMenu"
 
 // 상단: 환자 검색 · 날짜 · 알림 · 진료 요청 확인
 // 검색: Enter → 환자 목록(/dashboard/patients?q=) 에서 GET /doctor/patients?q= 로 보여 준다 (디자인에 결과 화면이 없어 이동으로 처리)
@@ -18,7 +19,8 @@ export default function DashboardTopBar({ today }: { today: string }) {
     }
 
     return (
-        <div className="flex items-center gap-3.5">
+        // relative z-10: page-stagger 애니메이션으로 아래 카드들이 위에 그려져 알림 목록을 가리지 않게
+        <div className="relative z-10 flex items-center gap-3.5">
             <form onSubmit={onSearch} role="search" className="w-[280px]">
                 <label className="flex h-8 items-center gap-2 rounded-r8 border border-border-input bg-white px-3 text-text-sub">
                     <Search size={16} strokeWidth={1.7} aria-hidden="true" />
@@ -27,11 +29,7 @@ export default function DashboardTopBar({ today }: { today: string }) {
                 </label>
             </form>
             <span className="ml-auto text-caption text-text-body">{formatDateWeek(today)}</span>
-            {/* 알림 목록: 디자인에 화면 없음 → 준비 중 */}
-            <button type="button" aria-label="알림 (준비 중)" title="준비 중" aria-disabled="true"
-                className="flex size-8 cursor-not-allowed items-center justify-center rounded-r8 border border-border-input bg-white text-text-strong">
-                <Bell size={17} strokeWidth={1.7} aria-hidden="true" />
-            </button>
+            <DoctorNotificationMenu />
             <RequestCheckLink />
         </div>
     )

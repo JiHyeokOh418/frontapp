@@ -10,7 +10,7 @@ import RiskBadge from "@/components/doctor/RiskBadge"
 import { RequestCheckLink } from "@/components/doctor/PageHeader"
 import ScoreDelta from "@/components/doctor/ScoreDelta"
 import StatusChip, { ChipTone } from "@/components/doctor/StatusChip"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { ageOf, formatMD, formatMDTime, GENDER_LABEL, RISK_GRADE_LABEL, riskGrade, useToday } from "@/lib/doctor"
 import { usePatients } from "@/hooks/doctor/usePatient"
@@ -80,8 +80,6 @@ export default function PatientListContainer() {
                     <h1 className="text-heading-1">환자 목록</h1>
                     <p className="mt-1 text-caption-bold font-normal text-text-sub">담당 환자 {patients.length}명</p>
                 </div>
-                {/* 엑셀 내보내기: API 없음 → 준비 중 */}
-                <Button size="md" variant="outline" disabled title="준비 중" className="border-border-input disabled:opacity-100">엑셀 내보내기</Button>
                 <RequestCheckLink />
             </div>
 
