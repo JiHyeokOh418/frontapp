@@ -1,7 +1,9 @@
 // 진료 요청 확인 훅. 응답·확정 성공 → 요청 목록(과 예약)을 다시 조회
+import { useEffect } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
-    confirmCareAppointmentApi, getCareRequestsApi, getRequestMessagesApi, respondCareRequestApi, sendRequestMessageApi
+    confirmCareAppointmentApi, getCareRequestsApi, getRequestMessagesApi, respondCareRequestApi, sendRequestMessageApi,
+    subscribeRequestMessagesApi
 } from "@/api/doctor/careRequest.api"
 import { appointmentKeys } from "./useAppointment"
 import { dashboardKeys } from "./useDashboard"
@@ -12,9 +14,16 @@ const careRequestKeys = { all: ["doctor", "care-requests"] as const }
 export const useCareRequests = (tab: CareRequestTab) =>
     useQuery({ queryKey: [...careRequestKeys.all, "list", tab], queryFn: () => getCareRequestsApi(tab) })
 
-// [API 없음] 실시간 갱신 없음 → 열었을 때·보낸 뒤에만 다시 조회 (afterId 폴링은 이번 범위 밖)
-export const useRequestMessages = (requestId: number) =>
-    useQuery({ queryKey: [...careRequestKeys.all, "messages", requestId], queryFn: () => getRequestMessagesApi(requestId) })
+// 예약 채팅 메시지. 화면에 있는 동안 실시간 연결을 열어 두고, 새 메시지·읽음 이벤트가 오면 다시 조회
+export const useRequestMessages = (requestId: number) => {
+    const queryClient = useQueryClient()
+
+    useEffect(() => subscribeRequestMessagesApi(requestId, () => {
+        queryClient.invalidateQueries({ queryKey: [...careRequestKeys.all, "messages", requestId] })
+    }), [queryClient, requestId])
+
+    return useQuery({ queryKey: [...careRequestKeys.all, "messages", requestId], queryFn: () => getRequestMessagesApi(requestId) })
+}
 
 const useInvalidate = () => {
     const queryClient = useQueryClient()
