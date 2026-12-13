@@ -74,6 +74,38 @@ export const sendRequestMessageApi = async (requestId: number, content: string):
     return backendRequest<RequestMessageDTO>(`/care-requests/${requestId}/messages`, { method: "POST", body: { content } })
 }
 
+// 끊긴 뒤 다시 연결할 때까지 기다리는 시간
+const RECONNECT_MS = 3000
+
+// 예약 채팅 실시간 이벤트: WS /care-requests/{id}/ws (access_token 쿠키로 인증)
+// 새 메시지·읽음 이벤트가 오면 onChange. 끊기면 onChange(놓친 메시지 다시 조회, 만료된 쿠키는 이 조회가 재발급) 후 다시 연결
+// 돌려준 함수를 부르면 연결을 끝낸다. mock 은 실시간 연결이 없다
+export const subscribeRequestMessagesApi = (requestId: number, onChange: () => void): (() => void) => {
+    if (USE_MOCK) return () => {}
+
+    const url = `${process.env.NEXT_PUBLIC_BACKEND_URL!.replace(/^http/, "ws")}/care-requests/${requestId}/ws`
+    let socket: WebSocket
+    let retry: ReturnType<typeof setTimeout>
+    let stopped = false
+
+    const connect = () => {
+        socket = new WebSocket(url)
+        socket.onmessage = onChange
+        socket.onclose = () => {
+            if (stopped) return
+            onChange()
+            retry = setTimeout(connect, RECONNECT_MS)
+        }
+    }
+    connect()
+
+    return () => {
+        stopped = true
+        clearTimeout(retry)
+        socket.close()
+    }
+}
+
 // 예약 확정: POST /doctor/care-requests/{id}/appointment (요청이 booked 가 된다)
 export const confirmCareAppointmentApi = async (requestId: number, body: CareAppointmentCreateDTO): Promise<AppointmentDetailDTO> => {
     if (USE_MOCK) {

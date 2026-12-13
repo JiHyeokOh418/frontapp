@@ -200,9 +200,9 @@ export function ConnectedCard({ request, today }: { request: CareRequestDTO; tod
     )
 }
 
-// [API 없음] 실시간 갱신 없음: 열었을 때와 내가 보낸 뒤에만 다시 받는다 ('새로 받기'로 직접 갱신)
+// 실시간: 환자가 보내거나 읽으면 바로 다시 받는다 (useRequestMessages 의 WebSocket)
 function Messages({ requestId }: { requestId: number }) {
-    const { data, isPending, isError, error, refetch, isFetching } = useRequestMessages(requestId)
+    const { data, isPending, isError, error } = useRequestMessages(requestId)
     const send = useSendRequestMessage()
     const [text, setText] = useState("")
 
@@ -214,10 +214,7 @@ function Messages({ requestId }: { requestId: number }) {
 
     return (
         <section className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-                <h3 className="text-caption font-bold text-text-sub">환자와 메시지</h3>
-                <button type="button" onClick={() => refetch()} disabled={isFetching} className={adminButton("secondary", "sm")}>새로 받기</button>
-            </div>
+            <h3 className="text-caption font-bold text-text-sub">환자와 메시지</h3>
             <div className="flex min-h-[140px] flex-col gap-1.5 rounded-r12 bg-surface-sub p-3">
                 {isPending && <p className="text-caption text-text-weak">불러오는 중...</p>}
                 {isError && <p role="alert" className="text-caption text-risk-high">{apiErrorMessage(error)}</p>}
