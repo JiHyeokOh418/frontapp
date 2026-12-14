@@ -101,7 +101,8 @@ export interface IntakeAnswerDTO {
     required: boolean
     status: "pending" | "done" | "skipped"
     skipReason: string | null
-    value: unknown              // 척도 문항은 0~3 숫자
+    value: unknown              // 원래 응답 값 (사전 문진은 숫자, 앱 PHQ-9 검사는 {answer})
+    score: number | null      // 척도 문항 점수 (백엔드 계산, 응답 없음·건너뜀은 null)
 }
 
 /** GET /doctor/patients/{id}/intake (IntakeResultResponseDTO) */
