@@ -41,7 +41,7 @@ export default function MindContainer() {
             <div className="grid grid-cols-4 gap-3">
                 <Kpi label="평균 기분" value={summary.avgMoodScore?.toFixed(1) ?? "—"} unit="/ 5" />
                 <Kpi label="기록한 날" value={summary.recordedDays} unit={`/ ${summary.totalDays}일`} />
-                <Kpi label="부정 감정 비율" value={negative} unit="%" />
+                <Kpi label="부정 감정 비율 (AI 상담)" value={negative} unit="%" />
                 <Kpi label="새벽 기록" value={dawn} unit="회" />
             </div>
             <div className="mt-3 grid grid-cols-[20fr_7fr] gap-3">
