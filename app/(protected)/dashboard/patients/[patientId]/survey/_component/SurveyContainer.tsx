@@ -26,7 +26,7 @@ export default function SurveyContainer() {
     if (!intake) return null
 
     const phq9 = intake.answers.filter((a) => a.instrument === "phq9")
-    const phq9Total = phq9.reduce((n, a) => n + (typeof a.value === "number" ? a.value : 0), 0)
+    const phq9Total = phq9.reduce((n, a) => n + (a.score ?? 0), 0)
 
     return (
         <div>
@@ -69,7 +69,7 @@ export default function SurveyContainer() {
                         <span className="text-micro-s text-text-sub">0 전혀 아님 · 1 며칠 · 2 절반 이상 · 3 거의 매일</span>
                     </div>
                     {phq9.map((a) => {
-                        const value = typeof a.value === "number" ? a.value : null
+                        const value = a.score
                         return (
                             <div key={a.itemKey} className="flex h-[31px] items-center gap-3 border-b border-line">
                                 <span className="flex-1 text-caption">{a.itemNo}. {a.label}</span>

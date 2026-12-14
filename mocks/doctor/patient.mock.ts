@@ -111,6 +111,7 @@ export const intake: Omit<IntakeResultDTO, "patient"> = {
         status: "done",
         skipReason: null,
         value: PHQ9_VALUES[i],
+        score: PHQ9_VALUES[i],
     })),
     chiefComplaint: null,
     findings: null,
