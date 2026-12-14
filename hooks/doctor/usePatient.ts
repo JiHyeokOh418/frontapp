@@ -31,7 +31,12 @@ export const useAssessments = (patientId: number, instrument: Instrument, months
     })
 
 export const useIntake = (patientId: number) =>
-    useQuery({ queryKey: ["doctor", "patient", patientId, "intake"], queryFn: () => getIntakeApi(patientId) })
+    useQuery({
+        queryKey: ["doctor", "patient", patientId, "intake"],
+        queryFn: () => getIntakeApi(patientId),
+        // 사전 문진 없음(404)·담당 아님(403)은 다시 시도해도 같으므로 바로 빈 상태를 보여 준다
+        retry: (count, error) => !["403", "404"].includes(errorStatus(error)) && count < 3,
+    })
 
 export const useEmotionReport = (patientId: number, period: EmotionPeriod) =>
     useQuery({
