@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { chatHistoryHref, formatMDWeekTime, sessionDuration, usePatientId } from "@/lib/doctor"
 import { useChatSessionDetail, useChatSessions } from "@/hooks/doctor/useChat"
+import SessionChecklist from "./SessionChecklist"
 
 // AI 상담 탭: 왼쪽 상담 목록(1) : 오른쪽 상세(3) — 1280 실측 250 / 749
 const PAGE_SIZE = 4
@@ -76,6 +77,7 @@ export default function CounselContainer() {
                                 <p className="mt-1.5 text-caption leading-[1.6]">{detail.summary.contextSummary}</p>
                             </div>
                         )}
+                        <SessionChecklist sessionId={detail.id} />
                         <div className="flex flex-col gap-2.5">
                             {detail.messages.map((m) => <ChatBubble key={m.id} role={m.role}>{m.content}</ChatBubble>)}
                         </div>

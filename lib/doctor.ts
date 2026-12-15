@@ -6,7 +6,7 @@ import { io } from "next/cache"
 import { useParams } from "next/navigation"
 import { USE_MOCK } from "@/api/client"
 import { AppointmentStatus } from "@/types/doctor/appointment.type"
-import { EmotionType, Gender, RiskGrade, RiskLevel } from "@/types/doctor/patient.type"
+import { EmotionType, Gender, IntakeAnswerDTO, RiskGrade, RiskLevel } from "@/types/doctor/patient.type"
 import { RiskEventActionDTO, RiskOrigin, RiskStatus } from "@/types/doctor/risk.type"
 
 /** mock 모드의 '오늘' = 디자인 날짜 */
@@ -140,6 +140,22 @@ export const SEVERITY_LABEL: Record<string, string> = {
 
 export const INSTRUMENT_LABEL = { phq9: "PHQ-9", gad7: "GAD-7", isi: "ISI", bdi2: "BDI-II" } as const
 export const INSTRUMENT_MAX = { phq9: 27, gad7: 21, isi: 28, bdi2: 63 } as const
+
+/** session_checklist.skip_reason → 화면 표기 */
+export const SKIP_REASON_LABEL: Record<string, string> = {
+    user_declined: "환자가 답변을 원하지 않음", not_applicable: "해당 없음", unclear: "답변이 불분명함"
+}
+
+/** 체크리스트 답 → 화면 문구. 상담에서 저장한 값은 {message_id, answer}, 시드 값은 답 그대로다. 보여 줄 답이 없으면 null */
+export const checklistAnswerText = ({ answerType, options, value }: Pick<IntakeAnswerDTO, "answerType" | "options" | "value">): string | null => {
+    const answer = value && typeof value === "object" && "answer" in value ? value.answer : value
+    if (typeof answer === "boolean") return answer ? "예" : "아니오"
+    if (typeof answer === "number") {
+        const max = answerType === "scale" && options && typeof options === "object" && "max" in options ? options.max : null
+        return typeof max === "number" ? `${answer} / ${max}점` : `${answer}`
+    }
+    return typeof answer === "string" && answer ? answer : null
+}
 
 /** 오류 문구: doctorRequest 오류 메시지 끝의 상태 코드로 고른다 (백엔드 오류는 {detail} 이라 문구를 그대로 쓰지 않는다) */
 const ERROR_BY_STATUS: Record<string, string> = {

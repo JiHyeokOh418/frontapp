@@ -1,5 +1,5 @@
 // 의사 웹 - AI 상담 (chat_sessions, messages, session_summaries)
-import { EmotionType, PatientBriefDTO, RiskLevel } from "./patient.type"
+import { EmotionType, IntakeAnswerDTO, PatientBriefDTO, RiskLevel } from "./patient.type"
 
 /** GET /doctor/patients/{id}/chat-sessions 1건 (ChatRecordResponseDTO) */
 export interface ChatSessionDTO {
@@ -43,6 +43,14 @@ export interface ChatSessionDetailDTO {
         findings: unknown
     } | null
     messages: ChatMessageDTO[]
+}
+
+/** GET /doctor/chat-sessions/{sessionId}/checklist 1건 (ChatChecklistResponseDTO) */
+export interface ChatChecklistItemDTO extends IntakeAnswerDTO {
+    id: number
+    itemId: number
+    evidenceMessageId: number | null    // 답의 근거가 된 환자 메시지 (messages[].id)
+    askCount: number
 }
 
 /** 개요 탭 'AI 상담 요약 (최근 7일)': 상담 목록(chat-sessions)의 preview·topics 를 화면에서 묶은 값 */
