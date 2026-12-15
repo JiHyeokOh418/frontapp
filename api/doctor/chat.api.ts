@@ -1,9 +1,9 @@
 // AI 상담 (D-13 ~ D-14)
 import { mockResponse, USE_MOCK } from "@/api/client"
 import { doctorRequest } from "./request"
-import { chatSessionDetail, chatSessions, chatSessionTotal, chatWeeklySummary } from "@/mocks/doctor/chat.mock"
+import { chatChecklist, chatSessionDetail, chatSessions, chatSessionTotal, chatWeeklySummary } from "@/mocks/doctor/chat.mock"
 import { PageResponseDTO } from "@/types/common/common.type"
-import { ChatSessionDetailDTO, ChatSessionDTO, ChatWeeklySummaryDTO } from "@/types/doctor/chat.type"
+import { ChatChecklistItemDTO, ChatSessionDetailDTO, ChatSessionDTO, ChatWeeklySummaryDTO } from "@/types/doctor/chat.type"
 
 // 상담 목록: GET /doctor/patients/{patientId}/chat-sessions?offset=&limit=
 export const getChatSessionsApi = async (
@@ -29,6 +29,12 @@ export const getChatSessionDetailApi = async (sessionId: number): Promise<ChatSe
         return mockResponse(chatSessionDetail(found))
     }
     return doctorRequest<ChatSessionDetailDTO>(`/chat-sessions/${sessionId}`)
+}
+
+// 상담 체크리스트: GET /doctor/chat-sessions/{sessionId}/checklist (없는 세션은 빈 배열)
+export const getChatChecklistApi = async (sessionId: number): Promise<ChatChecklistItemDTO[]> => {
+    if (USE_MOCK) return mockResponse(chatChecklist(sessionId))
+    return doctorRequest<ChatChecklistItemDTO[]>(`/chat-sessions/${sessionId}/checklist`)
 }
 
 // 개요 'AI 상담 요약 (최근 7일)': GET /doctor/patients/{id}/chat-sessions 최근 20건에서 7일 안 세션만 모은다

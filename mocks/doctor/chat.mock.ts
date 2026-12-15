@@ -1,5 +1,5 @@
 // mock: AI 상담 (환자 상세 'AI 상담' 탭, 개요 'AI 상담 요약')
-import { ChatSessionDTO, ChatSessionDetailDTO, ChatWeeklySummaryDTO } from "@/types/doctor/chat.type"
+import { ChatChecklistItemDTO, ChatSessionDTO, ChatSessionDetailDTO, ChatWeeklySummaryDTO } from "@/types/doctor/chat.type"
 import { EmotionType, RiskLevel } from "@/types/doctor/patient.type"
 
 const session = (id: number, start: string, minutes: number, preview: string, topics: string[]): ChatSessionDTO => ({
@@ -70,6 +70,21 @@ export const chatSessionDetail = (s: ChatSessionDTO): ChatSessionDetailDTO => ({
             riskLevel,
         })),
 })
+
+// 상담 체크리스트 (701만 있음. 나머지는 체크리스트가 없는 예전 상담)
+const checklistItem = (id: number, label: string, answerType: string, rest: Partial<ChatChecklistItemDTO>): ChatChecklistItemDTO => ({
+    id, itemId: id, itemKey: `mock_${id}`, label, answerType,
+    instrument: null, itemNo: null, options: null, required: false, status: "pending", skipReason: null,
+    value: null, score: null, evidenceMessageId: null, askCount: 0, ...rest,
+})
+const CHECKLIST_701 = [
+    checklistItem(1, "잠들기 어려움", "boolean", { required: true, status: "done", value: { message_id: 70103, answer: true }, evidenceMessageId: 70103, askCount: 1 }),
+    checklistItem(2, "기분 점수", "scale", { required: true, status: "done", options: { min: 0, max: 10 }, value: { message_id: 70107, answer: 3 }, evidenceMessageId: 70107, askCount: 1 }),
+    checklistItem(3, "잠 못 들게 하는 마음", "text", { status: "done", value: { message_id: 70101, answer: "내일 회의 발표에서 실수할까 걱정" }, evidenceMessageId: 70101 }),
+    checklistItem(4, "외로움", "boolean", { status: "skipped", skipReason: "user_declined", askCount: 1 }),
+    checklistItem(5, "몸이 아픈 곳", "text", {}),
+]
+export const chatChecklist = (sessionId: number): ChatChecklistItemDTO[] => (sessionId === 701 ? CHECKLIST_701 : [])
 
 // 개요 'AI 상담 요약 (최근 7일)' (mock 은 계산하지 않고 이 값을 돌려준다)
 export const chatWeeklySummary: ChatWeeklySummaryDTO = {
